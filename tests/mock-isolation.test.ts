@@ -162,6 +162,8 @@ describe("Mock provider isolation from real fal SDK", () => {
         timeoutMs: 15_000,
         credentials: "id:secret",
         credentialsConfigured: true,
+        preferredImageModel: "fal-ai/flux/schnell",
+        enforceReviewBeforeGenerating: true,
       },
     });
 
@@ -176,6 +178,8 @@ describe("Mock provider isolation from real fal SDK", () => {
         conversationId: "live_conv_1",
         artifactRef: { artifactId: "art_9", revision: 1 },
         onAmbiguity: "ask",
+        // Even if a caller attempts to disable review, live mode enforces true server-side.
+        reviewBeforeGenerating: false,
       },
       { idempotencyKey: "gs:create:abc:def" },
     );
@@ -193,7 +197,15 @@ describe("Mock provider isolation from real fal SDK", () => {
             ],
           },
         ],
-        fal: { on_ambiguity: "ask" },
+        fal: {
+          on_ambiguity: "ask",
+          generation_settings_overrides: {
+            preferredModels: {
+              "text-to-image": "fal-ai/flux/schnell",
+            },
+            reviewBeforeGenerating: true,
+          },
+        },
       },
       { timeoutMs: 15_000, idempotencyKey: "gs:create:abc:def" },
     );

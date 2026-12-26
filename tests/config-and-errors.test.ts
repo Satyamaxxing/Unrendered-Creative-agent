@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { AgentProtocolError, AgentRequestError } from "@fal-ai/client";
-import { resolveAgentConfig } from "@/lib/agent/config";
+import {
+  DEFAULT_PREFERRED_IMAGE_MODEL,
+  resolveAgentConfig,
+  resolvePreferredImageModel,
+} from "@/lib/agent/config";
 import {
   AppAgentError,
   classifyExecutionFailure,
@@ -59,6 +63,29 @@ describe("Config resolution and missing live credentials", () => {
     ).toThrowError(AppAgentError);
     expect(resolveAgentConfig({ FAL_AGENT_TIMEOUT_MS: "10" }).timeoutMs).toBe(1000);
     expect(resolveAgentConfig({ FAL_AGENT_TIMEOUT_MS: "999999" }).timeoutMs).toBe(120000);
+  });
+
+  it("validates preferred text-to-image model and enforces reviewBeforeGenerating in live mode", () => {
+    expect(resolvePreferredImageModel({})).toBe(DEFAULT_PREFERRED_IMAGE_MODEL);
+    expect(
+      resolvePreferredImageModel({
+        FAL_AGENT_PREFERRED_IMAGE_MODEL: "google/nano-banana-2.1",
+      }),
+    ).toBe("google/nano-banana-2.1");
+
+    expect(() =>
+      resolvePreferredImageModel({
+        FAL_AGENT_PREFERRED_IMAGE_MODEL: "fal-ai/kling-video/v2",
+      }),
+    ).toThrowError(AppAgentError);
+
+    const liveConfig = resolveAgentConfig({
+      FAL_AGENT_MODE: "live",
+      FAL_KEY: "abc:xyz",
+    });
+    expect(liveConfig.preferredImageModel).toBe("fal-ai/flux/schnell");
+    expect(liveConfig.enforceReviewBeforeGenerating).toBe(true);
+    expect(resolveAgentConfig({}).enforceReviewBeforeGenerating).toBe(false);
   });
 });
 

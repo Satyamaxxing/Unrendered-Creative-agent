@@ -5,6 +5,19 @@ export const DEFAULT_AGENT_TIMEOUT_MS = 30_000;
 export const MIN_AGENT_TIMEOUT_MS = 1_000;
 export const MAX_AGENT_TIMEOUT_MS = 120_000;
 
+export const ALLOWED_TEXT_TO_IMAGE_MODELS = [
+  "fal-ai/flux/schnell",
+  "fal-ai/flux/dev",
+  "google/nano-banana-2.1",
+  "openai/gpt-image-2",
+] as const;
+
+export type PermittedTextToImageModel =
+  (typeof ALLOWED_TEXT_TO_IMAGE_MODELS)[number];
+
+export const DEFAULT_PREFERRED_IMAGE_MODEL: PermittedTextToImageModel =
+  "fal-ai/flux/schnell";
+
 export type AgentMode = "mock" | "live";
 
 export interface AgentRuntimeConfig {
@@ -12,6 +25,8 @@ export interface AgentRuntimeConfig {
   timeoutMs: number;
   credentials?: string;
   credentialsConfigured: boolean;
+  preferredImageModel: PermittedTextToImageModel;
+  enforceReviewBeforeGenerating: boolean;
 }
 
 export function assertServerRuntime(moduleName: string): void {
@@ -82,10 +97,35 @@ export function resolveLiveCredentials(
   return undefined;
 }
 
+export function resolvePreferredImageModel(
+  env: Record<string, string | undefined> = process.env,
+): PermittedTextToImageModel {
+  const raw = env.FAL_AGENT_PREFERRED_IMAGE_MODEL?.trim();
+  if (!raw) {
+    return DEFAULT_PREFERRED_IMAGE_MODEL;
+  }
+  if (
+    (ALLOWED_TEXT_TO_IMAGE_MODELS as readonly string[]).includes(raw)
+  ) {
+    return raw as PermittedTextToImageModel;
+  }
+  throw new AppAgentError({
+    code: "INVALID_CONFIG",
+    httpStatus: 500,
+    retryable: false,
+    userMessage:
+      "Invalid server configuration: FAL_AGENT_PREFERRED_IMAGE_MODEL is not in the permitted text-to-image allowlist.",
+    diagnostic: {
+      sdkVersion: FAL_AGENT_SDK_VERSION,
+      method: "resolvePreferredImageModel",
+    },
+  });
+}
+
 /**
  * Resolves server-side adapter configuration.
  * Defaults to mock mode (zero credentials required, zero network calls).
- * Live mode fails closed when credentials are missing.
+ * Live mode fails closed when credentials are missing and enforces reviewBeforeGenerating.
  */
 export function resolveAgentConfig(
   env: Record<string, string | undefined> = process.env,
@@ -94,12 +134,15 @@ export function resolveAgentConfig(
 
   const mode = resolveAgentMode(env);
   const timeoutMs = resolveTimeoutMs(env);
+  const preferredImageModel = resolvePreferredImageModel(env);
 
   if (mode === "mock") {
     return {
       mode: "mock",
       timeoutMs,
       credentialsConfigured: false,
+      preferredImageModel,
+      enforceReviewBeforeGenerating: false,
     };
   }
 
@@ -123,5 +166,7 @@ export function resolveAgentConfig(
     timeoutMs,
     credentials,
     credentialsConfigured: true,
+    preferredImageModel,
+    enforceReviewBeforeGenerating: true,
   };
 }

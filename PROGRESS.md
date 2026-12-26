@@ -62,10 +62,24 @@
   - `next start` smoke test (`127.0.0.1:3001`, mock mode): `GET /` → HTTP `200`, `POST /api/session` → HTTP `201` (`Cache-Control: no-store`, `liveVerified: false`).
 - Final workspace re-run passed (`verify:sdk` 20/20, `typecheck` 0, `lint` 0, `test` 8 files / 39 tests in `592ms`, `build` 0).
 
-## Unverified / Blocked
-- **Live fal Agent API verification (mandatory assignment requirement for real end-to-end media generation):** zero live calls executed (`₹0` spent). Exact `AGENT` preset label, `$0`-balance reasoning behavior, `reviewBeforeGenerating` availability, insufficient-credits payload, real latency/costs, and genuine media generation remain unverified pending GoStudio test credits or approved access.
-- **Submission logistics:** Repository remains `PRIVATE` (must switch to public or grant access only when approved before emailing `careers@email.gostudio.ai`); optional 3–5 min demo video not yet recorded; hosted live link intentionally deferred (local-first).
+## Completed — Phase 4A & 4B: Live Preflight & Single Controlled Smoke Test (2026-12-26)
+- **Phase 4A (read-only preflight):** Verified `.env.local` gitignored (`0` tracked secrets, `0` `NEXT_PUBLIC_` matches), confirmed supplied GoStudio test key works with `@fal-ai/client@1.11.0-alpha.4` (`models.listAgentModels`, `preferences.retrieve`, `settings.defaults.retrieve`, `conversations.list`, and `models.capabilities` for all 6 permitted models returned HTTP `200`). Discovered account defaults had `confirmImage: false`, `reviewBeforeGenerating: false`, and `effectivePreferredModels: {}`.
+- **Safeguards added:** Pinned `vitest.config.mts` `test.env` to force `FAL_AGENT_MODE="mock"` and blank credentials (empirically verified against hostile shell `FAL_AGENT_MODE=live`). Added allowlist-validated `FAL_AGENT_PREFERRED_IMAGE_MODEL` (`fal-ai/flux/schnell` default) and server-enforced `reviewBeforeGenerating: true` in `src/lib/agent/{config,fal-gateway}.ts` without mutating global account settings.
+- **Verification suite:** `verify:sdk` (`20/20`), `typecheck` (`0`), `lint` (`0`), `test` (`8` files / `40` tests in `633ms`), `build` (`0`).
+- **Phase 4B (1 controlled live Turn 1 request, ₹0 personal spend):**
+  - Submitted verbatim `fal-ai/flux/schnell` mug prompt on `http://127.0.0.1:3006` (live mode).
+  - Agent paused at `waiting_for_input` (~`26.0s` wall-clock from click; approval rev ~`11.0s`) with `reviewBeforeGenerating: true` and `approvalMode: "ask"`.
+  - Read-only `responses.retrieve` independently confirmed `fal.operation.name === "fal-ai/flux/schnell"` (`submit_single_model_run`, estimated `$0.003`).
+  - Clicked `Approve & generate` once; reached `completed` in `~4.2s` (`4,232ms`) with real `image/jpeg` artifact (`dcnsqhkregjaampebe5g`) loaded from `v3b.fal.media` (`Open image` truthful cross-origin link, `0` console errors).
+  - Cross-session ownership verified live: fresh session `GET /api/responses/resp_usvclgd70ktet4t5e37b` returned **HTTP `404`**.
+  - Cost summary read right after completion: `totalCostNanoUsd: 0`, `pricedRequestCount: 0`, `unpricedRequestCount: 1`, `pricingSettling: true` (estimated `$0.003`; final settlement pending).
+  - Stopped after Turn 1 (no refinement, no second generation, no retry with new key).
 
-## Next Step — Awaiting Satyam's Decision
-- Decide path for real end-to-end fal verification (GoStudio test credits vs. follow-up before Dec 31 deadline).
-- Approve making the repo public (only when ready to submit), optional demo video recording, and email submission to `careers@email.gostudio.ai`.
+## Unverified / Remaining
+- Live multi-turn refinement (`Take 2` with `/edit` model), live clarification forms, live error payloads, final billing settlement for `resp_usvclgd70ktet4t5e37b`, and key execution-time allowlist behavior for non-permitted models remain **unverified**.
+- `fal-gateway.ts` intentionally still reports `liveVerified: false` until full live scope/flag update is approved.
+- Live UX polish opportunities observed: resolving `ApprovalCard` `target.item_id` → `fal.operation.name` and clarifying stale pre-approval assistant text after completion.
+- Submission logistics: Repository remains `PRIVATE`; optional demo video not yet recorded; submission email to `careers@email.gostudio.ai` not yet sent.
+
+## Next Step — Awaiting Approval
+- Decide whether to run a single controlled Turn 2 refinement (warn: `nano-banana-2.1/edit` ~`$0.04` or `gpt-image-2/edit` ~`$0.22+` if chosen), polish the 2 live UX items, update `liveVerified`, record demo video, make repo public, and submit before Dec 31.

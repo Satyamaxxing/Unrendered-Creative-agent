@@ -22,7 +22,10 @@ export interface FalGatewayDeps {
   config: AgentRuntimeConfig;
 }
 
-function buildAgentRequest(command: CreateResponseCommand): AgentRequest {
+function buildAgentRequest(
+  command: CreateResponseCommand,
+  config: AgentRuntimeConfig,
+): AgentRequest {
   const input: AgentRequest["input"] = command.artifactRef
     ? [
         {
@@ -45,16 +48,26 @@ function buildAgentRequest(command: CreateResponseCommand): AgentRequest {
   if (command.onAmbiguity) {
     falOptions.on_ambiguity = command.onAmbiguity;
   }
-  if (command.reviewBeforeGenerating !== undefined) {
-    falOptions.generation_settings_overrides = {
-      reviewBeforeGenerating: command.reviewBeforeGenerating,
-    };
-  }
+
+  // Server-enforced live safeguards: never allow clients to disable reviewBeforeGenerating
+  // or override the server-validated preferred text-to-image model.
+  const reviewBeforeGenerating = config.enforceReviewBeforeGenerating
+    ? true
+    : command.reviewBeforeGenerating;
+
+  falOptions.generation_settings_overrides = {
+    preferredModels: {
+      "text-to-image": config.preferredImageModel,
+    },
+    ...(reviewBeforeGenerating !== undefined
+      ? { reviewBeforeGenerating }
+      : {}),
+  };
 
   return {
     input,
     ...(command.conversationId ? { conversation: command.conversationId } : {}),
-    ...(Object.keys(falOptions).length > 0 ? { fal: falOptions } : {}),
+    fal: falOptions,
   };
 }
 
@@ -100,7 +113,7 @@ export function createFalAgentGateway(deps: FalGatewayDeps): AgentGateway {
       }
       try {
         const view = await getClient().responses.create(
-          buildAgentRequest(command),
+          buildAgentRequest(command, deps.config),
           buildOptions(options),
         );
         return toResponseDto(view, "live");

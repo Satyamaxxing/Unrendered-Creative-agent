@@ -60,3 +60,8 @@
 - **Context:** Refresh recovery and duplicate prevention must hold on the client without adding external state libraries or a second mock system.
 - **Decision:** Pure TS logic in `src/lib/client/studio-logic.ts` + `localStorage` snapshot (`atelier_vesper_studio_v1`) persisting `pendingCreate`/`pendingAnswer` payloads and idempotency keys **before** `POST`. Atomic snapshot replacement ignores stale `sequenceNumber` values, `AbortController` + epoch ref prevents races across resets/unmounts, and `storeInstanceId` mismatches require deliberate user confirmation (`RECOVERY_UNAVAILABLE`) before starting fresh.
 - **Trade-off:** `localStorage` is browser-local only (cross-device history remains V2).
+
+## D14 — Server-Enforced Live Safeguards & Test Isolation (Phase 4A/4B)
+- **Context:** GoStudio's test key defaulted to `confirmImage: false`, `reviewBeforeGenerating: false`, and `effectivePreferredModels: {}`. The SDK has no strict multi-model allowlist (`AgentGenerationTask` lacks `"image-to-image"`).
+- **Decision:** Pin Vitest `test.env` to force `FAL_AGENT_MODE="mock"` and blank credentials regardless of `.env.local` or shell env. Validate `FAL_AGENT_PREFERRED_IMAGE_MODEL` against the 4 permitted text-to-image IDs (`fal-ai/flux/schnell` default) and enforce `reviewBeforeGenerating: true` server-side on every live `responses.create` request without mutating global account preferences.
+- **Trade-off:** Adds an approval click before each live generation and does not hard-block `/edit` model choice — mitigated by explicit human review at the approval checkpoint.
