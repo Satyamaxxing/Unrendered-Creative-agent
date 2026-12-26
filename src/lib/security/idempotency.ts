@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { assertServerRuntime } from "../agent/config";
 import { AppAgentError } from "../agent/errors";
 
 export type IdempotentOperation = "create" | "answer";
@@ -179,6 +180,13 @@ export class IdempotencyLedger {
     record.updatedAt = this.now();
   }
 
+  /** Clears a reservation ONLY after a definitive non-billable pre-acceptance rejection. */
+  releaseRejected(providerKey: string): void {
+    const record = this.entries.get(providerKey);
+    if (!record || record.status !== "in_flight") return;
+    this.entries.delete(providerKey);
+  }
+
   get(providerKey: string): IdempotencyRecord | undefined {
     this.pruneExpired();
     const record = this.entries.get(providerKey);
@@ -218,6 +226,7 @@ const globalForLedger = globalThis as unknown as {
 };
 
 export function getIdempotencyLedger(): IdempotencyLedger {
+  assertServerRuntime("src/lib/security/idempotency.ts");
   if (!globalForLedger.__gostudioIdempotencyLedger) {
     globalForLedger.__gostudioIdempotencyLedger = new IdempotencyLedger();
   }

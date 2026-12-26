@@ -155,7 +155,7 @@ function makeInitialSnapshot(record: MockRecord): AgentResponse {
 }
 
 function advanceRecord(record: MockRecord): AgentResponse {
-  if (record.cancelled) {
+  if (record.cancelled || record.lastSnapshot.fal.pending_submission) {
     return record.lastSnapshot;
   }
   const now = Date.now();

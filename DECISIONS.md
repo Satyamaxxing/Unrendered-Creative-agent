@@ -37,3 +37,16 @@
 ## D8 — Pin TypeScript `5.9.3` & ESLint `9.39.5`
 - **Context:** `eslint-config-next@16.5.3` declares peer constraints `typescript >=4.8.4 <6.1.0` and `eslint >=9.0.0`, while npm `latest` TypeScript is `7.1.2`.
 - **Decision:** Pin compatible `typescript@5.9.3` and `eslint@9.39.5`.
+
+## D9 — Phase 2 Lifecycle Orchestration & Artifact Ownership
+- **Context:** HTTP routes need atomic duplicate prevention, safe concurrent replays, cross-session artifact isolation, and snapshot-checked answers without introducing Redis or a database.
+- **Decision:** Add a small `src/lib/agent/lifecycle.ts` service plus `src/lib/http/request.ts`, extend `SessionOwnershipStore` with bounded `artifactIds`, reserve `IdempotencyLedger` keys synchronously before awaiting provider calls, coalesce concurrent duplicates on a shared in-flight `Promise`, and release reservations only on definitive pre-acceptance rejections (`400`/`401`/`402`/`403`/`404`/`409`/`503` config). Uncertain submissions and `pending_submission` answers retain their reservation for exact-key retry.
+- **Trade-off:** Single-process in-memory coordination only; horizontal scaling requires external storage/locks.
+
+## D10 — Defer Cancel Endpoint in Phase 2
+- **Context:** Primary prompt → poll → refine → clarify/approve → recover lifecycle takes priority inside the 40–50 min Phase 2 window.
+- **Decision:** Ship the 4 required endpoints only (`POST /api/session`, `POST /api/responses`, `GET /api/responses/[id]`, `POST /api/responses/[id]/answer`). `AgentGateway.cancelResponse()` remains ready if added later.
+
+## D11 — HTTPS-Aware Cookie `Secure` Flag & Cross-Origin Guard
+- **Context:** Localhost runs on `http://localhost:3000` (including `next start`), while hosted environments use HTTPS.
+- **Decision:** Set `Secure` when `x-forwarded-proto` or `request.nextUrl.protocol` is `https`, always setting `HttpOnly` and `SameSite=Lax`. Reject mutation requests with `Sec-Fetch-Site: cross-site` or mismatched `Origin`.

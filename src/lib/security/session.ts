@@ -7,6 +7,7 @@ const DEFAULT_MAX_SESSIONS = 500;
 const DEFAULT_SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 const MAX_CONVERSATIONS_PER_SESSION = 100;
 const MAX_RESPONSES_PER_SESSION = 500;
+const MAX_ARTIFACTS_PER_SESSION = 1_000;
 
 export interface SessionRecord {
   sessionId: string;
@@ -14,6 +15,7 @@ export interface SessionRecord {
   lastSeenAt: number;
   conversationIds: Set<string>;
   responseIds: Set<string>;
+  artifactIds: Set<string>;
 }
 
 export interface SessionOwnershipStoreOptions {
@@ -85,6 +87,7 @@ export class SessionOwnershipStore {
       lastSeenAt: now,
       conversationIds: new Set(),
       responseIds: new Set(),
+      artifactIds: new Set(),
     };
     this.sessions.set(sessionId, record);
     return record;
@@ -127,6 +130,26 @@ export class SessionOwnershipStore {
 
   ownsResponse(sessionId: string, responseId: string): boolean {
     return this.getActiveRecord(sessionId)?.responseIds.has(responseId) ?? false;
+  }
+
+  registerArtifacts(sessionId: string, artifactIds: string[]): void {
+    if (artifactIds.length === 0) return;
+    const record = this.getOrCreateSession(sessionId);
+    for (const artifactId of artifactIds) {
+      if (!artifactId) continue;
+      if (
+        !record.artifactIds.has(artifactId) &&
+        record.artifactIds.size >= MAX_ARTIFACTS_PER_SESSION
+      ) {
+        const oldest = record.artifactIds.values().next().value;
+        if (oldest !== undefined) record.artifactIds.delete(oldest);
+      }
+      record.artifactIds.add(artifactId);
+    }
+  }
+
+  ownsArtifact(sessionId: string, artifactId: string): boolean {
+    return this.getActiveRecord(sessionId)?.artifactIds.has(artifactId) ?? false;
   }
 
   listConversations(sessionId: string): string[] {

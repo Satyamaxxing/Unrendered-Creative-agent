@@ -1,6 +1,6 @@
 # GoStudio.ai — Conversational Creative Image Studio
 
-> **Status:** Phase 1 complete (foundation, SDK adapter, mock isolation, reliability utilities, automated tests). No API routes or visual UI have been built yet. **All live fal Agent API capabilities remain unverified until real credentials and approved credits are available.**
+> **Status:** Phase 2 complete (server API routes, lifecycle orchestration, ownership/idempotency/concurrency protection, HTTP-level mock tests). Visual UI is still deferred until design references are approved. **All live fal Agent API capabilities remain unverified until real credentials and approved credits are available.**
 
 ## Version 1 Scope (Planned)
 - Real server-side `@fal-ai/client@1.11.0-alpha.4` Agent SDK integration behind a mock/live adapter (mock enabled by default).
@@ -37,6 +37,14 @@ See [`.env.example`](.env.example):
 - `FAL_KEY` (or `FAL_KEY_ID` + `FAL_KEY_SECRET`) — Server-only credential required **only** when `FAL_AGENT_MODE=live`.
 - `FAL_AGENT_TIMEOUT_MS` — Optional local timeout in ms (clamped `1000..120000`). Note: timeouts do not cancel server execution.
 - `SESSION_SECRET` — Required (`>=32` chars) in production; optional in dev (uses ephemeral CSPRNG secret per boot).
+
+### API Routes (Phase 2 — Mock Default)
+- `POST /api/session` — Initializes or recovers the signed `HttpOnly` session cookie; returns `{ session, mode, sdkVersion, credentialsConfigured, liveVerified }`.
+- `POST /api/responses` — Submits a creative request or owned multi-turn refinement with atomic idempotency reservation and cross-origin/size guards.
+- `GET /api/responses/[id]` — Polls an owned response snapshot and registers newly observed artifact ownership.
+- `POST /api/responses/[id]/answer` — Validates and submits answers to pending clarification/approval requests with safe replay and `pending_submission` recovery.
+
+All responses send `Cache-Control: no-store`. Pass `x-store-instance-id` from `POST /api/session` so server restarts return `409 RECOVERY_UNAVAILABLE` rather than re-submitting billable work. Cancellation endpoint, conversation history listing, and cost-summary routes remain deferred.
 
 ### Verification Commands
 ```bash
