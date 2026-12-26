@@ -2,7 +2,7 @@
 
 *Everything begins with imagination.* · **Imagined by you. Rendered by AI.**
 
-> **Honest Status:** End-to-end product workflow is built and verified in **mock mode** (`42` automated tests + real-browser checks at desktop and mobile widths, `₹0` personal spend). **Phase 4B + Phase 4D verified real live generation and multi-turn conversational image refinement** using GoStudio's supplied test credits: Turn 1 (`fal-ai/flux/schnell`, settled `$0.003`), Turn 2 (`google/nano-banana-2.1/edit`, settled `$0.045769919`, same `conversationId`), approval gates honored on both turns, `Take 1` preserved alongside `Take 2`, lightbox verified, and cross-session `404` confirmed. **Live clarification forms, live error payloads, and key-level execution allowlisting for non-permitted models remain unverified.**
+> **Honest Status:** End-to-end product workflow is built and verified in **mock mode** (`48` automated tests + real-browser checks at desktop and mobile widths, `₹0` personal spend). **Phase 4B + Phase 4D verified real live generation and multi-turn conversational image refinement** using GoStudio's supplied test credits: Turn 1 (`fal-ai/flux/schnell`, settled `$0.003`), Turn 2 (`google/nano-banana-2.1/edit`, settled `$0.045769919`, same `conversationId`), approval gates honored on both turns, `Take 1` preserved alongside `Take 2`, lightbox verified, and cross-session `404` confirmed. **Live clarification forms, live error payloads, and key-level execution allowlisting for non-permitted models remain unverified.**
 
 One-page write-up: [`WRITEUP.md`](WRITEUP.md) · Decisions: [`DECISIONS.md`](DECISIONS.md) · Progress: [`PROGRESS.md`](PROGRESS.md)
 
@@ -32,7 +32,7 @@ One-page write-up: [`WRITEUP.md`](WRITEUP.md) · Decisions: [`DECISIONS.md`](DEC
 | Area | Status | Notes |
 | --- | --- | --- |
 | Installed fal Agent SDK exports (`@fal-ai/client@1.11.0-alpha.4`) | **Offline-verified** | `npm run verify:sdk` (`20/20` boolean checks, zero network calls) |
-| DTO normalization, errors, validation, ownership, idempotency, UI logic | **Mock-verified** | `npm test` (`8` files, `42` tests, `0` fal network calls) |
+| DTO normalization, errors, validation, ownership, idempotency, UI logic, reviewer auth & rate limits | **Mock-verified** | `npm test` (`9` files, `48` tests, `0` fal network calls) |
 | Browser E2E (welcome, progress, refinement, clarify, approve/reject, retry, partial failure, reload, mobile, keyboard) | **Mock-verified** | Production build on `127.0.0.1` (`0` console/page errors); re-verified after `unrendered.` rebrand & approval card updates |
 | Real fal Agent API — 2-turn conversational workflow (`fal-ai/flux/schnell` → `google/nano-banana-2.1/edit`) + approval gates | **Live-verified (Phase 4B + 4D)** | Same `conversationId`, `Take 1`/`Take 2` switching & lightbox confirmed, cross-session GET `404`; Phase 4D settled `$0.048769919` (`$0.003` + `$0.045769919`), prior Phase 4B Turn 1 settled `$0.003` (`₹0` personal spend) |
 | Live clarification forms, live error payloads & provider-side non-permitted model blocking | **Unverified** | Stopped after Turn 2 to preserve GoStudio's test credits (key expires Jan 2, 2027) |
@@ -57,15 +57,20 @@ npm run dev
 Open `http://localhost:3000`. You will see `"Demo mode · Simulated output · No credits used"` in the header and a compact mock-only scenario selector to test clarifications, approvals, saved-answer retries, lost acknowledgements, partial failures, execution failures, and insufficient credits.
 
 ### 3. Run the production build locally
-`SESSION_SECRET` (at least 32 characters) is **required** when running `next start` (`NODE_ENV=production`).
+`SESSION_SECRET` (`>=32` chars), `REVIEWER_USERNAME`, and `REVIEWER_PASSWORD` (`>=12` chars) are **required** when running `next start` (`NODE_ENV=production`). Reviewer auth is automatically enforced in production and cannot be disabled.
 ```bash
 npm run build
 
 # macOS / Linux:
-SESSION_SECRET="$(node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))")" npm run start
+SESSION_SECRET="$(node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))")" \
+REVIEWER_USERNAME="reviewer" \
+REVIEWER_PASSWORD="replace-with-12-plus-char-password" \
+npm run start
 
 # Windows PowerShell:
 # $env:SESSION_SECRET = node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+# $env:REVIEWER_USERNAME = "reviewer"
+# $env:REVIEWER_PASSWORD = "replace-with-12-plus-char-password"
 # npm run start
 ```
 To run with a **real** fal API key (only with approved credits), set `FAL_AGENT_MODE=live` and `FAL_KEY` in `.env.local` (never commit `.env.local`). Live mode hides all mock-only controls and fails closed (`503 MISSING_CREDENTIALS`) if keys are missing.
@@ -80,15 +85,37 @@ Defined in [`.env.example`](.env.example):
 | `FAL_KEY_ID` / `FAL_KEY_SECRET` | Live alt. | — | Alternative key pair if `FAL_KEY` is unset (both required). |
 | `FAL_AGENT_TIMEOUT_MS` | No | `30000` | Local request deadline in ms (`1000..120000`). Does **not** cancel server execution. |
 | `FAL_AGENT_PREFERRED_IMAGE_MODEL` | No | `fal-ai/flux/schnell` | Preferred text-to-image model for live mode (strictly validated against the 4 permitted text-to-image IDs; steering preference only, not a hard multi-model allowlist). |
-| `SESSION_SECRET` | Prod only | Ephemeral dev CSPRNG | HMAC secret (`>=32` chars) for signed `HttpOnly` session ownership cookies. |
+| `SESSION_SECRET` | Prod / Auth | Ephemeral dev CSPRNG | HMAC secret (`>=32` chars) for domain-separated `HttpOnly` reviewer auth & session ownership cookies. |
+| `REVIEWER_AUTH_ENABLED` | No | `true` in prod, `false` in dev | Set `"true"` to test the login gate in `npm run dev`. Cannot be `"false"` when `NODE_ENV=production`. |
+| `REVIEWER_USERNAME` | Prod / Auth | — | Assigned reviewer login username (compared in constant time via SHA-256 + `timingSafeEqual`). |
+| `REVIEWER_PASSWORD` | Prod / Auth | — | Assigned reviewer password (`>=12` chars in production). Rotating invalidates active auth cookies immediately. |
+| `RATE_LIMIT_GENERATIONS_PER_HOUR` | No | `12` | Per-session in-memory limit for **new** `POST /api/responses` requests (replays bypass). Resets on restart; **not** a guaranteed spend cap. |
+| `RATE_LIMIT_GLOBAL_GENERATIONS_PER_HOUR` | No | `25` | Process-wide in-memory limit for **new** `POST /api/responses` requests. Resets on restart; **not** a guaranteed spend cap. |
 
 ## API Routes
-- `POST /api/session` — Initializes or recovers the signed `HttpOnly`, `SameSite=Lax` session cookie (`Secure` on HTTPS); returns `{ session: { initialized, recovered, storeInstanceId }, mode, sdkVersion, credentialsConfigured, liveVerified }`.
-- `POST /api/responses` — Validates input (`<=32 KiB`), enforces same-origin & ownership of `conversationId` / `artifactRef`, reserves a namespaced idempotency key atomically before awaiting the provider, and coalesces concurrent duplicates.
-- `GET /api/responses/[id]` — Polls an owned response snapshot (`Cache-Control: no-store`) and registers newly observed artifact ownership.
-- `POST /api/responses/[id]/answer` — Validates answers strictly against current `pendingInputs` (or `pendingSubmission` exact-key replay) and never auto-approves.
+- `GET /api/health` — Minimal unauthenticated liveness check (`{ "status": "ok" }`, `Cache-Control: no-store`) for Render `healthCheckPath`. Discloses zero config or secret status.
+- `POST /api/auth/login` — Same-origin check, per-IP/global login rate limiting (`429` + `Retry-After`), constant-time credential verification, issues signed `HttpOnly`, `SameSite=Lax` cookie `unrendered_auth` (`Secure` on HTTPS, 8-hour expiry).
+- `POST /api/auth/logout` — Same-origin check, clears both `unrendered_auth` and `gostudio_agent_sid` cookies.
+- `POST /api/session` — *(Auth-gated in prod)* Initializes or recovers signed `gostudio_agent_sid` cookie; returns `{ session: { initialized, recovered, storeInstanceId }, mode, sdkVersion, credentialsConfigured, liveVerified }`.
+- `POST /api/responses` — *(Auth-gated in prod)* Validates input (`<=32 KiB`), enforces same-origin & ownership of `conversationId` / `artifactRef`, reserves a namespaced idempotency key atomically before awaiting the provider, coalesces concurrent duplicates, and applies in-memory generation limits only to genuinely new creates.
+- `GET /api/responses/[id]` — *(Auth-gated in prod)* Polls an owned response snapshot (`Cache-Control: no-store`) and registers newly observed artifact ownership.
+- `POST /api/responses/[id]/answer` — *(Auth-gated in prod)* Validates answers strictly against current `pendingInputs` (or `pendingSubmission` exact-key replay), enforces `verifyLiveApprovalModel()` before live `approve`, and never auto-approves.
 
 Send `x-store-instance-id` on API calls so server restarts return `409 RECOVERY_UNAVAILABLE` rather than re-submitting potentially billable work.
+
+## Render Free Tier Deployment (Not Yet Deployed)
+Included Blueprint: [`render.yaml`](render.yaml) (`runtime: node`, `plan: free`, `region: singapore`, `buildCommand: npm ci --include=dev && npm run build`, `startCommand: npx next start -H 0.0.0.0 -p ${PORT:-10000}`, `healthCheckPath: /api/health`, `autoDeploy: false`).
+
+**Free-tier constraints & recovery behavior:**
+- `512 MB` RAM, shared CPU, `750` free instance hours/month, `5 GB/month` outbound bandwidth, ephemeral disk.
+- Spins down after **15 minutes of inactivity**; the next request triggers a **~1 minute cold start**.
+- Every spin-down, restart, or redeploy wipes **all in-memory state**: session ownership (`SessionOwnershipStore`), idempotency ledger (`IdempotencyLedger`), and login/generation rate limits. Returning browsers with an unresolved saved task receive `409 RECOVERY_UNAVAILABLE` instead of silently re-submitting potentially billable requests.
+- In-memory rate limits protect preview credits during an active process lifetime but reset on restart and are **not a guaranteed financial spend cap**.
+
+**Manual setup steps (when approved to deploy):**
+1. Connect the private GitHub repository in Render as a Blueprint (or Web Service matching `render.yaml`).
+2. Populate secret environment variables (`sync: false`) in the Render Dashboard only — never commit them: `FAL_AGENT_MODE`, `FAL_KEY`, `REVIEWER_USERNAME`, and `REVIEWER_PASSWORD` (`>=12` chars). `SESSION_SECRET` is auto-generated by `render.yaml`.
+3. Verify `GET /api/health` returns `200 {"status":"ok"}`, unauthenticated `/` redirects to `/login`, direct unauthenticated `POST /api/session` returns `401 AUTH_REQUIRED`, and authenticated sign-in/sign-out works.
 
 ## Verification Commands
 ```bash

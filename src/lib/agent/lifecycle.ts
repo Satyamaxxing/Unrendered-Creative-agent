@@ -248,6 +248,8 @@ export interface LifecycleDeps {
   store: SessionOwnershipStore;
   ledger: IdempotencyLedger;
   inFlight?: Map<string, Promise<AgentResponseDto>>;
+  /** Optional limiter invoked ONLY for genuinely new (non-replayed) create requests. */
+  checkNewCreateRateLimit?: () => void;
 }
 
 export interface CreateLifecycleResult {
@@ -347,6 +349,15 @@ export async function createOrRecoverResponse(
     inFlight.set(providerKey, retryPromise);
     const dto = await retryPromise;
     return { response: dto, replayed: true };
+  }
+
+  if (deps.checkNewCreateRateLimit) {
+    try {
+      deps.checkNewCreateRateLimit();
+    } catch (error) {
+      ledger.releaseRejected(providerKey);
+      throw error;
+    }
   }
 
   const executionPromise = (async () => {

@@ -8,6 +8,7 @@ import {
   getResponseSnapshot,
   initStudioSession,
   postCreateResponse,
+  postLogout,
   postResponseAnswer,
   StudioApiError,
 } from "@/lib/client/api";
@@ -49,6 +50,12 @@ interface NoticeError {
   message: string;
   retryable: boolean;
   status?: number;
+}
+
+function redirectToLogin(): void {
+  // Full document reload clears in-memory React state and re-runs Server Component auth checks.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+  window.location.assign("/login");
 }
 
 function describeErrorCard(notice: NoticeError): {
@@ -105,6 +112,14 @@ function describeErrorCard(notice: NoticeError): {
         badge: "Session",
         isRecoverable: false,
       };
+    case "RATE_LIMITED":
+      return {
+        title: "Rate limit reached",
+        badge: "Wait briefly",
+        isRecoverable: true,
+        footnote:
+          "In-memory request limits protect the preview credits and reset on server restart; they are not a guaranteed spend cap.",
+      };
     default:
       return {
         title: notice.retryable ? "Request paused" : "Could not complete request",
@@ -114,8 +129,9 @@ function describeErrorCard(notice: NoticeError): {
   }
 }
 
-export function StudioApp() {
+export function StudioApp({ authEnabled = false }: { authEnabled?: boolean } = {}) {
   const [mode, setMode] = useState<AgentMode | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
   const [liveVerified, setLiveVerified] = useState(false);
   const [storeInstanceId, setStoreInstanceId] = useState<string | null>(null);
   const [sessionReady, setSessionReady] = useState(false);
@@ -202,7 +218,7 @@ export function StudioApp() {
           setNoticeError({
             code: "RECOVERY_UNAVAILABLE",
             message:
-              "The local server restarted and in-memory recovery state is no longer available. Check prior task status before starting a new generation.",
+              "The server restarted and in-memory recovery state is no longer available. Check prior task status before starting a new generation.",
             retryable: false,
             status: 409,
           });
@@ -231,6 +247,10 @@ export function StudioApp() {
         if (epoch !== epochRef.current) return;
         setSessionReady(false);
         if (error instanceof StudioApiError) {
+          if (error.code === "AUTH_REQUIRED") {
+            redirectToLogin();
+            return;
+          }
           setNoticeError({
             code: error.code,
             message: error.message,
@@ -281,7 +301,7 @@ export function StudioApp() {
           setNoticeError({
             code: "RECOVERY_UNAVAILABLE",
             message:
-              "The local server restarted and in-memory recovery state is no longer available. Check prior task status before starting a new generation.",
+              "The server restarted and in-memory recovery state is no longer available. Check prior task status before starting a new generation.",
             retryable: false,
             status: 409,
           });
@@ -313,6 +333,10 @@ export function StudioApp() {
         if (cancelled || epoch !== epochRef.current) return;
         setSessionReady(false);
         if (error instanceof StudioApiError) {
+          if (error.code === "AUTH_REQUIRED") {
+            redirectToLogin();
+            return;
+          }
           setNoticeError({
             code: error.code,
             message: error.message,
@@ -420,6 +444,10 @@ export function StudioApp() {
         setPollHaltedResponseId(activeResponseId);
 
         if (error instanceof StudioApiError) {
+          if (error.code === "AUTH_REQUIRED") {
+            redirectToLogin();
+            return;
+          }
           if (error.code === "RECOVERY_UNAVAILABLE") {
             setRecoveryUnavailable(true);
           }
@@ -501,6 +529,10 @@ export function StudioApp() {
                 isNetworkError: true,
               });
 
+        if (apiError.code === "AUTH_REQUIRED") {
+          redirectToLogin();
+          return;
+        }
         if (apiError.code === "RECOVERY_UNAVAILABLE") {
           setRecoveryUnavailable(true);
           setNoticeError({
@@ -770,6 +802,10 @@ export function StudioApp() {
                 isNetworkError: true,
               });
 
+        if (apiError.code === "AUTH_REQUIRED") {
+          redirectToLogin();
+          return;
+        }
         if (apiError.code === "RECOVERY_UNAVAILABLE") {
           setRecoveryUnavailable(true);
         }
@@ -837,6 +873,21 @@ export function StudioApp() {
     if (!pending) return;
     void executeAnswer(pending);
   }, [executeAnswer]);
+
+  const handleSignOut = useCallback(async () => {
+    if (signingOut) return;
+    setSigningOut(true);
+    epochRef.current += 1;
+    pollAbortRef.current?.abort();
+    try {
+      await postLogout();
+    } catch {
+      // Navigate to login regardless so stale UI state is cleared.
+    } finally {
+      clearStudioState();
+      redirectToLogin();
+    }
+  }, [signingOut]);
 
   const handleNewSession = useCallback(() => {
     epochRef.current += 1;
@@ -982,6 +1033,9 @@ export function StudioApp() {
         mode={mode}
         liveVerified={liveVerified}
         onNewSession={handleNewSession}
+        authEnabled={authEnabled}
+        onSignOut={() => void handleSignOut()}
+        disableSignOut={signingOut}
       />
 
       {inWorkspace ? (

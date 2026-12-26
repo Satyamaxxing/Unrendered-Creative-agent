@@ -100,11 +100,29 @@
   - Verified `Take 1` ↔ `Take 2` switching (distinct metadata & URLs, untouched original preserved), full-size lightbox preview + `Escape` close, zero leftover approval cards, and cross-session GET `404` on `resp_eu6tookr851nkl7rdon3`.
 - **Real SDK quirk caught & fixed (`extractAssistantMessages` / D16):** `@fal-ai/client@1.11.0-alpha.4` concatenated Turn 2's two separate `message` items in `output_text` with zero separator (`"light.Your edited"`), which also triggered a redundant completion caption on Turn 2. Updated `studio-logic.ts` and `workspace-view.tsx` to render each `dto.output` message separately and added regression assertions in `tests/client-studio.test.ts`.
 
+## Completed — Phase 5A: Reviewer Security & Render Deployment Prep (2026-12-26)
+- Implemented zero-dependency reviewer authentication (`src/lib/security/auth.ts`), always enforced when `NODE_ENV=production` (rejects `REVIEWER_AUTH_ENABLED=false` in prod; fails closed on missing `REVIEWER_USERNAME`, missing/short `REVIEWER_PASSWORD` `<12` chars, or missing/short `SESSION_SECRET` `<32` chars). Uses constant-time SHA-256 + `timingSafeEqual`, domain-separated HMAC cookies (`unrendered_auth`, `HttpOnly`, `SameSite=Lax`, `Secure` on HTTPS, 8-hour expiry, invalidated immediately on username/password/secret rotation).
+- Added `/login` (`src/app/login/page.tsx`, `src/components/login-form.tsx`) in the approved `unrendered.` editorial style, Server Component auth check in `src/app/page.tsx`, `Sign out` pill in `StudioHeader` clearing cookies + `localStorage`, and `AUTH_REQUIRED` redirect handling in `StudioApp`.
+- Protected all 4 studio API routes (`POST /api/session`, `POST /api/responses`, `GET /api/responses/[id]`, `POST /api/responses/[id]/answer`) directly with `requireReviewerAuth(request)` so direct API calls never bypass auth (even with a valid `gostudio_agent_sid` cookie).
+- Added `POST /api/auth/login`, `POST /api/auth/logout`, and minimal unauthenticated `GET /api/health` (`{ status: "ok" }`, `Cache-Control: no-store`, zero info disclosure).
+- Added bounded in-memory sliding-window limiters (`src/lib/security/rate-limit.ts`) for login attempts (`15/15m` req, `5/15m` failed per IP, `25/15m` global failures) and **new** non-replayed `POST /api/responses` creates (`12/hr` per session, `25/hr` global, `Retry-After` on `429`), clearly documented as resetting on restart / Render spin-down and **not** a guaranteed spend cap.
+- Added security headers (`X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`) in `next.config.ts`, updated `.env.example`, and created `render.yaml` for a single Render Free Node.js web service (`plan: free`, `buildCommand: npm ci --include=dev && npm run build`, `startCommand: npx next start -H 0.0.0.0 -p ${PORT:-10000}`, `healthCheckPath: /api/health`, `autoDeploy: false`).
+- Verification results (**mock mode only**, zero additional live fal requests, `₹0` personal spend):
+  - `npm run verify:sdk`: passed (`20/20` boolean checks `true`).
+  - `npm run typecheck`: passed (`tsc --noEmit`, exit `0`).
+  - `npm run lint`: passed (`eslint .`, `0` errors, `0` warnings).
+  - `npm test`: passed (`9` files / `48` tests in `604ms`, exit `0`, including 6 new tests in `tests/reviewer-auth.test.ts`).
+  - `npm run build`: passed (`next build` Turbopack, exit `0`).
+  - Local `next start -H 0.0.0.0 -p 3009` (mock mode): `GET /api/health` → `200 {"status":"ok"}`, `GET /` → `307 /login`, security headers verified (`X-Powered-By` stripped), all 4 unauthenticated studio API routes → `401`.
+  - Real browser verification (`http://127.0.0.1:3009`): unauthenticated redirect → `/login`, wrong password inline `"Invalid username or password."`, valid sign-in → `"Demo mode · Simulated output · No credits used"` + `Sign out` + mock `Take 1` completed, `Sign out` cleared session and re-blocked `/`.
+  - Fail-closed missing-password test (`127.0.0.1:3010`): `/` rendered `"Studio configuration incomplete"` (`HAS_APP=False`), `POST /api/session` returned HTTP `500`.
+
 ## Unverified / Remaining
-- Live clarification forms, live error payloads, and provider-side blocking of non-permitted models remain **unverified**.
-- `preferredModels` remains a steering preference rather than a hard execution-time provider allowlist; `verifyLiveApprovalModel()` protects live `approve` actions when fal provides a matching `fal.operation` entry.
+- **Not yet deployed** to Render (awaiting explicit approval; Render live HTTPS cookie `Secure` behavior, cold-start UX, and real-environment env-var check remain pending deployment).
+- Live clarification forms, live error payloads, provider-side blocking of non-permitted models, and live re-render of D16 two-message layout remain **unverified**.
+- `preferredModels` remains a steering preference rather than a hard provider allowlist; in-memory auth rate limits, ownership store, and idempotency ledger reset on every restart/Render spin-down (15 min idle, ~1 min cold start) and are **not** a guaranteed spend cap.
 - Local untracked files `AGENTS.md` (generated by `next dev`) and `h origin main` remain intentionally unstaged; external empty commit `6f164f8` (dated Dec 25, created outside agent commands) remains untouched.
 - Submission logistics: Repository remains `PRIVATE`; optional demo video not yet recorded; submission email to `careers@email.gostudio.ai` not yet sent.
 
 ## Next Step — Awaiting Approval
-- Review Phase 4D results, decide whether to trim `WRITEUP.md` slightly or record a demo video, approve making `gostudio-creative-agent` public, and submit to `careers@email.gostudio.ai` before Dec 31.
+- Approve deploying the Render Free Node.js service via `render.yaml` and configuring secret env vars in Render Dashboard, verify live auth & smoke behavior, then record demo video, approve making `gostudio-creative-agent` public, and submit before Dec 31.

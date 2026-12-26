@@ -142,6 +142,12 @@ export function initStudioSession(signal?: AbortSignal): Promise<SessionInitResp
   });
 }
 
+export function postLogout(): Promise<{ authenticated: boolean }> {
+  return studioFetch<{ authenticated: boolean }>("/api/auth/logout", {
+    method: "POST",
+  });
+}
+
 export function postCreateResponse(params: {
   payload: PersistedCreatePayload;
   idempotencyKey: string;

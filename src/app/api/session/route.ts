@@ -6,6 +6,7 @@ import {
   jsonNoStore,
   resolveOrCreateSession,
 } from "@/lib/http/request";
+import { requireReviewerAuth } from "@/lib/security/auth";
 import { getSessionOwnershipStore } from "@/lib/security/session";
 
 export const runtime = "nodejs";
@@ -14,6 +15,7 @@ export const dynamic = "force-dynamic";
 export async function POST(request: NextRequest) {
   try {
     assertSameOrigin(request);
+    requireReviewerAuth(request);
     const gateway = getAgentGateway();
     const health = gateway.getHealth();
     const store = getSessionOwnershipStore();

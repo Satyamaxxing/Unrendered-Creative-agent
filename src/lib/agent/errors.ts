@@ -11,6 +11,7 @@ export type AppAgentErrorCode =
   | "MISSING_CREDENTIALS"
   | "MISSING_SESSION_SECRET"
   | "VALIDATION_ERROR"
+  | "AUTH_REQUIRED"
   | "UNAUTHORIZED"
   | "NOT_FOUND"
   | "IDEMPOTENCY_CONFLICT"
@@ -43,6 +44,7 @@ export interface AppAgentErrorInit {
   httpStatus: number;
   retryable: boolean;
   userMessage: string;
+  retryAfterSeconds?: number;
   diagnostic?: Partial<AppAgentErrorDiagnostic>;
   cause?: unknown;
 }
@@ -55,6 +57,7 @@ export class AppAgentError extends Error {
   readonly code: AppAgentErrorCode;
   readonly httpStatus: number;
   readonly retryable: boolean;
+  readonly retryAfterSeconds?: number;
   readonly userMessage: string;
   readonly diagnostic: AppAgentErrorDiagnostic;
 
@@ -64,6 +67,7 @@ export class AppAgentError extends Error {
     this.code = init.code;
     this.httpStatus = init.httpStatus;
     this.retryable = init.retryable;
+    this.retryAfterSeconds = init.retryAfterSeconds;
     this.userMessage = redactSecrets(init.userMessage);
     this.diagnostic = {
       sdkVersion: SDK_VERSION,

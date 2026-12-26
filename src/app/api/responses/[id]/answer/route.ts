@@ -9,6 +9,7 @@ import {
   readBoundedJsonBody,
   requireSessionId,
 } from "@/lib/http/request";
+import { requireReviewerAuth } from "@/lib/security/auth";
 import { getIdempotencyLedger } from "@/lib/security/idempotency";
 import { getSessionOwnershipStore } from "@/lib/security/session";
 import {
@@ -25,6 +26,7 @@ export async function POST(
 ) {
   try {
     assertSameOrigin(request);
+    requireReviewerAuth(request);
     const sessionId = requireSessionId(request);
     const expectedStoreInstanceId = getExpectedStoreInstanceId(request);
     const { id } = await context.params;

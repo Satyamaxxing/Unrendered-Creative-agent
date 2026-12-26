@@ -7,6 +7,7 @@ import {
   jsonNoStore,
   requireSessionId,
 } from "@/lib/http/request";
+import { requireReviewerAuth } from "@/lib/security/auth";
 import { getSessionOwnershipStore } from "@/lib/security/session";
 import { validateOpaqueId } from "@/lib/security/validation";
 
@@ -18,6 +19,7 @@ export async function GET(
   context: { params: Promise<{ id: string }> },
 ) {
   try {
+    requireReviewerAuth(request);
     const sessionId = requireSessionId(request);
     const expectedStoreInstanceId = getExpectedStoreInstanceId(request);
     const { id } = await context.params;

@@ -10,6 +10,9 @@ interface StudioHeaderProps {
   liveVerified: boolean;
   onNewSession: () => void;
   disableNewSession?: boolean;
+  authEnabled?: boolean;
+  onSignOut?: () => void;
+  disableSignOut?: boolean;
 }
 
 export function StudioHeader({
@@ -17,6 +20,9 @@ export function StudioHeader({
   liveVerified,
   onNewSession,
   disableNewSession = false,
+  authEnabled = false,
+  onSignOut,
+  disableSignOut = false,
 }: StudioHeaderProps) {
   const isMock = mode !== "live";
   const bannerText =
@@ -58,15 +64,27 @@ export function StudioHeader({
           {bannerText}
         </span>
 
-        <button
-          type="button"
-          onClick={onNewSession}
-          disabled={disableNewSession}
-          className="order-2 sm:order-3 inline-flex items-center justify-center gap-1 px-4 py-2 rounded-full bg-surface-container-low text-on-surface border border-outline-variant font-label text-[12px] font-medium leading-4 tracking-[0.01em] transition-colors duration-120 hover:bg-surface-container disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-        >
-          <PlusIcon className="w-3.5 h-3.5" />
-          <span>New session</span>
-        </button>
+        <div className="order-2 sm:order-3 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onNewSession}
+            disabled={disableNewSession}
+            className="inline-flex items-center justify-center gap-1 px-4 py-2 rounded-full bg-surface-container-low text-on-surface border border-outline-variant font-label text-[12px] font-medium leading-4 tracking-[0.01em] transition-colors duration-120 hover:bg-surface-container disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+          >
+            <PlusIcon className="w-3.5 h-3.5" />
+            <span>New session</span>
+          </button>
+          {authEnabled && onSignOut ? (
+            <button
+              type="button"
+              onClick={onSignOut}
+              disabled={disableSignOut}
+              className="inline-flex items-center justify-center px-3.5 py-2 rounded-full bg-transparent text-on-surface-variant border border-outline-variant/80 font-label text-[12px] font-medium leading-4 tracking-[0.01em] transition-colors duration-120 hover:bg-surface-container hover:text-on-surface disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            >
+              Sign out
+            </button>
+          ) : null}
+        </div>
       </div>
     </header>
   );

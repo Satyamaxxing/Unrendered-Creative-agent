@@ -239,5 +239,14 @@ export function errorToResponse(error: unknown, method: string): NextResponse {
     error instanceof AppAgentError
       ? error
       : normalizeAgentError(error, { method });
-  return jsonNoStore(appError.toPublicJson(), appError.httpStatus);
+  const headers: Record<string, string> = {
+    "Cache-Control": "no-store",
+  };
+  if (appError.retryAfterSeconds !== undefined && appError.retryAfterSeconds > 0) {
+    headers["Retry-After"] = String(Math.ceil(appError.retryAfterSeconds));
+  }
+  return NextResponse.json(appError.toPublicJson(), {
+    status: appError.httpStatus,
+    headers,
+  });
 }
