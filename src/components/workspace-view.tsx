@@ -12,9 +12,9 @@ import {
 import type { ConversationTurn } from "@/lib/client/storage";
 import {
   deriveDisplayStatus,
+  extractAssistantMessages,
   formatStatusLabel,
   getCompletedModelName,
-  isStaleApprovalMessage,
   resolveApprovalOperation,
   type StudioTake,
 } from "@/lib/client/studio-logic";
@@ -172,10 +172,9 @@ export function WorkspaceView({
         >
           {turns.map((turn) => {
             const resp = turn.response;
-            const text = resp?.outputText?.trim();
+            const messages = extractAssistantMessages(resp);
             const turnStatus = resp ? deriveDisplayStatus(resp, false) : null;
             const turnHasArtifact = (resp?.artifacts.length ?? 0) > 0;
-            const isStalePreApproval = isStaleApprovalMessage(resp, text);
             const completedModel = getCompletedModelName(resp);
 
             return (
@@ -186,44 +185,54 @@ export function WorkspaceView({
                   </p>
                 </div>
 
-                {text ? (
-                  <article className="rounded-[16px] bg-surface-container-lowest border border-outline-variant/70 p-4 flex flex-col gap-2">
-                    <header className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5">
-                        <PaletteIcon className="w-4 h-4 text-primary shrink-0" />
-                        <span className="font-label text-[12px] font-medium text-on-surface">
-                          {isStalePreApproval
-                            ? "Creative agent · pre-approval note"
-                            : "Creative agent"}
-                        </span>
-                      </div>
-                      {turnStatus === "completed" && turnHasArtifact ? (
-                        <span className="font-label text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container">
-                          Ready
-                        </span>
-                      ) : turnStatus === "failed" || turnStatus === "incomplete" ? (
-                        <span className="font-label text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container">
-                          {formatStatusLabel(turnStatus)}
-                        </span>
-                      ) : null}
-                    </header>
-                    <p
-                      className={
-                        isStalePreApproval
-                          ? "font-body text-[13px] leading-[19px] text-on-surface-variant whitespace-pre-wrap break-words text-pretty"
-                          : "font-body text-[14px] leading-[21px] text-on-surface whitespace-pre-wrap break-words text-pretty"
-                      }
+                {messages.map((msg, idx) => {
+                  const isLastMessage = idx === messages.length - 1;
+                  return (
+                    <article
+                      key={msg.id}
+                      className="rounded-[16px] bg-surface-container-lowest border border-outline-variant/70 p-4 flex flex-col gap-2"
                     >
-                      {text}
-                    </p>
-                    {isStalePreApproval ? (
-                      <p className="font-body text-[12px] leading-[18px] text-success pt-2 border-t border-outline-variant/40">
-                        Update: approved and completed
-                        {completedModel ? ` using ${completedModel}` : ""}. The finished visual is shown on the stage.
+                      <header className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5">
+                          <PaletteIcon className="w-4 h-4 text-primary shrink-0" />
+                          <span className="font-label text-[12px] font-medium text-on-surface">
+                            {msg.isPreApprovalNote
+                              ? "Creative agent · pre-approval note"
+                              : "Creative agent"}
+                          </span>
+                        </div>
+                        {isLastMessage &&
+                        turnStatus === "completed" &&
+                        turnHasArtifact ? (
+                          <span className="font-label text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container">
+                            Ready
+                          </span>
+                        ) : isLastMessage &&
+                          (turnStatus === "failed" ||
+                            turnStatus === "incomplete") ? (
+                          <span className="font-label text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container">
+                            {formatStatusLabel(turnStatus)}
+                          </span>
+                        ) : null}
+                      </header>
+                      <p
+                        className={
+                          msg.isPreApprovalNote
+                            ? "font-body text-[13px] leading-[19px] text-on-surface-variant whitespace-pre-wrap break-words text-pretty"
+                            : "font-body text-[14px] leading-[21px] text-on-surface whitespace-pre-wrap break-words text-pretty"
+                        }
+                      >
+                        {msg.text}
                       </p>
-                    ) : null}
-                  </article>
-                ) : null}
+                      {msg.showCompletionUpdate ? (
+                        <p className="font-body text-[12px] leading-[18px] text-success pt-2 border-t border-outline-variant/40">
+                          Update: approved and completed
+                          {completedModel ? ` using ${completedModel}` : ""}. The finished visual is shown on the stage.
+                        </p>
+                      ) : null}
+                    </article>
+                  );
+                })}
               </div>
             );
           })}

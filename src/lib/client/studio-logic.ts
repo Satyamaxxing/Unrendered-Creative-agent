@@ -434,6 +434,57 @@ export function isStaleApprovalMessage(
   );
 }
 
+export interface AssistantMessageEntry {
+  id: string;
+  text: string;
+  isPreApprovalNote: boolean;
+  showCompletionUpdate: boolean;
+}
+
+/**
+ * Extracts individual assistant messages from dto.output so multiple message items
+ * are never concatenated without spacing (as fal's output_text getter does).
+ * Falls back to dto.outputText when no structured message items are present.
+ */
+export function extractAssistantMessages(
+  dto: AgentResponseDto | null,
+): AssistantMessageEntry[] {
+  if (!dto) return [];
+  const rawMessages: Array<{ id: string; text: string }> = [];
+
+  for (const entry of dto.output) {
+    if (entry.type !== "message" || entry.item.role !== "assistant") continue;
+    const text = entry.item.parts
+      .map((part) => part.text.trim())
+      .filter(Boolean)
+      .join("\n\n")
+      .trim();
+    if (text) {
+      rawMessages.push({ id: entry.item.id, text });
+    }
+  }
+
+  if (rawMessages.length === 0) {
+    const fallback = dto.outputText.trim();
+    if (fallback) {
+      rawMessages.push({ id: `${dto.id}_output_text`, text: fallback });
+    }
+  }
+
+  const lastIndex = rawMessages.length - 1;
+  return rawMessages.map((msg, idx) => {
+    const stale = isStaleApprovalMessage(dto, msg.text);
+    const hasLaterMessage = idx < lastIndex;
+    return {
+      id: msg.id,
+      text: msg.text,
+      isPreApprovalNote: stale,
+      // Only append the synthetic completion caption when fal did not emit a follow-up message.
+      showCompletionUpdate: stale && !hasLaterMessage,
+    };
+  });
+}
+
 /**
  * Finds the latest completed generation operation model name for truthful status display.
  */

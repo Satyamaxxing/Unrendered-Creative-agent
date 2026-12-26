@@ -9,6 +9,7 @@ import {
   deriveDisplayStatus,
   deriveDownloadAction,
   deriveSessionTitle,
+  extractAssistantMessages,
   formatArtifactMeta,
   formatModeBanner,
   getCompletedModelName,
@@ -369,6 +370,70 @@ describe("Client studio logic — snapshot replacement, dedupe, recovery, and fo
         "mock_op",
       ),
     ).toBe("image/svg+xml · Simulated");
+
+    // Multi-message completed live turn (mirrors Phase 4D Turn 2): separate cards, no glued text,
+    // and no redundant synthetic completion caption when fal emits a post-approval message.
+    const twoMessageDto = makeDto({
+      mode: "live",
+      status: "completed",
+      phase: "finished",
+      isTerminal: true,
+      isStopped: true,
+      outputText:
+        "Ready to run, hasn't started yet.Approve above.Your edited mug photo is ready above.",
+      artifacts: completedDto.artifacts,
+      output: [
+        {
+          type: "message",
+          item: {
+            id: "msg_pre",
+            role: "assistant",
+            status: "completed",
+            parts: [
+              {
+                type: "output_text",
+                text: "Ready to run, hasn't started yet. Approve above.",
+              },
+            ],
+          },
+        },
+        {
+          type: "message",
+          item: {
+            id: "msg_post",
+            role: "assistant",
+            status: "completed",
+            parts: [
+              {
+                type: "output_text",
+                text: "Your edited mug photo is ready above.",
+              },
+            ],
+          },
+        },
+      ],
+    });
+    const extracted = extractAssistantMessages(twoMessageDto);
+    expect(extracted).toHaveLength(2);
+    expect(extracted[0]).toMatchObject({
+      id: "msg_pre",
+      isPreApprovalNote: true,
+      showCompletionUpdate: false,
+    });
+    expect(extracted[1]).toMatchObject({
+      id: "msg_post",
+      text: "Your edited mug photo is ready above.",
+      isPreApprovalNote: false,
+      showCompletionUpdate: false,
+    });
+    expect(extractAssistantMessages(completedDto)).toEqual([
+      {
+        id: "resp_1_output_text",
+        text: "It's waiting for your approval on the card above.",
+        isPreApprovalNote: true,
+        showCompletionUpdate: true,
+      },
+    ]);
   });
 
   it("handles dynamic clarification drafts without auto-selecting options", () => {
