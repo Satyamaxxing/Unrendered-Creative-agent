@@ -1,0 +1,127 @@
+import { AppAgentError } from "./errors";
+
+export const FAL_AGENT_SDK_VERSION = "1.11.0-alpha.4";
+export const DEFAULT_AGENT_TIMEOUT_MS = 30_000;
+export const MIN_AGENT_TIMEOUT_MS = 1_000;
+export const MAX_AGENT_TIMEOUT_MS = 120_000;
+
+export type AgentMode = "mock" | "live";
+
+export interface AgentRuntimeConfig {
+  mode: AgentMode;
+  timeoutMs: number;
+  credentials?: string;
+  credentialsConfigured: boolean;
+}
+
+export function assertServerRuntime(moduleName: string): void {
+  if (typeof window !== "undefined") {
+    throw new Error(`${moduleName} is server-only and must not run in the browser.`);
+  }
+}
+
+export function resolveAgentMode(
+  env: Record<string, string | undefined> = process.env,
+): AgentMode {
+  const raw = env.FAL_AGENT_MODE?.trim().toLowerCase();
+  if (!raw || raw === "mock") {
+    return "mock";
+  }
+  if (raw === "live") {
+    return "live";
+  }
+  throw new AppAgentError({
+    code: "INVALID_CONFIG",
+    httpStatus: 500,
+    retryable: false,
+    userMessage:
+      'Invalid server configuration: FAL_AGENT_MODE must be "mock" or "live".',
+    diagnostic: {
+      sdkVersion: FAL_AGENT_SDK_VERSION,
+      method: "resolveAgentMode",
+    },
+  });
+}
+
+export function resolveTimeoutMs(
+  env: Record<string, string | undefined> = process.env,
+): number {
+  const raw = env.FAL_AGENT_TIMEOUT_MS?.trim();
+  if (!raw) {
+    return DEFAULT_AGENT_TIMEOUT_MS;
+  }
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed) || !Number.isInteger(parsed) || parsed <= 0) {
+    throw new AppAgentError({
+      code: "INVALID_CONFIG",
+      httpStatus: 500,
+      retryable: false,
+      userMessage:
+        "Invalid server configuration: FAL_AGENT_TIMEOUT_MS must be a positive integer.",
+      diagnostic: {
+        sdkVersion: FAL_AGENT_SDK_VERSION,
+        method: "resolveTimeoutMs",
+      },
+    });
+  }
+  return Math.min(MAX_AGENT_TIMEOUT_MS, Math.max(MIN_AGENT_TIMEOUT_MS, parsed));
+}
+
+export function resolveLiveCredentials(
+  env: Record<string, string | undefined> = process.env,
+): string | undefined {
+  const singleKey = env.FAL_KEY?.trim();
+  if (singleKey) {
+    return singleKey;
+  }
+  const keyId = env.FAL_KEY_ID?.trim();
+  const keySecret = env.FAL_KEY_SECRET?.trim();
+  if (keyId && keySecret) {
+    return `${keyId}:${keySecret}`;
+  }
+  return undefined;
+}
+
+/**
+ * Resolves server-side adapter configuration.
+ * Defaults to mock mode (zero credentials required, zero network calls).
+ * Live mode fails closed when credentials are missing.
+ */
+export function resolveAgentConfig(
+  env: Record<string, string | undefined> = process.env,
+): AgentRuntimeConfig {
+  assertServerRuntime("src/lib/agent/config.ts");
+
+  const mode = resolveAgentMode(env);
+  const timeoutMs = resolveTimeoutMs(env);
+
+  if (mode === "mock") {
+    return {
+      mode: "mock",
+      timeoutMs,
+      credentialsConfigured: false,
+    };
+  }
+
+  const credentials = resolveLiveCredentials(env);
+  if (!credentials) {
+    throw new AppAgentError({
+      code: "MISSING_CREDENTIALS",
+      httpStatus: 503,
+      retryable: false,
+      userMessage:
+        "Live mode is enabled, but fal credentials are not configured on the server. Set FAL_KEY (or FAL_KEY_ID and FAL_KEY_SECRET) in .env.local, or switch FAL_AGENT_MODE=mock.",
+      diagnostic: {
+        sdkVersion: FAL_AGENT_SDK_VERSION,
+        method: "resolveAgentConfig",
+      },
+    });
+  }
+
+  return {
+    mode: "live",
+    timeoutMs,
+    credentials,
+    credentialsConfigured: true,
+  };
+}

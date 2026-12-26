@@ -1,0 +1,39 @@
+# Architecture & Product Decisions
+
+## D1 — Pin `@fal-ai/client` to exact `1.11.0-alpha.4`
+- **Context:** Inspecting `src/index.d.ts` on unpkg across `1.11.0-alpha.0`–`1.11.0` showed only `1.11.0-alpha.4` exports `agent`.
+- **Decision:** Exact pin `"@fal-ai/client": "1.11.0-alpha.4"` (no caret/tilde) and add `npm run verify:sdk`.
+- **Trade-off:** Misses newer non-agent fixes in `1.11.0`, but avoids broken builds until fal ships `agent` in a stable release.
+
+## D2 — Mock Mode by Default, Fail-Closed Live Mode
+- **Context:** ₹0 budget constraint; no API keys or credits approved during development.
+- **Decision:** `FAL_AGENT_MODE` defaults to `"mock"`. `"live"` must be set explicitly and throws `MISSING_CREDENTIALS` (HTTP `503`) if credentials are absent — never silently falling back to simulated output. Any unknown value throws `INVALID_CONFIG`.
+- **Trade-off:** Extra explicit env toggle when going live, preventing accidental charges or misleading fake output.
+
+## D3 — Explicit DTO Serialization (`toResponseDto`)
+- **Context:** `@fal-ai/client@1.11.0-alpha.4` attaches `output_text`, `artifacts`, `final_artifacts`, and `pending_inputs` via `Object.defineProperties` (non-enumerable getters).
+- **Decision:** Read every derived getter explicitly in `src/lib/agent/dto.ts` and mirror non-enumerable getters in `buildMockResponseView()`.
+- **Trade-off:** Small mapping layer, eliminates silent data loss across JSON boundaries.
+
+## D4 — Zero-Dependency TypeScript Validators
+- **Context:** Only a handful of strict request schemas are needed in V1.
+- **Decision:** Plain TypeScript validators in `src/lib/security/validation.ts` instead of adding schema libraries.
+- **Trade-off:** Slightly more explicit code in one file, zero added dependencies to maintain or explain.
+
+## D5 — Bounded In-Memory Session Ownership & Namespaced Idempotency
+- **Context:** No database/auth/Redis in V1, yet a single server `FAL_KEY` owns all fal conversations.
+- **Decision:** HMAC-SHA256 signed `HttpOnly` session cookies (`timingSafeEqual`), bounded TTL/LRU `SessionOwnershipStore`, and `IdempotencyLedger` using `gs:{operation}:{sha256(sessionId)[:16]}:{sha256(clientKey)[:32]}` (fixed 60 chars, under fal's 200-char limit). Restarts invalidate state and fail safely with `RECOVERY_UNAVAILABLE` (`409`) instead of auto-retrying billable requests.
+- **Trade-off:** Single-process only and resets on restart; production requires Postgres/Redis + real auth.
+
+## D6 — Create-and-Poll Over SSE for V1
+- **Context:** fal Agent emits complete atomic snapshots (not token deltas).
+- **Decision:** Plan V1 around `responses.create()` + `responses.retrieve()` polling (implemented in Phase 2).
+- **Trade-off:** ~1s update latency vs simpler refresh recovery and immunity to long-lived stream disconnects.
+
+## D7 — Financial Guardrails Honesty
+- **Context:** fal docs explicitly note `safetyCapUsd` requests confirmation and is not a hard spending limit; `reviewBeforeGenerating` may return `403` if unavailable.
+- **Decision:** Never rely on fal settings as hard financial caps; prevent duplicate runs via client + server idempotency, keep mock default, and require explicit approval before any live billable test.
+
+## D8 — Pin TypeScript `5.9.3` & ESLint `9.39.5`
+- **Context:** `eslint-config-next@16.5.3` declares peer constraints `typescript >=4.8.4 <6.1.0` and `eslint >=9.0.0`, while npm `latest` TypeScript is `7.1.2`.
+- **Decision:** Pin compatible `typescript@5.9.3` and `eslint@9.39.5`.
