@@ -11,6 +11,9 @@
 # Testing
 /coverage/
 
+# Vercel local link metadata
+.vercel/
+
 # Environment variables (keep only .env.example committed)
 .env
 .env.*
