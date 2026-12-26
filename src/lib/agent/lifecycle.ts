@@ -10,9 +10,129 @@ import {
   assertRecoveryStateAvailable,
   fingerprintPayload,
   namespaceProviderIdempotencyKey,
+  type IdempotencyBeginResult,
   type IdempotencyLedger,
+  type IdempotencyRecord,
 } from "../security/idempotency";
 import type { SessionOwnershipStore } from "../security/session";
+
+type MaybePromise<T> = T | Promise<T>;
+
+export interface OwnershipStoreAdapter {
+  readonly instanceId?: string;
+  getInstanceId?(): Promise<string>;
+  registerResponse(
+    sessionId: string,
+    responseId: string,
+    conversationId?: string,
+  ): MaybePromise<void>;
+  registerArtifacts(sessionId: string, artifactIds: string[]): MaybePromise<void>;
+  ownsConversation(sessionId: string, conversationId: string): MaybePromise<boolean>;
+  ownsResponse(sessionId: string, responseId: string): MaybePromise<boolean>;
+  ownsArtifact(sessionId: string, artifactId: string): MaybePromise<boolean>;
+}
+
+export interface IdempotencyLedgerAdapter {
+  begin(
+    providerKey: string,
+    payloadHash: string,
+  ): MaybePromise<IdempotencyBeginResult>;
+  markAccepted(
+    providerKey: string,
+    responseId: string,
+    conversationId?: string,
+  ): MaybePromise<void>;
+  markUncertain(providerKey: string): MaybePromise<void>;
+  releaseRejected(providerKey: string): MaybePromise<void>;
+  claimStaleInFlight?(
+    providerKey: string,
+    staleAfterMs: number,
+  ): MaybePromise<boolean>;
+  get?(providerKey: string): MaybePromise<IdempotencyRecord | undefined>;
+}
+
+const DEFAULT_IN_FLIGHT_WAIT_MS = 6_000;
+const DEFAULT_IN_FLIGHT_POLL_MS = 150;
+const DEFAULT_IN_FLIGHT_STALE_MS = 45_000;
+
+async function resolveStoreInstanceId(
+  store: OwnershipStoreAdapter | SessionOwnershipStore,
+): Promise<string> {
+  if (typeof store.instanceId === "string" && store.instanceId) {
+    return store.instanceId;
+  }
+  if ("getInstanceId" in store && typeof store.getInstanceId === "function") {
+    return store.getInstanceId();
+  }
+  throw new AppAgentError({
+    code: "STORAGE_UNAVAILABLE",
+    httpStatus: 503,
+    retryable: true,
+    userMessage: "Shared session storage instance ID is unavailable.",
+  });
+}
+
+function delayMs(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function waitForDistributedResolution(params: {
+  ledger: IdempotencyLedgerAdapter | IdempotencyLedger;
+  providerKey: string;
+  waitMs: number;
+  pollMs: number;
+  staleAfterMs: number;
+}): Promise<
+  | { state: "accepted"; responseId: string }
+  | { state: "uncertain_retry" }
+> {
+  const { ledger, providerKey, waitMs, pollMs, staleAfterMs } = params;
+  if (typeof ledger.get !== "function") {
+    throw new AppAgentError({
+      code: "CONFLICT",
+      httpStatus: 409,
+      retryable: true,
+      userMessage:
+        "A matching request is already in progress. Wait briefly and check status.",
+    });
+  }
+
+  const deadline = Date.now() + waitMs;
+  while (Date.now() < deadline) {
+    await delayMs(pollMs);
+    const current = await ledger.get(providerKey);
+    if (!current) {
+      throw new AppAgentError({
+        code: "CONFLICT",
+        httpStatus: 409,
+        retryable: true,
+        userMessage:
+          "The previous matching attempt did not complete. Retry safely with your saved request.",
+      });
+    }
+    if (current.status === "accepted" && current.responseId) {
+      return { state: "accepted", responseId: current.responseId };
+    }
+    if (current.status === "uncertain") {
+      return { state: "uncertain_retry" };
+    }
+  }
+
+  if ("claimStaleInFlight" in ledger && typeof ledger.claimStaleInFlight === "function") {
+    const claimed = await ledger.claimStaleInFlight(providerKey, staleAfterMs);
+    if (claimed) {
+      return { state: "uncertain_retry" };
+    }
+  }
+
+  throw new AppAgentError({
+    code: "CONFLICT",
+    httpStatus: 409,
+    retryable: true,
+    userMessage:
+      "A matching request is still in progress on another worker. Wait briefly and retry to check status.",
+  });
+}
 
 const globalForInFlight = globalThis as unknown as {
   __gostudioInFlightCommands?: Map<string, Promise<AgentResponseDto>>;
@@ -45,17 +165,17 @@ function isDefinitivePreAcceptanceRejection(error: unknown): boolean {
   );
 }
 
-function registerDtoOwnership(
-  store: SessionOwnershipStore,
+async function registerDtoOwnership(
+  store: OwnershipStoreAdapter | SessionOwnershipStore,
   sessionId: string,
   dto: AgentResponseDto,
-): void {
-  store.registerResponse(sessionId, dto.id, dto.conversationId);
+): Promise<void> {
+  await store.registerResponse(sessionId, dto.id, dto.conversationId);
   const artifactIds = [
     ...dto.artifacts.map((a) => a.id),
     ...dto.finalArtifacts.map((a) => a.id),
   ];
-  store.registerArtifacts(sessionId, artifactIds);
+  await store.registerArtifacts(sessionId, artifactIds);
 }
 
 function conflictError(message: string, responseId?: string): AppAgentError {
@@ -245,11 +365,15 @@ export function validateAnswerAgainstSnapshot(
 
 export interface LifecycleDeps {
   gateway: AgentGateway;
-  store: SessionOwnershipStore;
-  ledger: IdempotencyLedger;
+  store: OwnershipStoreAdapter | SessionOwnershipStore;
+  ledger: IdempotencyLedgerAdapter | IdempotencyLedger;
   inFlight?: Map<string, Promise<AgentResponseDto>>;
   /** Optional limiter invoked ONLY for genuinely new (non-replayed) create requests. */
-  checkNewCreateRateLimit?: () => void;
+  checkNewCreateRateLimit?: () => MaybePromise<void>;
+  /** Tuning hooks for distributed in_flight coordination (defaults safe for serverless). */
+  distributedWaitMs?: number;
+  distributedPollMs?: number;
+  staleInFlightMs?: number;
 }
 
 export interface CreateLifecycleResult {
@@ -270,12 +394,16 @@ export async function createOrRecoverResponse(
   const { gateway, store, ledger } = deps;
   const inFlight = deps.inFlight ?? getInFlightMap();
 
+  const currentStoreInstanceId = await resolveStoreInstanceId(store);
   assertRecoveryStateAvailable({
     expectedStoreInstanceId,
-    currentStoreInstanceId: store.instanceId,
+    currentStoreInstanceId,
   });
 
-  if (command.conversationId && !store.ownsConversation(sessionId, command.conversationId)) {
+  if (
+    command.conversationId &&
+    !(await store.ownsConversation(sessionId, command.conversationId))
+  ) {
     throw new AppAgentError({
       code: "NOT_FOUND",
       httpStatus: 404,
@@ -284,7 +412,10 @@ export async function createOrRecoverResponse(
     });
   }
 
-  if (command.artifactRef && !store.ownsArtifact(sessionId, command.artifactRef.artifactId)) {
+  if (
+    command.artifactRef &&
+    !(await store.ownsArtifact(sessionId, command.artifactRef.artifactId))
+  ) {
     throw new AppAgentError({
       code: "NOT_FOUND",
       httpStatus: 404,
@@ -309,8 +440,8 @@ export async function createOrRecoverResponse(
     mockScenario: command.mockScenario ?? null,
   });
 
-  // Synchronous reservation before any await prevents concurrent duplicate jobs.
-  const reservation = ledger.begin(providerKey, payloadHash);
+  // Atomic reservation (synchronous in memory, Lua EVAL in Upstash Redis).
+  const reservation = await ledger.begin(providerKey, payloadHash);
 
   if (reservation.outcome === "existing") {
     const activePromise = inFlight.get(providerKey);
@@ -321,8 +452,24 @@ export async function createOrRecoverResponse(
 
     if (reservation.record.status === "accepted" && reservation.record.responseId) {
       const dto = await gateway.retrieveResponse(reservation.record.responseId);
-      registerDtoOwnership(store, sessionId, dto);
+      await registerDtoOwnership(store, sessionId, dto);
       return { response: dto, replayed: true };
+    }
+
+    if (reservation.record.status === "in_flight") {
+      const resolved = await waitForDistributedResolution({
+        ledger,
+        providerKey,
+        waitMs: deps.distributedWaitMs ?? DEFAULT_IN_FLIGHT_WAIT_MS,
+        pollMs: deps.distributedPollMs ?? DEFAULT_IN_FLIGHT_POLL_MS,
+        staleAfterMs: deps.staleInFlightMs ?? DEFAULT_IN_FLIGHT_STALE_MS,
+      });
+      if (resolved.state === "accepted") {
+        const dto = await gateway.retrieveResponse(resolved.responseId);
+        await registerDtoOwnership(store, sessionId, dto);
+        return { response: dto, replayed: true };
+      }
+      // Fall through to uncertain exact-key retry once claimed/uncertain.
     }
 
     // Uncertain prior submission (e.g., lost acknowledgement): retry with the EXACT same provider key.
@@ -331,14 +478,14 @@ export async function createOrRecoverResponse(
         const dto = await gateway.createResponse(command, {
           idempotencyKey: providerKey,
         });
-        registerDtoOwnership(store, sessionId, dto);
-        ledger.markAccepted(providerKey, dto.id, dto.conversationId);
+        await registerDtoOwnership(store, sessionId, dto);
+        await ledger.markAccepted(providerKey, dto.id, dto.conversationId);
         return dto;
       } catch (error) {
         if (isDefinitivePreAcceptanceRejection(error)) {
-          ledger.releaseRejected(providerKey);
+          await ledger.releaseRejected(providerKey);
         } else {
-          ledger.markUncertain(providerKey);
+          await ledger.markUncertain(providerKey);
         }
         throw error;
       } finally {
@@ -351,28 +498,29 @@ export async function createOrRecoverResponse(
     return { response: dto, replayed: true };
   }
 
-  if (deps.checkNewCreateRateLimit) {
-    try {
-      deps.checkNewCreateRateLimit();
-    } catch (error) {
-      ledger.releaseRejected(providerKey);
-      throw error;
-    }
-  }
-
+  // Register executionPromise synchronously right after reservation.outcome === "new"
+  // so same-instance callers coalesce onto it immediately; rate check runs pre-provider.
   const executionPromise = (async () => {
     try {
+      if (deps.checkNewCreateRateLimit) {
+        try {
+          await deps.checkNewCreateRateLimit();
+        } catch (rateError) {
+          await ledger.releaseRejected(providerKey);
+          throw rateError;
+        }
+      }
       const dto = await gateway.createResponse(command, {
         idempotencyKey: providerKey,
       });
-      registerDtoOwnership(store, sessionId, dto);
-      ledger.markAccepted(providerKey, dto.id, dto.conversationId);
+      await registerDtoOwnership(store, sessionId, dto);
+      await ledger.markAccepted(providerKey, dto.id, dto.conversationId);
       return dto;
     } catch (error) {
       if (isDefinitivePreAcceptanceRejection(error)) {
-        ledger.releaseRejected(providerKey);
+        await ledger.releaseRejected(providerKey);
       } else {
-        ledger.markUncertain(providerKey);
+        await ledger.markUncertain(providerKey);
       }
       throw error;
     } finally {
@@ -393,12 +541,13 @@ export async function retrieveOwnedResponse(
   },
   deps: Pick<LifecycleDeps, "gateway" | "store">,
 ): Promise<AgentResponseDto> {
+  const currentStoreInstanceId = await resolveStoreInstanceId(deps.store);
   assertRecoveryStateAvailable({
     expectedStoreInstanceId: params.expectedStoreInstanceId,
-    currentStoreInstanceId: deps.store.instanceId,
+    currentStoreInstanceId,
   });
 
-  if (!deps.store.ownsResponse(params.sessionId, params.responseId)) {
+  if (!(await deps.store.ownsResponse(params.sessionId, params.responseId))) {
     throw new AppAgentError({
       code: "NOT_FOUND",
       httpStatus: 404,
@@ -408,7 +557,7 @@ export async function retrieveOwnedResponse(
   }
 
   const dto = await deps.gateway.retrieveResponse(params.responseId);
-  registerDtoOwnership(deps.store, params.sessionId, dto);
+  await registerDtoOwnership(deps.store, params.sessionId, dto);
   return dto;
 }
 
@@ -432,12 +581,13 @@ export async function submitOwnedAnswer(
   const { gateway, store, ledger } = deps;
   const inFlight = deps.inFlight ?? getInFlightMap();
 
+  const currentStoreInstanceId = await resolveStoreInstanceId(store);
   assertRecoveryStateAvailable({
     expectedStoreInstanceId,
-    currentStoreInstanceId: store.instanceId,
+    currentStoreInstanceId,
   });
 
-  if (!store.ownsResponse(sessionId, responseId)) {
+  if (!(await store.ownsResponse(sessionId, responseId))) {
     throw new AppAgentError({
       code: "NOT_FOUND",
       httpStatus: 404,
@@ -459,8 +609,8 @@ export async function submitOwnedAnswer(
     answer: command.answer,
   });
 
-  // Synchronous reservation before awaiting snapshot or answer call.
-  const reservation = ledger.begin(providerKey, payloadHash);
+  // Atomic reservation before awaiting snapshot or answer call.
+  const reservation = await ledger.begin(providerKey, payloadHash);
 
   if (reservation.outcome === "existing") {
     const activePromise = inFlight.get(providerKey);
@@ -471,8 +621,23 @@ export async function submitOwnedAnswer(
 
     if (reservation.record.status === "accepted") {
       const dto = await gateway.retrieveResponse(responseId);
-      registerDtoOwnership(store, sessionId, dto);
+      await registerDtoOwnership(store, sessionId, dto);
       return { response: dto, replayed: true };
+    }
+
+    if (reservation.record.status === "in_flight") {
+      const resolved = await waitForDistributedResolution({
+        ledger,
+        providerKey,
+        waitMs: deps.distributedWaitMs ?? DEFAULT_IN_FLIGHT_WAIT_MS,
+        pollMs: deps.distributedPollMs ?? DEFAULT_IN_FLIGHT_POLL_MS,
+        staleAfterMs: deps.staleInFlightMs ?? DEFAULT_IN_FLIGHT_STALE_MS,
+      });
+      if (resolved.state === "accepted") {
+        const dto = await gateway.retrieveResponse(resolved.responseId);
+        await registerDtoOwnership(store, sessionId, dto);
+        return { response: dto, replayed: true };
+      }
     }
 
     // Uncertain answer or pending_submission retry: replay with exact same provider key.
@@ -481,18 +646,18 @@ export async function submitOwnedAnswer(
         const dto = await gateway.answerResponse(responseId, command, {
           idempotencyKey: providerKey,
         });
-        registerDtoOwnership(store, sessionId, dto);
+        await registerDtoOwnership(store, sessionId, dto);
         if (dto.pendingSubmission) {
-          ledger.markUncertain(providerKey);
+          await ledger.markUncertain(providerKey);
         } else {
-          ledger.markAccepted(providerKey, dto.id, dto.conversationId);
+          await ledger.markAccepted(providerKey, dto.id, dto.conversationId);
         }
         return dto;
       } catch (error) {
         if (isDefinitivePreAcceptanceRejection(error)) {
-          ledger.releaseRejected(providerKey);
+          await ledger.releaseRejected(providerKey);
         } else {
-          ledger.markUncertain(providerKey);
+          await ledger.markUncertain(providerKey);
         }
         throw error;
       } finally {
@@ -508,7 +673,7 @@ export async function submitOwnedAnswer(
   const answerPromise = (async () => {
     try {
       const current = await gateway.retrieveResponse(responseId);
-      registerDtoOwnership(store, sessionId, current);
+      await registerDtoOwnership(store, sessionId, current);
       const { isPendingSubmissionRetry } = validateAnswerAgainstSnapshot(
         current,
         command,
@@ -523,18 +688,18 @@ export async function submitOwnedAnswer(
       const dto = await gateway.answerResponse(responseId, command, {
         idempotencyKey: providerKey,
       });
-      registerDtoOwnership(store, sessionId, dto);
+      await registerDtoOwnership(store, sessionId, dto);
       if (dto.pendingSubmission) {
-        ledger.markUncertain(providerKey);
+        await ledger.markUncertain(providerKey);
       } else {
-        ledger.markAccepted(providerKey, dto.id, dto.conversationId);
+        await ledger.markAccepted(providerKey, dto.id, dto.conversationId);
       }
       return dto;
     } catch (error) {
       if (isDefinitivePreAcceptanceRejection(error)) {
-        ledger.releaseRejected(providerKey);
+        await ledger.releaseRejected(providerKey);
       } else {
-        ledger.markUncertain(providerKey);
+        await ledger.markUncertain(providerKey);
       }
       throw error;
     } finally {

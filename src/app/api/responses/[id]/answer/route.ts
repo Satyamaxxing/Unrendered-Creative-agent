@@ -10,12 +10,11 @@ import {
   requireSessionId,
 } from "@/lib/http/request";
 import { requireReviewerAuth } from "@/lib/security/auth";
-import { getIdempotencyLedger } from "@/lib/security/idempotency";
-import { getSessionOwnershipStore } from "@/lib/security/session";
 import {
   validateAnswerRequest,
   validateOpaqueId,
 } from "@/lib/security/validation";
+import { resolveSharedStateStore } from "@/lib/storage/state-store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -31,10 +30,10 @@ export async function POST(
     const expectedStoreInstanceId = getExpectedStoreInstanceId(request);
     const { id } = await context.params;
     const responseId = validateOpaqueId(id, "responseId");
-    const gateway = getAgentGateway();
+    const stateStore = resolveSharedStateStore();
+    const gateway = getAgentGateway(process.env, { mockKv: stateStore.mockKv });
     const body = await readBoundedJsonBody(request);
     const { command, idempotencyKey } = validateAnswerRequest(body);
-    const store = getSessionOwnershipStore();
 
     const result = await submitOwnedAnswer(
       {
@@ -46,16 +45,17 @@ export async function POST(
       },
       {
         gateway,
-        store,
-        ledger: getIdempotencyLedger(),
+        store: stateStore.ownership,
+        ledger: stateStore.idempotency,
       },
     );
 
+    const storeInstanceId = await stateStore.ownership.getInstanceId();
     return jsonNoStore(
       {
         response: result.response,
         replayed: result.replayed,
-        storeInstanceId: store.instanceId,
+        storeInstanceId,
       },
       200,
     );

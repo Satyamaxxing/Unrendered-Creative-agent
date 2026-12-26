@@ -137,6 +137,7 @@ export function isRetryableSubmissionError(
   if (isNetworkError) return true;
   if (
     code === "TIMEOUT" ||
+    code === "STORAGE_UNAVAILABLE" ||
     code === "PROVIDER_UNAVAILABLE" ||
     code === "RATE_LIMITED" ||
     code === "PROTOCOL_ERROR"

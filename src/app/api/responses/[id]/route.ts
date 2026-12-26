@@ -8,8 +8,8 @@ import {
   requireSessionId,
 } from "@/lib/http/request";
 import { requireReviewerAuth } from "@/lib/security/auth";
-import { getSessionOwnershipStore } from "@/lib/security/session";
 import { validateOpaqueId } from "@/lib/security/validation";
+import { resolveSharedStateStore } from "@/lib/storage/state-store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,8 +24,8 @@ export async function GET(
     const expectedStoreInstanceId = getExpectedStoreInstanceId(request);
     const { id } = await context.params;
     const responseId = validateOpaqueId(id, "responseId");
-    const gateway = getAgentGateway();
-    const store = getSessionOwnershipStore();
+    const stateStore = resolveSharedStateStore();
+    const gateway = getAgentGateway(process.env, { mockKv: stateStore.mockKv });
 
     const response = await retrieveOwnedResponse(
       {
@@ -33,13 +33,14 @@ export async function GET(
         responseId,
         expectedStoreInstanceId,
       },
-      { gateway, store },
+      { gateway, store: stateStore.ownership },
     );
 
+    const storeInstanceId = await stateStore.ownership.getInstanceId();
     return jsonNoStore(
       {
         response,
-        storeInstanceId: store.instanceId,
+        storeInstanceId,
       },
       200,
     );

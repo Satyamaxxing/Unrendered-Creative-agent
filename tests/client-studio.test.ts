@@ -196,6 +196,7 @@ describe("Client studio logic — snapshot replacement, dedupe, recovery, and fo
     expect(isRetryableSubmissionError("TIMEOUT", 504)).toBe(true);
     expect(isRetryableSubmissionError("NETWORK_ERROR", 0, true)).toBe(true);
     expect(isRetryableSubmissionError("PROVIDER_UNAVAILABLE", 502)).toBe(true);
+    expect(isRetryableSubmissionError("STORAGE_UNAVAILABLE", 503)).toBe(true);
     expect(isRetryableSubmissionError("INSUFFICIENT_CREDITS", 402)).toBe(false);
     expect(isRetryableSubmissionError("MISSING_CREDENTIALS", 503)).toBe(false);
     expect(isRetryableSubmissionError("IDEMPOTENCY_CONFLICT", 409)).toBe(false);

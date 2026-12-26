@@ -14,10 +14,11 @@ import {
   verifyReviewerCredentials,
 } from "@/lib/security/auth";
 import {
-  checkLoginAttemptLimit,
-  recordLoginFailure,
-  recordLoginSuccess,
+  checkLoginAttemptLimitAsync,
+  recordLoginFailureAsync,
+  recordLoginSuccessAsync,
 } from "@/lib/security/rate-limit";
+import { resolveSharedStateStore } from "@/lib/storage/state-store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -37,7 +38,8 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    checkLoginAttemptLimit(request);
+    const stateStore = resolveSharedStateStore();
+    await checkLoginAttemptLimitAsync(request, stateStore.rateLimits);
 
     const body = await readBoundedJsonBody(request, MAX_LOGIN_BODY_BYTES);
     if (!body || typeof body !== "object" || Array.isArray(body)) {
@@ -63,7 +65,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (username.length > 200 || password.length > 500) {
-      recordLoginFailure(request);
+      await recordLoginFailureAsync(request, stateStore.rateLimits);
       throw new AppAgentError({
         code: "UNAUTHORIZED",
         httpStatus: 401,
@@ -74,7 +76,7 @@ export async function POST(request: NextRequest) {
 
     const valid = verifyReviewerCredentials(username, password, config);
     if (!valid) {
-      recordLoginFailure(request);
+      await recordLoginFailureAsync(request, stateStore.rateLimits);
       throw new AppAgentError({
         code: "UNAUTHORIZED",
         httpStatus: 401,
@@ -83,7 +85,7 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    recordLoginSuccess(request);
+    await recordLoginSuccessAsync(request, stateStore.rateLimits);
     const token = createReviewerAuthToken(config);
     const response = jsonNoStore(
       { authenticated: true, username: config.username },

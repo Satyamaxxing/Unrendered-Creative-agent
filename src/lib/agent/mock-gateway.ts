@@ -9,6 +9,7 @@ import {
 } from "@fal-ai/client";
 import { createHash } from "node:crypto";
 import { FAL_AGENT_SDK_VERSION } from "./config";
+import type { MockKvAdapter } from "../storage/state-store";
 import { toResponseDto, type AgentResponseDto } from "./dto";
 import { AppAgentError, normalizeAgentError } from "./errors";
 import type {
@@ -488,11 +489,62 @@ function advanceRecord(record: MockRecord): AgentResponse {
 /**
  * Deterministic zero-cost mock implementation of AgentGateway.
  * Never imports credentials and never performs any network request.
+ * Pass `kv` to share mock state across serverless instances via Upstash Redis.
  */
-export function createMockAgentGateway(): AgentGateway {
+export function createMockAgentGateway(options?: {
+  kv?: MockKvAdapter | null;
+}): AgentGateway {
+  const kv = options?.kv ?? null;
   let seq = 0;
   const records = new Map<string, MockRecord>();
   const idempotencyMap = new Map<string, { responseId: string; bodyHash: string }>();
+
+  async function nextSeq(): Promise<number> {
+    if (kv) return kv.incr("seq");
+    seq += 1;
+    return seq;
+  }
+
+  async function getRecord(responseId: string): Promise<MockRecord | null> {
+    if (kv) return kv.getJson<MockRecord>(`resp:${responseId}`);
+    return records.get(responseId) ?? null;
+  }
+
+  async function saveRecord(record: MockRecord): Promise<void> {
+    if (kv) {
+      await kv.setJson(`resp:${record.id}`, record);
+      return;
+    }
+    records.set(record.id, record);
+  }
+
+  async function getIdem(
+    key: string,
+  ): Promise<{ responseId: string; bodyHash: string } | null> {
+    if (kv) return kv.getJson<{ responseId: string; bodyHash: string }>(`idem:${key}`);
+    return idempotencyMap.get(key) ?? null;
+  }
+
+  async function setIdem(
+    key: string,
+    entry: { responseId: string; bodyHash: string },
+  ): Promise<boolean> {
+    if (kv) return kv.setJsonNx(`idem:${key}`, entry);
+    if (idempotencyMap.has(key)) return false;
+    idempotencyMap.set(key, entry);
+    return true;
+  }
+
+  async function overwriteIdem(
+    key: string,
+    entry: { responseId: string; bodyHash: string },
+  ): Promise<void> {
+    if (kv) {
+      await kv.setJson(`idem:${key}`, entry);
+      return;
+    }
+    idempotencyMap.set(key, entry);
+  }
 
   function toDto(raw: AgentResponse): AgentResponseDto {
     return toResponseDto(buildMockResponseView(raw), "mock");
@@ -524,7 +576,7 @@ export function createMockAgentGateway(): AgentGateway {
       });
 
       if (options?.idempotencyKey) {
-        const existing = idempotencyMap.get(options.idempotencyKey);
+        const existing = await getIdem(options.idempotencyKey);
         if (existing) {
           if (existing.bodyHash !== bodyHash) {
             throw new AppAgentError({
@@ -535,23 +587,23 @@ export function createMockAgentGateway(): AgentGateway {
                 "Idempotency key was already used with a different request body (mock).",
             });
           }
-          const rec = records.get(existing.responseId);
+          const rec = await getRecord(existing.responseId);
           if (rec) {
             return toDto(rec.lastSnapshot);
           }
         }
       }
 
-      seq += 1;
-      const id = `mock_resp_${seq}`;
-      const conversationId = command.conversationId ?? `mock_conv_${seq}`;
+      const currentSeq = await nextSeq();
+      const id = `mock_resp_${currentSeq}`;
+      const conversationId = command.conversationId ?? `mock_conv_${currentSeq}`;
       const record: MockRecord = {
         id,
         conversationId,
         prompt: command.prompt,
         scenario,
         pollCount: 0,
-        revision: seq,
+        revision: currentSeq,
         isRefinement: Boolean(command.artifactRef || command.conversationId),
         answered: false,
         pendingSubmissionRetried: false,
@@ -561,13 +613,35 @@ export function createMockAgentGateway(): AgentGateway {
         lastSnapshot: null as unknown as AgentResponse,
       };
       record.lastSnapshot = makeInitialSnapshot(record);
-      records.set(id, record);
+
       if (options?.idempotencyKey) {
-        idempotencyMap.set(options.idempotencyKey, { responseId: id, bodyHash });
+        const claimed = await setIdem(options.idempotencyKey, {
+          responseId: id,
+          bodyHash,
+        });
+        if (!claimed) {
+          const raced = await getIdem(options.idempotencyKey);
+          if (raced) {
+            if (raced.bodyHash !== bodyHash) {
+              throw new AppAgentError({
+                code: "IDEMPOTENCY_CONFLICT",
+                httpStatus: 409,
+                retryable: false,
+                userMessage:
+                  "Idempotency key was already used with a different request body (mock).",
+              });
+            }
+            const existingRec = await getRecord(raced.responseId);
+            if (existingRec) {
+              return toDto(existingRec.lastSnapshot);
+            }
+          }
+        }
       }
 
       if (scenario === "lost_ack" && !record.lostAckThrown) {
         record.lostAckThrown = true;
+        await saveRecord(record);
         throw normalizeAgentError(
           new AgentRequestError(
             new DOMException("Simulated timeout after server acceptance", "TimeoutError"),
@@ -577,22 +651,25 @@ export function createMockAgentGateway(): AgentGateway {
         );
       }
 
+      await saveRecord(record);
       return toDto(record.lastSnapshot);
     },
 
     async retrieveResponse(responseId: string) {
-      const record = records.get(responseId);
+      const record = await getRecord(responseId);
       if (!record) {
         throw new AppAgentError({
           code: "NOT_FOUND",
           httpStatus: 404,
           retryable: false,
-          userMessage: "Mock response not found (in-memory state resets on server restart).",
+          userMessage: "Mock response not found.",
           diagnostic: { method: "responses.retrieve", responseId },
         });
       }
       record.pollCount += 1;
-      return toDto(advanceRecord(record));
+      const snapshot = advanceRecord(record);
+      await saveRecord(record);
+      return toDto(snapshot);
     },
 
     async answerResponse(
@@ -600,7 +677,7 @@ export function createMockAgentGateway(): AgentGateway {
       command: AnswerResponseCommand,
       options?: GatewayCallOptions,
     ) {
-      const record = records.get(responseId);
+      const record = await getRecord(responseId);
       if (!record) {
         throw new AppAgentError({
           code: "NOT_FOUND",
@@ -617,7 +694,7 @@ export function createMockAgentGateway(): AgentGateway {
       const bodyHash = hashBody(command);
 
       if (answerKey) {
-        const prev = idempotencyMap.get(answerKey);
+        const prev = await getIdem(answerKey);
         if (prev && prev.bodyHash !== bodyHash) {
           throw new AppAgentError({
             code: "IDEMPOTENCY_CONFLICT",
@@ -626,7 +703,7 @@ export function createMockAgentGateway(): AgentGateway {
             userMessage: "Answer idempotency key reused with a different body (mock).",
           });
         }
-        idempotencyMap.set(answerKey, { responseId, bodyHash });
+        await overwriteIdem(answerKey, { responseId, bodyHash });
       }
 
       if (record.scenario === "pending_submission" && !record.pendingSubmissionRetried) {
@@ -645,6 +722,7 @@ export function createMockAgentGateway(): AgentGateway {
             },
           },
         };
+        await saveRecord(record);
         return toDto(record.lastSnapshot);
       }
 
@@ -664,11 +742,12 @@ export function createMockAgentGateway(): AgentGateway {
           pending_submission: undefined,
         },
       };
+      await saveRecord(record);
       return toDto(record.lastSnapshot);
     },
 
     async cancelResponse(responseId: string) {
-      const record = records.get(responseId);
+      const record = await getRecord(responseId);
       if (!record) {
         throw new AppAgentError({
           code: "NOT_FOUND",
@@ -690,6 +769,7 @@ export function createMockAgentGateway(): AgentGateway {
           pending_submission: undefined,
         },
       };
+      await saveRecord(record);
       return toDto(record.lastSnapshot);
     },
 

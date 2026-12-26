@@ -23,6 +23,7 @@ export type AppAgentErrorCode =
   | "GONE"
   | "RATE_LIMITED"
   | "AUTH_ERROR"
+  | "STORAGE_UNAVAILABLE"
   | "PROVIDER_UNAVAILABLE"
   | "TIMEOUT"
   | "PROTOCOL_ERROR"

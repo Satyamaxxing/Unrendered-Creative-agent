@@ -16,6 +16,7 @@ import {
   verifyReviewerAuthToken,
 } from "@/lib/security/auth";
 import { resetRateLimitersForTests } from "@/lib/security/rate-limit";
+import { resetSharedStateStoreForTests } from "@/lib/storage/state-store";
 import {
   createSessionToken,
   SESSION_COOKIE_NAME,
@@ -72,6 +73,7 @@ function makeRequest(params: {
 describe("reviewer authentication, fail-closed config, and rate limits", () => {
   beforeEach(() => {
     vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("ALLOW_IN_MEMORY_STATE", "true");
     vi.stubEnv("FAL_AGENT_MODE", "mock");
     vi.stubEnv("SESSION_SECRET", TEST_SECRET);
     vi.stubEnv("REVIEWER_USERNAME", TEST_USER);
@@ -79,12 +81,14 @@ describe("reviewer authentication, fail-closed config, and rate limits", () => {
     vi.stubEnv("RATE_LIMIT_GENERATIONS_PER_HOUR", "2");
     vi.stubEnv("RATE_LIMIT_GLOBAL_GENERATIONS_PER_HOUR", "4");
     resetRateLimitersForTests();
+    resetSharedStateStoreForTests();
     resetInFlightMapForTests();
   });
 
   afterEach(() => {
     vi.unstubAllEnvs();
     resetRateLimitersForTests();
+    resetSharedStateStoreForTests();
   });
 
   it("requires reviewer auth in production and fails closed when secrets are missing or weak", () => {

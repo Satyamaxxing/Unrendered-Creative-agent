@@ -7,7 +7,7 @@ import {
   resolveOrCreateSession,
 } from "@/lib/http/request";
 import { requireReviewerAuth } from "@/lib/security/auth";
-import { getSessionOwnershipStore } from "@/lib/security/session";
+import { resolveSharedStateStore } from "@/lib/storage/state-store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,18 +16,19 @@ export async function POST(request: NextRequest) {
   try {
     assertSameOrigin(request);
     requireReviewerAuth(request);
-    const gateway = getAgentGateway();
+    const stateStore = resolveSharedStateStore();
+    const gateway = getAgentGateway(process.env, { mockKv: stateStore.mockKv });
     const health = gateway.getHealth();
-    const store = getSessionOwnershipStore();
     const session = resolveOrCreateSession(request);
-    store.getOrCreateSession(session.sessionId);
+    await stateStore.ownership.touchSession(session.sessionId);
+    const storeInstanceId = await stateStore.ownership.getInstanceId();
 
     const response = jsonNoStore(
       {
         session: {
           initialized: true,
           recovered: session.recovered,
-          storeInstanceId: store.instanceId,
+          storeInstanceId,
         },
         mode: health.mode,
         sdkVersion: health.sdkVersion,

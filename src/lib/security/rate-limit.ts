@@ -286,3 +286,154 @@ export function checkNewGenerationLimit(
 export function resetRateLimitersForTests(): void {
   globalForRateLimits.__unrenderedRateLimiters = undefined;
 }
+
+export interface AsyncRateLimitBackend {
+  check(params: {
+    bucket: string;
+    key: string;
+    maxRequests: number;
+    windowSeconds: number;
+    consume: boolean;
+  }): Promise<RateLimitResult>;
+  reset(bucket: string, key: string): Promise<void>;
+}
+
+const FIFTEEN_MINUTES_SECONDS = 15 * 60;
+const ONE_HOUR_SECONDS = 60 * 60;
+
+export async function checkLoginAttemptLimitAsync(
+  request: NextRequest,
+  backend: AsyncRateLimitBackend,
+): Promise<void> {
+  const ipKey = getClientIpKey(request);
+
+  const reqCheck = await backend.check({
+    bucket: "login_req_ip",
+    key: ipKey,
+    maxRequests: 15,
+    windowSeconds: FIFTEEN_MINUTES_SECONDS,
+    consume: true,
+  });
+  if (!reqCheck.allowed) {
+    throwRateLimited(
+      `Too many sign-in attempts. Wait ${reqCheck.retryAfterSeconds}s before trying again.`,
+      reqCheck.retryAfterSeconds,
+    );
+  }
+
+  const failIpCheck = await backend.check({
+    bucket: "login_fail_ip",
+    key: ipKey,
+    maxRequests: 5,
+    windowSeconds: FIFTEEN_MINUTES_SECONDS,
+    consume: false,
+  });
+  if (!failIpCheck.allowed) {
+    throwRateLimited(
+      `Too many failed sign-in attempts. Wait ${failIpCheck.retryAfterSeconds}s before trying again.`,
+      failIpCheck.retryAfterSeconds,
+    );
+  }
+
+  const failGlobalCheck = await backend.check({
+    bucket: "login_fail_global",
+    key: "global",
+    maxRequests: 25,
+    windowSeconds: FIFTEEN_MINUTES_SECONDS,
+    consume: false,
+  });
+  if (!failGlobalCheck.allowed) {
+    throwRateLimited(
+      `Sign-in is temporarily throttled after repeated failed attempts. Wait ${failGlobalCheck.retryAfterSeconds}s.`,
+      failGlobalCheck.retryAfterSeconds,
+    );
+  }
+}
+
+export async function recordLoginFailureAsync(
+  request: NextRequest,
+  backend: AsyncRateLimitBackend,
+): Promise<void> {
+  const ipKey = getClientIpKey(request);
+  await backend.check({
+    bucket: "login_fail_ip",
+    key: ipKey,
+    maxRequests: 5,
+    windowSeconds: FIFTEEN_MINUTES_SECONDS,
+    consume: true,
+  });
+  await backend.check({
+    bucket: "login_fail_global",
+    key: "global",
+    maxRequests: 25,
+    windowSeconds: FIFTEEN_MINUTES_SECONDS,
+    consume: true,
+  });
+}
+
+export async function recordLoginSuccessAsync(
+  request: NextRequest,
+  backend: AsyncRateLimitBackend,
+): Promise<void> {
+  await backend.reset("login_fail_ip", getClientIpKey(request));
+}
+
+export async function checkNewGenerationLimitAsync(
+  sessionId: string,
+  backend: AsyncRateLimitBackend,
+  env: Record<string, string | undefined> = process.env,
+): Promise<void> {
+  const perSessionLimit = resolveLimitEnv(
+    env.RATE_LIMIT_GENERATIONS_PER_HOUR,
+    12,
+    1_000,
+  );
+  const globalLimit = resolveLimitEnv(
+    env.RATE_LIMIT_GLOBAL_GENERATIONS_PER_HOUR,
+    25,
+    5_000,
+  );
+
+  const sessionCheck = await backend.check({
+    bucket: "gen_session",
+    key: sessionId,
+    maxRequests: perSessionLimit,
+    windowSeconds: ONE_HOUR_SECONDS,
+    consume: false,
+  });
+  if (!sessionCheck.allowed) {
+    throwRateLimited(
+      `Generation request limit reached for this session (${perSessionLimit}/hour). Wait ${sessionCheck.retryAfterSeconds}s before starting a new request.`,
+      sessionCheck.retryAfterSeconds,
+    );
+  }
+
+  const globalCheck = await backend.check({
+    bucket: "gen_global",
+    key: "global",
+    maxRequests: globalLimit,
+    windowSeconds: ONE_HOUR_SECONDS,
+    consume: false,
+  });
+  if (!globalCheck.allowed) {
+    throwRateLimited(
+      `Demo generation request limit reached (${globalLimit}/hour across this server). Wait ${globalCheck.retryAfterSeconds}s before trying again.`,
+      globalCheck.retryAfterSeconds,
+    );
+  }
+
+  await backend.check({
+    bucket: "gen_session",
+    key: sessionId,
+    maxRequests: perSessionLimit,
+    windowSeconds: ONE_HOUR_SECONDS,
+    consume: true,
+  });
+  await backend.check({
+    bucket: "gen_global",
+    key: "global",
+    maxRequests: globalLimit,
+    windowSeconds: ONE_HOUR_SECONDS,
+    consume: true,
+  });
+}

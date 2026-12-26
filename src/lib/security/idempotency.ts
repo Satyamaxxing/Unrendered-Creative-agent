@@ -216,7 +216,7 @@ export function assertRecoveryStateAvailable(params: {
       httpStatus: 409,
       retryable: false,
       userMessage:
-        "The local server restarted and in-memory recovery state is no longer available. Check your fal dashboard if in live mode before starting a new generation.",
+        "Session storage was reset or restarted and recovery state is no longer available. Check your fal dashboard if in live mode before starting a new generation.",
     });
   }
 }

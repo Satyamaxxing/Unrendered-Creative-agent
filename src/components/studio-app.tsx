@@ -112,6 +112,14 @@ function describeErrorCard(notice: NoticeError): {
         badge: "Session",
         isRecoverable: false,
       };
+    case "STORAGE_UNAVAILABLE":
+      return {
+        title: "Shared storage temporarily unavailable",
+        badge: "Temporary",
+        isRecoverable: true,
+        footnote:
+          "No new generation was started while storage was unreachable. Retry safely using your saved request.",
+      };
     case "RATE_LIMITED":
       return {
         title: "Rate limit reached",

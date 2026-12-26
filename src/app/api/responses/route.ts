@@ -10,10 +10,9 @@ import {
   requireSessionId,
 } from "@/lib/http/request";
 import { requireReviewerAuth } from "@/lib/security/auth";
-import { getIdempotencyLedger } from "@/lib/security/idempotency";
-import { checkNewGenerationLimit } from "@/lib/security/rate-limit";
-import { getSessionOwnershipStore } from "@/lib/security/session";
+import { checkNewGenerationLimitAsync } from "@/lib/security/rate-limit";
 import { validateCreateResponseRequest } from "@/lib/security/validation";
+import { resolveSharedStateStore } from "@/lib/storage/state-store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,7 +23,8 @@ export async function POST(request: NextRequest) {
     requireReviewerAuth(request);
     const sessionId = requireSessionId(request);
     const expectedStoreInstanceId = getExpectedStoreInstanceId(request);
-    const gateway = getAgentGateway();
+    const stateStore = resolveSharedStateStore();
+    const gateway = getAgentGateway(process.env, { mockKv: stateStore.mockKv });
     const body = await readBoundedJsonBody(request);
     const { command, idempotencyKey } = validateCreateResponseRequest(body, {
       allowMockScenario: gateway.mode === "mock",
@@ -39,17 +39,19 @@ export async function POST(request: NextRequest) {
       },
       {
         gateway,
-        store: getSessionOwnershipStore(),
-        ledger: getIdempotencyLedger(),
-        checkNewCreateRateLimit: () => checkNewGenerationLimit(sessionId),
+        store: stateStore.ownership,
+        ledger: stateStore.idempotency,
+        checkNewCreateRateLimit: () =>
+          checkNewGenerationLimitAsync(sessionId, stateStore.rateLimits),
       },
     );
 
+    const storeInstanceId = await stateStore.ownership.getInstanceId();
     return jsonNoStore(
       {
         response: result.response,
         replayed: result.replayed,
-        storeInstanceId: getSessionOwnershipStore().instanceId,
+        storeInstanceId,
       },
       result.replayed ? 200 : 201,
     );
