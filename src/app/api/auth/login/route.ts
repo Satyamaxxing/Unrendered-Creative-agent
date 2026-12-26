@@ -22,6 +22,7 @@ import { resolveSharedStateStore } from "@/lib/storage/state-store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
 const MAX_LOGIN_BODY_BYTES = 4_096;
 
