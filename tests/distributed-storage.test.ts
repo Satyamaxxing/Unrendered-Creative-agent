@@ -512,7 +512,7 @@ describe("distributed Upstash Redis state store and fail-closed production rules
     const staleKey = "gs:create:deadbeef:seed";
     const oldTs = Date.now() - 5_000;
     fake.forceRawSet(
-      `unrendered:idem:${staleKey}`,
+      `unrendered:mock:idem:${staleKey}`,
       JSON.stringify({
         providerKey: staleKey,
         payloadHash: "hash_stale_1",
@@ -525,6 +525,58 @@ describe("distributed Upstash Redis state store and fail-closed production rules
     expect(await storeB.idempotency.claimStaleInFlight(staleKey, 1_000)).toBe(true);
     // Immediate second claim by Instance A fails because updatedAt was refreshed atomically.
     expect(await storeA.idempotency.claimStaleInFlight(staleKey, 1_000)).toBe(false);
+  });
+
+  it("isolates mock and live storage namespaces completely", async () => {
+    const fake = createFakeUpstashServer();
+    const kv = createUpstashKvClient({
+      url: "https://fake.upstash.io",
+      token: "secret-test-token",
+      fetchImpl: fake.fetchImpl,
+    });
+    const mockStore = createUpstashStateStore(kv, { namespace: "mock" });
+    const liveStore = createUpstashStateStore(kv, { namespace: "live" });
+
+    expect(mockStore.mockKv).not.toBeNull();
+    expect(liveStore.mockKv).toBeNull();
+
+    const mockInstanceId = await mockStore.ownership.getInstanceId();
+    const liveInstanceId = await liveStore.ownership.getInstanceId();
+    expect(mockInstanceId).not.toBe(liveInstanceId);
+
+    await mockStore.ownership.registerResponse("sess_1", "mock_resp_1", "mock_conv_1");
+    await mockStore.ownership.registerArtifacts("sess_1", ["mock_art_1"]);
+    expect(await liveStore.ownership.ownsResponse("sess_1", "mock_resp_1")).toBe(false);
+    expect(await liveStore.ownership.ownsConversation("sess_1", "mock_conv_1")).toBe(false);
+    expect(await liveStore.ownership.ownsArtifact("sess_1", "mock_art_1")).toBe(false);
+
+    // Same idempotency key in mock does not collide with live.
+    const mockIdem = await mockStore.idempotency.begin("gs:create:s1:k1", "hash_mock");
+    const liveIdem = await liveStore.idempotency.begin("gs:create:s1:k1", "hash_live");
+    expect(mockIdem.outcome).toBe("new");
+    expect(liveIdem.outcome).toBe("new");
+
+    // Mock generation usage does not consume live generation quota.
+    const rlEnv = {
+      RATE_LIMIT_GENERATIONS_PER_HOUR: "1",
+      RATE_LIMIT_GLOBAL_GENERATIONS_PER_HOUR: "1",
+    };
+    await checkNewGenerationLimitAsync("sess_1", mockStore.rateLimits, rlEnv);
+    await expect(
+      checkNewGenerationLimitAsync("sess_1", liveStore.rateLimits, rlEnv),
+    ).resolves.toBeUndefined();
+
+    // Login rate limiting stays shared across modes.
+    const req = new NextRequest("https://example.vercel.app/api/auth/login", {
+      method: "POST",
+      headers: { "x-forwarded-for": "198.51.100.9" },
+    });
+    for (let i = 0; i < 5; i += 1) {
+      await recordLoginFailureAsync(req, mockStore.rateLimits);
+    }
+    await expect(
+      checkLoginAttemptLimitAsync(req, liveStore.rateLimits),
+    ).rejects.toMatchObject({ code: "RATE_LIMITED", httpStatus: 429 });
   });
 
   it("enforces consistent rate limits and shares mock gateway state across separate instances", async () => {

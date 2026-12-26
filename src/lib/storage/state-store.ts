@@ -1,5 +1,9 @@
 import { randomBytes } from "node:crypto";
-import { assertServerRuntime } from "../agent/config";
+import {
+  assertServerRuntime,
+  resolveAgentMode,
+  type AgentMode,
+} from "../agent/config";
 import { AppAgentError } from "../agent/errors";
 import {
   IdempotencyLedger,
@@ -19,9 +23,7 @@ const IDEMPOTENCY_TTL_SECONDS = 24 * 60 * 60;
 const MOCK_STATE_TTL_SECONDS = 24 * 60 * 60;
 const FIFTEEN_MINUTES_SECONDS = 15 * 60;
 const ONE_HOUR_SECONDS = 60 * 60;
-const STORE_INSTANCE_KEY = "unrendered:store_instance_id";
-
-const KEY_PREFIX = "unrendered";
+const DEFAULT_KEY_PREFIX = "unrendered";
 
 // Atomic Lua scripts executed server-side in Upstash Redis.
 const LUA_IDEMPOTENCY_BEGIN = `
@@ -167,11 +169,18 @@ export interface MockKvAdapter {
 
 export interface SharedStateStore {
   readonly kind: "memory" | "upstash";
+  readonly namespace: AgentMode;
   readonly isPersistent: boolean;
   readonly ownership: AsyncOwnershipStore;
   readonly idempotency: AsyncIdempotencyLedger;
   readonly rateLimits: AsyncRateLimiter;
   readonly mockKv: MockKvAdapter | null;
+}
+
+export interface UpstashStateStoreOptions {
+  namespace?: AgentMode;
+  keyPrefix?: string;
+  ttlSeconds?: number;
 }
 
 export function isVercelHosted(
@@ -210,14 +219,25 @@ function parseRateTuple(result: unknown): RateCheckResult {
   return { allowed, retryAfterSeconds };
 }
 
-export function createUpstashStateStore(kv: UpstashKvClient): SharedStateStore {
+export function createUpstashStateStore(
+  kv: UpstashKvClient,
+  options: UpstashStateStoreOptions = {},
+): SharedStateStore {
+  const namespace: AgentMode = options.namespace ?? "mock";
+  const keyPrefix = options.keyPrefix?.trim() || DEFAULT_KEY_PREFIX;
+  const nsPrefix = `${keyPrefix}:${namespace}`;
+  const storeInstanceKey = `${nsPrefix}:store_instance_id`;
+  const ownTtl = options.ttlSeconds ?? OWNERSHIP_TTL_SECONDS;
+  const idemTtl = options.ttlSeconds ?? IDEMPOTENCY_TTL_SECONDS;
+  const mockTtl = options.ttlSeconds ?? MOCK_STATE_TTL_SECONDS;
+
   const ownership: AsyncOwnershipStore = {
     isEphemeral: false,
 
     async getInstanceId(): Promise<string> {
-      const candidate = `up_${randomBytes(8).toString("hex")}`;
-      await kv.command(["SET", STORE_INSTANCE_KEY, candidate, "NX"]);
-      const current = await kv.command<string | null>(["GET", STORE_INSTANCE_KEY]);
+      const candidate = `up_${namespace}_${randomBytes(8).toString("hex")}`;
+      await kv.command(["SET", storeInstanceKey, candidate, "NX"]);
+      const current = await kv.command<string | null>(["GET", storeInstanceKey]);
       if (!current) {
         throw storageUnavailableError();
       }
@@ -227,10 +247,10 @@ export function createUpstashStateStore(kv: UpstashKvClient): SharedStateStore {
     async touchSession(sessionId: string): Promise<void> {
       await kv.command([
         "SET",
-        `${KEY_PREFIX}:own:sess:${sessionId}`,
+        `${nsPrefix}:own:sess:${sessionId}`,
         "1",
         "EX",
-        OWNERSHIP_TTL_SECONDS,
+        ownTtl,
       ]);
     },
 
@@ -238,11 +258,11 @@ export function createUpstashStateStore(kv: UpstashKvClient): SharedStateStore {
       sessionId: string,
       conversationId: string,
     ): Promise<void> {
-      const convKey = `${KEY_PREFIX}:own:conv:${sessionId}`;
+      const convKey = `${nsPrefix}:own:conv:${sessionId}`;
       await kv.pipeline([
-        ["SET", `${KEY_PREFIX}:own:sess:${sessionId}`, "1", "EX", OWNERSHIP_TTL_SECONDS],
+        ["SET", `${nsPrefix}:own:sess:${sessionId}`, "1", "EX", ownTtl],
         ["SADD", convKey, conversationId],
-        ["EXPIRE", convKey, OWNERSHIP_TTL_SECONDS],
+        ["EXPIRE", convKey, ownTtl],
       ]);
     },
 
@@ -251,16 +271,16 @@ export function createUpstashStateStore(kv: UpstashKvClient): SharedStateStore {
       responseId: string,
       conversationId?: string,
     ): Promise<void> {
-      const respKey = `${KEY_PREFIX}:own:resp:${sessionId}`;
+      const respKey = `${nsPrefix}:own:resp:${sessionId}`;
       const cmds: Array<Array<string | number>> = [
-        ["SET", `${KEY_PREFIX}:own:sess:${sessionId}`, "1", "EX", OWNERSHIP_TTL_SECONDS],
+        ["SET", `${nsPrefix}:own:sess:${sessionId}`, "1", "EX", ownTtl],
         ["SADD", respKey, responseId],
-        ["EXPIRE", respKey, OWNERSHIP_TTL_SECONDS],
+        ["EXPIRE", respKey, ownTtl],
       ];
       if (conversationId) {
-        const convKey = `${KEY_PREFIX}:own:conv:${sessionId}`;
+        const convKey = `${nsPrefix}:own:conv:${sessionId}`;
         cmds.push(["SADD", convKey, conversationId]);
-        cmds.push(["EXPIRE", convKey, OWNERSHIP_TTL_SECONDS]);
+        cmds.push(["EXPIRE", convKey, ownTtl]);
       }
       await kv.pipeline(cmds);
     },
@@ -271,11 +291,11 @@ export function createUpstashStateStore(kv: UpstashKvClient): SharedStateStore {
     ): Promise<void> {
       const filtered = artifactIds.filter(Boolean);
       if (filtered.length === 0) return;
-      const artKey = `${KEY_PREFIX}:own:art:${sessionId}`;
+      const artKey = `${nsPrefix}:own:art:${sessionId}`;
       await kv.pipeline([
-        ["SET", `${KEY_PREFIX}:own:sess:${sessionId}`, "1", "EX", OWNERSHIP_TTL_SECONDS],
+        ["SET", `${nsPrefix}:own:sess:${sessionId}`, "1", "EX", ownTtl],
         ["SADD", artKey, ...filtered],
-        ["EXPIRE", artKey, OWNERSHIP_TTL_SECONDS],
+        ["EXPIRE", artKey, ownTtl],
       ]);
     },
 
@@ -285,7 +305,7 @@ export function createUpstashStateStore(kv: UpstashKvClient): SharedStateStore {
     ): Promise<boolean> {
       const res = await kv.command<number>([
         "SISMEMBER",
-        `${KEY_PREFIX}:own:conv:${sessionId}`,
+        `${nsPrefix}:own:conv:${sessionId}`,
         conversationId,
       ]);
       return Number(res) === 1;
@@ -294,7 +314,7 @@ export function createUpstashStateStore(kv: UpstashKvClient): SharedStateStore {
     async ownsResponse(sessionId: string, responseId: string): Promise<boolean> {
       const res = await kv.command<number>([
         "SISMEMBER",
-        `${KEY_PREFIX}:own:resp:${sessionId}`,
+        `${nsPrefix}:own:resp:${sessionId}`,
         responseId,
       ]);
       return Number(res) === 1;
@@ -303,7 +323,7 @@ export function createUpstashStateStore(kv: UpstashKvClient): SharedStateStore {
     async ownsArtifact(sessionId: string, artifactId: string): Promise<boolean> {
       const res = await kv.command<number>([
         "SISMEMBER",
-        `${KEY_PREFIX}:own:art:${sessionId}`,
+        `${nsPrefix}:own:art:${sessionId}`,
         artifactId,
       ]);
       return Number(res) === 1;
@@ -327,8 +347,8 @@ export function createUpstashStateStore(kv: UpstashKvClient): SharedStateStore {
       };
       const result = await kv.eval<string[]>(
         LUA_IDEMPOTENCY_BEGIN,
-        [`${KEY_PREFIX}:idem:${providerKey}`],
-        [payloadHash, JSON.stringify(freshRecord), IDEMPOTENCY_TTL_SECONDS],
+        [`${nsPrefix}:idem:${providerKey}`],
+        [payloadHash, JSON.stringify(freshRecord), idemTtl],
       );
       if (!Array.isArray(result) || result.length < 2) {
         throw storageUnavailableError();
@@ -359,23 +379,23 @@ export function createUpstashStateStore(kv: UpstashKvClient): SharedStateStore {
     ): Promise<void> {
       await kv.eval(
         LUA_IDEMPOTENCY_MARK_ACCEPTED,
-        [`${KEY_PREFIX}:idem:${providerKey}`],
-        [responseId, conversationId ?? "", Date.now(), IDEMPOTENCY_TTL_SECONDS],
+        [`${nsPrefix}:idem:${providerKey}`],
+        [responseId, conversationId ?? "", Date.now(), idemTtl],
       );
     },
 
     async markUncertain(providerKey: string): Promise<void> {
       await kv.eval(
         LUA_IDEMPOTENCY_MARK_UNCERTAIN,
-        [`${KEY_PREFIX}:idem:${providerKey}`],
-        [Date.now(), IDEMPOTENCY_TTL_SECONDS],
+        [`${nsPrefix}:idem:${providerKey}`],
+        [Date.now(), idemTtl],
       );
     },
 
     async releaseRejected(providerKey: string): Promise<void> {
       await kv.eval(
         LUA_IDEMPOTENCY_RELEASE_REJECTED,
-        [`${KEY_PREFIX}:idem:${providerKey}`],
+        [`${nsPrefix}:idem:${providerKey}`],
         [],
       );
     },
@@ -386,8 +406,8 @@ export function createUpstashStateStore(kv: UpstashKvClient): SharedStateStore {
     ): Promise<boolean> {
       const res = await kv.eval<number>(
         LUA_IDEMPOTENCY_CLAIM_STALE,
-        [`${KEY_PREFIX}:idem:${providerKey}`],
-        [Date.now(), staleAfterMs, IDEMPOTENCY_TTL_SECONDS],
+        [`${nsPrefix}:idem:${providerKey}`],
+        [Date.now(), staleAfterMs, idemTtl],
       );
       return Number(res) === 1;
     },
@@ -395,7 +415,7 @@ export function createUpstashStateStore(kv: UpstashKvClient): SharedStateStore {
     async get(providerKey: string): Promise<IdempotencyRecord | undefined> {
       const raw = await kv.command<string | null>([
         "GET",
-        `${KEY_PREFIX}:idem:${providerKey}`,
+        `${nsPrefix}:idem:${providerKey}`,
       ]);
       if (!raw) return undefined;
       try {
@@ -406,72 +426,91 @@ export function createUpstashStateStore(kv: UpstashKvClient): SharedStateStore {
     },
   };
 
+  function rateLimitRedisKey(bucket: string, key: string): string {
+    // Login brute-force protection is shared across modes; generation limits isolate per mode.
+    if (bucket.startsWith("login_")) {
+      return `${keyPrefix}:auth:rl:${bucket}:${key}`;
+    }
+    return `${nsPrefix}:rl:${bucket}:${key}`;
+  }
+
   const rateLimits: AsyncRateLimiter = {
     isPersistent: true,
 
     async check(params): Promise<RateCheckResult> {
       const res = await kv.eval(
         LUA_RATE_LIMIT,
-        [`${KEY_PREFIX}:rl:${params.bucket}:${params.key}`],
+        [rateLimitRedisKey(params.bucket, params.key)],
         [params.maxRequests, params.windowSeconds, params.consume ? "consume" : "peek"],
       );
       return parseRateTuple(res);
     },
 
     async reset(bucket: string, key: string): Promise<void> {
-      await kv.command(["DEL", `${KEY_PREFIX}:rl:${bucket}:${key}`]);
+      await kv.command(["DEL", rateLimitRedisKey(bucket, key)]);
     },
   };
 
-  const mockKv: MockKvAdapter = {
-    async getJson<T>(key: string): Promise<T | null> {
-      const raw = await kv.command<string | null>(["GET", `${KEY_PREFIX}:mock:${key}`]);
-      if (!raw) return null;
-      try {
-        return JSON.parse(raw) as T;
-      } catch {
-        return null;
-      }
-    },
+  // Live mode never exposes mockKv so live traffic cannot read or write mock artifacts.
+  const mockKv: MockKvAdapter | null =
+    namespace === "mock"
+      ? {
+          async getJson<T>(key: string): Promise<T | null> {
+            const raw = await kv.command<string | null>([
+              "GET",
+              `${nsPrefix}:mock:${key}`,
+            ]);
+            if (!raw) return null;
+            try {
+              return JSON.parse(raw) as T;
+            } catch {
+              return null;
+            }
+          },
 
-    async setJson(
-      key: string,
-      value: unknown,
-      ttlSeconds = MOCK_STATE_TTL_SECONDS,
-    ): Promise<void> {
-      await kv.command([
-        "SET",
-        `${KEY_PREFIX}:mock:${key}`,
-        JSON.stringify(value),
-        "EX",
-        ttlSeconds,
-      ]);
-    },
+          async setJson(
+            key: string,
+            value: unknown,
+            ttlSeconds = mockTtl,
+          ): Promise<void> {
+            await kv.command([
+              "SET",
+              `${nsPrefix}:mock:${key}`,
+              JSON.stringify(value),
+              "EX",
+              ttlSeconds,
+            ]);
+          },
 
-    async setJsonNx(
-      key: string,
-      value: unknown,
-      ttlSeconds = MOCK_STATE_TTL_SECONDS,
-    ): Promise<boolean> {
-      const res = await kv.command<string | null>([
-        "SET",
-        `${KEY_PREFIX}:mock:${key}`,
-        JSON.stringify(value),
-        "EX",
-        ttlSeconds,
-        "NX",
-      ]);
-      return res === "OK";
-    },
+          async setJsonNx(
+            key: string,
+            value: unknown,
+            ttlSeconds = mockTtl,
+          ): Promise<boolean> {
+            const res = await kv.command<string | null>([
+              "SET",
+              `${nsPrefix}:mock:${key}`,
+              JSON.stringify(value),
+              "EX",
+              ttlSeconds,
+              "NX",
+            ]);
+            return res === "OK";
+          },
 
-    async incr(key: string): Promise<number> {
-      const next = await kv.command<number>(["INCR", `${KEY_PREFIX}:mock:${key}`]);
-      return Number(next);
-    },
-  };
+          async incr(key: string): Promise<number> {
+            const next = await kv.command<number>([
+              "INCR",
+              `${nsPrefix}:mock:${key}`,
+            ]);
+            return Number(next);
+          },
+        }
+      : null;
 
   return {
     kind: "upstash",
+    namespace,
     isPersistent: true,
     ownership,
     idempotency,
@@ -483,8 +522,10 @@ export function createUpstashStateStore(kv: UpstashKvClient): SharedStateStore {
 export function createMemoryStateStore(options?: {
   ownershipStore?: SessionOwnershipStore;
   idempotencyLedger?: IdempotencyLedger;
+  namespace?: AgentMode;
   now?: () => number;
 }): SharedStateStore {
+  const namespace: AgentMode = options?.namespace ?? "mock";
   const ownershipStore = options?.ownershipStore ?? new SessionOwnershipStore();
   const ledger = options?.idempotencyLedger ?? new IdempotencyLedger();
   const nowFn = options?.now ?? (() => Date.now());
@@ -587,6 +628,7 @@ export function createMemoryStateStore(options?: {
 
   return {
     kind: "memory",
+    namespace,
     isPersistent: false,
     ownership,
     idempotency,
@@ -650,13 +692,15 @@ export function resolveSharedStateStore(
     });
   }
 
+  const mode = resolveAgentMode(env);
+
   if (hasUrl && hasToken && upstashUrl && upstashToken) {
-    const cacheKey = `${upstashUrl}|${upstashToken.slice(0, 8)}|${upstashToken.length}`;
+    const cacheKey = `${upstashUrl}|${upstashToken.slice(0, 8)}|${upstashToken.length}|${mode}`;
     if (globalForStateStore.__unrenderedUpstashStore?.cacheKey === cacheKey) {
       return globalForStateStore.__unrenderedUpstashStore.store;
     }
     const kv = createUpstashKvClient({ url: upstashUrl, token: upstashToken });
-    const store = createUpstashStateStore(kv);
+    const store = createUpstashStateStore(kv, { namespace: mode });
     globalForStateStore.__unrenderedUpstashStore = { cacheKey, store };
     return store;
   }
@@ -668,7 +712,9 @@ export function resolveSharedStateStore(
   }
 
   if (!globalForStateStore.__unrenderedMemoryStore) {
-    globalForStateStore.__unrenderedMemoryStore = createMemoryStateStore();
+    globalForStateStore.__unrenderedMemoryStore = createMemoryStateStore({
+      namespace: mode,
+    });
   }
   return globalForStateStore.__unrenderedMemoryStore;
 }

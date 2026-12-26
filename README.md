@@ -32,7 +32,8 @@ One-page write-up: [`WRITEUP.md`](WRITEUP.md) · Decisions: [`DECISIONS.md`](DEC
 | Area | Status | Notes |
 | --- | --- | --- |
 | Installed fal Agent SDK exports (`@fal-ai/client@1.11.0-alpha.4`) | **Offline-verified** | `npm run verify:sdk` (`20/20` boolean checks, zero network calls) |
-| DTO normalization, errors, validation, ownership, idempotency, UI logic, reviewer auth, rate limits & distributed Redis state | **Mock-verified** | `npm test` (`10` files, `52` tests, `0` fal network calls) |
+| DTO normalization, errors, validation, ownership, idempotency, UI logic, reviewer auth, rate limits & distributed Redis state | **Mock-verified** | `npm test` (`10` files, `53` tests, `0` fal network calls) |
+| Real Upstash Redis Free integration (2-instance `next start`, Lua `EVAL`, mode isolation, restart recovery, fail-closed `503`) | **Live-verified (mock mode)** | Median `PING` `50.9 ms` (`35–80 ms` warm); `10/10` Lua/REST checks + `9/9` two-instance HTTP checks (`₹0` spend) |
 | Browser E2E (welcome, progress, refinement, clarify, approve/reject, retry, partial failure, reload, mobile, keyboard) | **Mock-verified** | Production build on `127.0.0.1` (`0` console/page errors); re-verified after `unrendered.` rebrand & approval card updates |
 | Real fal Agent API — 2-turn conversational workflow (`fal-ai/flux/schnell` → `google/nano-banana-2.1/edit`) + approval gates | **Live-verified (Phase 4B + 4D)** | Same `conversationId`, `Take 1`/`Take 2` switching & lightbox confirmed, cross-session GET `404`; Phase 4D settled `$0.048769919` (`$0.003` + `$0.045769919`), prior Phase 4B Turn 1 settled `$0.003` (`₹0` personal spend) |
 | Live clarification forms, live error payloads & provider-side non-permitted model blocking | **Unverified** | Stopped after Turn 2 to preserve GoStudio's test credits (key expires Jan 2, 2027) |
