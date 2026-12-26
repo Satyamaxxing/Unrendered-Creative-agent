@@ -1,0 +1,67 @@
+"use client";
+
+import type { AgentMode } from "@/lib/agent/config";
+import { formatModeBanner } from "@/lib/client/studio-logic";
+import { AtelierMark, PlusIcon } from "./icons";
+
+interface StudioHeaderProps {
+  mode: AgentMode | null;
+  liveVerified: boolean;
+  onNewSession: () => void;
+  disableNewSession?: boolean;
+}
+
+export function StudioHeader({
+  mode,
+  liveVerified,
+  onNewSession,
+  disableNewSession = false,
+}: StudioHeaderProps) {
+  const isMock = mode !== "live";
+  const bannerText =
+    mode === null
+      ? "Connecting to studio…"
+      : formatModeBanner(mode, liveVerified);
+
+  return (
+    <header className="w-full border-b border-outline-variant/50 bg-surface">
+      <div className="max-w-6xl mx-auto px-4 md:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={onNewSession}
+          disabled={disableNewSession}
+          className="flex items-center gap-2 text-on-surface rounded-sm transition-opacity duration-150 hover:opacity-85 disabled:opacity-60 cursor-pointer"
+        >
+          <AtelierMark className="w-7 h-7 text-primary shrink-0" />
+          <span className="font-headline text-[18px] leading-6 font-medium tracking-[-0.015em] text-on-surface">
+            Atelier Vesper
+          </span>
+        </button>
+
+        <div className="flex items-center gap-2 sm:gap-3 flex-wrap justify-end">
+          <span
+            role="status"
+            data-testid="mode-indicator"
+            className={
+              isMock
+                ? "inline-flex items-center px-3 py-1 rounded-full bg-surface-container-low border border-outline-variant/70 font-mono text-[11px] leading-4 text-on-surface-variant"
+                : "inline-flex items-center px-3 py-1 rounded-full bg-warning-container border border-warning/30 font-mono text-[11px] leading-4 text-on-warning-container"
+            }
+          >
+            {bannerText}
+          </span>
+
+          <button
+            type="button"
+            onClick={onNewSession}
+            disabled={disableNewSession}
+            className="inline-flex items-center justify-center gap-1 px-4 py-2 rounded-full bg-surface-container-low text-on-surface border border-outline-variant font-label text-[12px] font-medium leading-4 tracking-[0.01em] transition-colors duration-120 hover:bg-surface-container disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+          >
+            <PlusIcon className="w-3.5 h-3.5" />
+            <span>New session</span>
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}

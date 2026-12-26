@@ -1,0 +1,340 @@
+"use client";
+
+import type { KeyboardEvent, RefObject } from "react";
+import type { AgentAnswer } from "@fal-ai/client";
+import type { AgentMode } from "@/lib/agent/config";
+import type { AgentResponseDto } from "@/lib/agent/dto";
+import type { MockScenario } from "@/lib/agent/types";
+import {
+  MOCK_SCENARIO_OPTIONS,
+  QUICK_REFINEMENTS,
+} from "@/lib/client/constants";
+import type { ConversationTurn } from "@/lib/client/storage";
+import {
+  deriveDisplayStatus,
+  formatStatusLabel,
+  type StudioTake,
+} from "@/lib/client/studio-logic";
+import { ArtworkStage } from "./artwork-stage";
+import { ArrowUpIcon, EditNoteIcon, PaletteIcon } from "./icons";
+import {
+  ApprovalCard,
+  ClarificationCard,
+  PendingSubmissionCard,
+} from "./interaction-cards";
+import { ProgressCard } from "./progress-card";
+
+interface WorkspaceViewProps {
+  mode: AgentMode | null;
+  sessionTitle: string;
+  turns: ConversationTurn[];
+  takes: StudioTake[];
+  selectedTake: StudioTake | null;
+  onSelectTake: (artifactId: string) => void;
+  onExpandTake: () => void;
+  activeResponse: AgentResponseDto | null;
+  isSubmittingCreate: boolean;
+  isSubmittingAnswer: boolean;
+  isPolling: boolean;
+  hasPendingSubmissionRetry: boolean;
+  pendingAnswerError: string | null;
+  onSubmitAnswer: (inputRequestId: string, answer: AgentAnswer) => void;
+  onRetrySavedAnswer: () => void;
+  composerPrompt: string;
+  onComposerPromptChange: (value: string) => void;
+  onSubmitFollowUp: () => void;
+  canSubmitFollowUp: boolean;
+  mockScenario: MockScenario;
+  onMockScenarioChange: (scenario: MockScenario) => void;
+  composerRef: RefObject<HTMLTextAreaElement | null>;
+  recoverySlot?: React.ReactNode;
+  currentOrigin?: string;
+}
+
+export function WorkspaceView({
+  mode,
+  sessionTitle,
+  turns,
+  takes,
+  selectedTake,
+  onSelectTake,
+  onExpandTake,
+  activeResponse,
+  isSubmittingCreate,
+  isSubmittingAnswer,
+  isPolling,
+  hasPendingSubmissionRetry,
+  pendingAnswerError,
+  onSubmitAnswer,
+  onRetrySavedAnswer,
+  composerPrompt,
+  onComposerPromptChange,
+  onSubmitFollowUp,
+  canSubmitFollowUp,
+  mockScenario,
+  onMockScenarioChange,
+  composerRef,
+  recoverySlot,
+  currentOrigin,
+}: WorkspaceViewProps) {
+  const isGenerating =
+    isSubmittingCreate ||
+    isPolling ||
+    (activeResponse !== null &&
+      !activeResponse.isStopped &&
+      (activeResponse.status === "queued" ||
+        activeResponse.status === "in_progress"));
+
+  const displayStatus = deriveDisplayStatus(activeResponse, isSubmittingCreate);
+  const statusLabel = formatStatusLabel(displayStatus);
+  const nextTakeNumber = takes.length + 1;
+
+  const badgeClass =
+    displayStatus === "completed"
+      ? "font-label text-[12px] font-medium px-3 py-1 rounded-full bg-success-container text-on-success-container"
+      : displayStatus === "waiting_for_input"
+        ? "font-label text-[12px] font-medium px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container"
+        : displayStatus === "failed" || displayStatus === "incomplete"
+          ? "font-label text-[12px] font-medium px-3 py-1 rounded-full bg-error-container text-on-error-container"
+          : "font-mono text-[12px] px-2 py-1 text-secondary";
+
+  const pendingInputs = activeResponse?.pendingInputs ?? [];
+  const showPendingSubmission =
+    hasPendingSubmissionRetry || activeResponse?.pendingSubmission !== null;
+
+  const composerLocked =
+    isSubmittingCreate ||
+    isSubmittingAnswer ||
+    isGenerating ||
+    pendingInputs.length > 0 ||
+    showPendingSubmission ||
+    Boolean(recoverySlot && !canSubmitFollowUp);
+
+  function handleComposerKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      if (canSubmitFollowUp) {
+        onSubmitFollowUp();
+      }
+    }
+  }
+
+  function handleQuickRefinement(instruction: string) {
+    onComposerPromptChange(instruction);
+    composerRef.current?.focus();
+  }
+
+  return (
+    <main className="flex-1 w-full max-w-6xl mx-auto px-4 md:px-8 py-6 md:py-8 flex flex-col gap-6">
+      {/* Session Title Bar */}
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <div className="flex flex-col gap-1 min-w-0">
+          <h1 className="font-headline text-[24px] leading-[30px] tracking-[-0.25px] font-medium text-on-surface text-balance">
+            {sessionTitle}
+          </h1>
+          <span className="font-mono text-[12px] leading-4 text-on-surface-variant">
+            {takes.length === 0
+              ? "Session active · No takes yet"
+              : `Session · ${takes.length} ${takes.length === 1 ? "take" : "takes"}`}
+          </span>
+        </div>
+        <span className={badgeClass}>{statusLabel}</span>
+      </div>
+
+      {/* Asymmetric Split Workspace (mobile: artwork stage prominent after conversation or above?) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        {/* Right on desktop, first on mobile when artwork exists */}
+        <section
+          aria-label="Artwork stage"
+          className="lg:col-span-7 lg:order-2"
+        >
+          <ArtworkStage
+            takes={takes}
+            selectedTake={selectedTake}
+            onSelectTake={onSelectTake}
+            onExpand={onExpandTake}
+            isGenerating={isGenerating}
+            displayStatus={displayStatus}
+            nextTakeNumber={nextTakeNumber}
+            currentOrigin={currentOrigin}
+          />
+        </section>
+
+        {/* Left on desktop: Conversation stream, progress, clarifications, errors */}
+        <section
+          aria-label="Creative conversation"
+          className="lg:col-span-5 lg:order-1 flex flex-col gap-4"
+        >
+          {turns.map((turn) => {
+            const resp = turn.response;
+            const text = resp?.outputText?.trim();
+            const turnStatus = resp ? deriveDisplayStatus(resp, false) : null;
+            const turnHasArtifact = (resp?.artifacts.length ?? 0) > 0;
+
+            return (
+              <div key={turn.id} className="flex flex-col gap-3">
+                <div className="self-end max-w-[92%] rounded-[12px] bg-surface-container-high px-4 py-3">
+                  <p className="font-body text-[14px] leading-[21px] text-on-surface whitespace-pre-wrap break-words text-pretty">
+                    {turn.userPrompt}
+                  </p>
+                </div>
+
+                {text ? (
+                  <article className="rounded-[16px] bg-surface-container-lowest border border-outline-variant/70 p-4 flex flex-col gap-2">
+                    <header className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5">
+                        <PaletteIcon className="w-4 h-4 text-primary shrink-0" />
+                        <span className="font-label text-[12px] font-medium text-on-surface">
+                          Creative agent
+                        </span>
+                      </div>
+                      {turnStatus === "completed" && turnHasArtifact ? (
+                        <span className="font-label text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container">
+                          Ready
+                        </span>
+                      ) : turnStatus === "failed" || turnStatus === "incomplete" ? (
+                        <span className="font-label text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container">
+                          {formatStatusLabel(turnStatus)}
+                        </span>
+                      ) : null}
+                    </header>
+                    <p className="font-body text-[14px] leading-[21px] text-on-surface whitespace-pre-wrap break-words text-pretty">
+                      {text}
+                    </p>
+                  </article>
+                ) : null}
+              </div>
+            );
+          })}
+
+          {isGenerating ? (
+            <ProgressCard
+              response={activeResponse}
+              isSubmitting={isSubmittingCreate}
+              takeNumber={nextTakeNumber}
+              hasPreviousTakes={takes.length > 0}
+            />
+          ) : null}
+
+          {showPendingSubmission ? (
+            <PendingSubmissionCard
+              pendingSubmission={activeResponse?.pendingSubmission ?? null}
+              errorMessage={pendingAnswerError}
+              isSubmitting={isSubmittingAnswer}
+              onRetrySavedAnswer={onRetrySavedAnswer}
+            />
+          ) : pendingInputs.length > 0 ? (
+            pendingInputs.map((req) =>
+              req.kind === "clarification" ? (
+                <ClarificationCard
+                  key={req.id}
+                  request={req}
+                  isSubmitting={isSubmittingAnswer}
+                  onSubmitAnswer={onSubmitAnswer}
+                />
+              ) : (
+                <ApprovalCard
+                  key={req.id}
+                  request={req}
+                  isSubmitting={isSubmittingAnswer}
+                  onSubmitAnswer={onSubmitAnswer}
+                />
+              ),
+            )
+          ) : null}
+
+          {recoverySlot}
+
+          {selectedTake && !isGenerating && pendingInputs.length === 0 && !showPendingSubmission ? (
+            <div className="flex flex-col gap-2 pt-1">
+              <span className="font-label text-[12px] font-medium text-on-surface-variant">
+                Quick refinements
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {QUICK_REFINEMENTS.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleQuickRefinement(item.instruction)}
+                    className="inline-flex items-center px-3.5 py-2 rounded-full bg-surface-container-lowest text-on-surface border border-outline-variant font-label text-[12px] font-medium transition-colors duration-120 hover:bg-surface-container cursor-pointer"
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </section>
+      </div>
+
+      {/* Docked Refinement Composer */}
+      <div className="w-full max-w-3xl mx-auto pt-2 flex flex-col gap-2">
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (canSubmitFollowUp) onSubmitFollowUp();
+          }}
+          className={
+            composerLocked
+              ? "flex items-center gap-2.5 w-full px-4 py-2 rounded-full bg-surface-container-low border border-outline-variant/60 opacity-80"
+              : "flex items-center gap-2.5 w-full px-4 py-2 rounded-full bg-surface-container-lowest border border-outline-variant shadow-[0_4px_16px_-10px_rgba(27,28,26,0.16)] focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/40 transition-colors"
+          }
+        >
+          <label htmlFor="refinement-prompt" className="sr-only">
+            Follow-up instruction
+          </label>
+          <EditNoteIcon className="w-[18px] h-[18px] text-on-surface-variant shrink-0" />
+          <textarea
+            ref={composerRef}
+            id="refinement-prompt"
+            rows={1}
+            disabled={composerLocked}
+            value={composerPrompt}
+            onChange={(event) => onComposerPromptChange(event.target.value)}
+            onKeyDown={handleComposerKeyDown}
+            placeholder={
+              isGenerating
+                ? `Generating Take ${nextTakeNumber} — composer unlocks when ready…`
+                : pendingInputs.length > 0 || showPendingSubmission
+                  ? "Respond to the prompt above to continue…"
+                  : selectedTake
+                    ? `Refine Take ${selectedTake.takeNumber} or describe your next change…`
+                    : "Describe a visual or adjustment…"
+            }
+            className="flex-1 bg-transparent border-0 p-0 py-1.5 font-body text-[14px] leading-5 text-on-surface placeholder:text-on-surface-variant/85 resize-none focus:outline-none disabled:cursor-not-allowed"
+          />
+          <button
+            type="submit"
+            disabled={!canSubmitFollowUp}
+            aria-label="Send follow-up instruction"
+            className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary text-on-primary shrink-0 transition-colors duration-120 hover:bg-primary-container disabled:bg-surface-container-highest disabled:text-on-surface-variant disabled:cursor-not-allowed cursor-pointer"
+          >
+            <ArrowUpIcon className="w-4 h-4" />
+          </button>
+        </form>
+
+        {mode === "mock" ? (
+          <div className="flex justify-center">
+            <label className="inline-flex items-center gap-1.5 font-mono text-[11px] text-on-surface-variant">
+              <span>Demo scenario for next turn:</span>
+              <select
+                aria-label="Mock test scenario for next turn"
+                value={mockScenario}
+                onChange={(event) =>
+                  onMockScenarioChange(event.target.value as MockScenario)
+                }
+                className="rounded-full bg-surface-container-low border border-outline-variant/80 px-2.5 py-1 text-[11px] font-mono text-on-surface focus:outline-none cursor-pointer"
+              >
+                {MOCK_SCENARIO_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        ) : null}
+      </div>
+    </main>
+  );
+}

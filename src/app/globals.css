@@ -1,1 +1,99 @@
 @import "tailwindcss";
+
+@theme inline {
+  /* Semantic status */
+  --color-success: #1F6E43;
+  --color-on-success: #FFFFFF;
+  --color-success-container: #D6F2E1;
+  --color-on-success-container: #0B3D22;
+  --color-warning: #8F4F00;
+  --color-on-warning: #FFFFFF;
+  --color-warning-container: #FFECD6;
+  --color-on-warning-container: #4A2700;
+
+  /* Atelier Vesper light palette */
+  --color-primary: #6C1605;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #8C2D19;
+  --color-on-primary-container: #FFA997;
+  --color-secondary: #356476;
+  --color-on-secondary: #FFFFFF;
+  --color-secondary-container: #BAEAFE;
+  --color-on-secondary-container: #1A4C5D;
+  --color-error: #BA1A1A;
+  --color-on-error: #FFFFFF;
+  --color-error-container: #FFDAD6;
+  --color-on-error-container: #93000A;
+
+  --color-background: #FBF9F6;
+  --color-on-background: #1B1C1A;
+  --color-surface: #FBF9F6;
+  --color-surface-dim: #DBDAD7;
+  --color-surface-bright: #FBF9F6;
+  --color-surface-container-lowest: #FFFFFF;
+  --color-surface-container-low: #F5F3F0;
+  --color-surface-container: #EFEEEB;
+  --color-surface-container-high: #EAE8E5;
+  --color-surface-container-highest: #E4E2DF;
+  --color-on-surface: #1B1C1A;
+  --color-surface-variant: #FBDCD5;
+  --color-on-surface-variant: #57423D;
+  --color-outline: #8A716C;
+  --color-outline-variant: #DEC0BA;
+  --color-inverse-surface: #30312F;
+  --color-inverse-on-surface: #F2F0ED;
+
+  /* Typography */
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-headline: var(--font-fraunces), Georgia, serif;
+  --font-title: var(--font-inter), system-ui, sans-serif;
+  --font-body: var(--font-inter), system-ui, sans-serif;
+  --font-label: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, monospace;
+}
+
+@keyframes atelier-indeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(65%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.atelier-indeterminate-bar {
+  width: 38%;
+  animation: atelier-indeterminate 1.8s cubic-bezier(0.2, 0, 0, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atelier-indeterminate-bar {
+    width: 100%;
+    opacity: 0.45;
+    animation: none;
+    transform: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* Soft editorial focus treatment across interactive controls */
+:focus-visible {
+  outline: 2px solid #6C1605;
+  outline-offset: 2px;
+}
+
+/* Keep textarea sizing calm without ugly scrollbar chrome */
+textarea {
+  scrollbar-width: thin;
+  scrollbar-color: #DEC0BA transparent;
+}
