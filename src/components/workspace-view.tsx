@@ -13,6 +13,9 @@ import type { ConversationTurn } from "@/lib/client/storage";
 import {
   deriveDisplayStatus,
   formatStatusLabel,
+  getCompletedModelName,
+  isStaleApprovalMessage,
+  resolveApprovalOperation,
   type StudioTake,
 } from "@/lib/client/studio-logic";
 import { ArtworkStage } from "./artwork-stage";
@@ -172,6 +175,8 @@ export function WorkspaceView({
             const text = resp?.outputText?.trim();
             const turnStatus = resp ? deriveDisplayStatus(resp, false) : null;
             const turnHasArtifact = (resp?.artifacts.length ?? 0) > 0;
+            const isStalePreApproval = isStaleApprovalMessage(resp, text);
+            const completedModel = getCompletedModelName(resp);
 
             return (
               <div key={turn.id} className="flex flex-col gap-3">
@@ -187,7 +192,9 @@ export function WorkspaceView({
                       <div className="flex items-center gap-1.5">
                         <PaletteIcon className="w-4 h-4 text-primary shrink-0" />
                         <span className="font-label text-[12px] font-medium text-on-surface">
-                          Creative agent
+                          {isStalePreApproval
+                            ? "Creative agent · pre-approval note"
+                            : "Creative agent"}
                         </span>
                       </div>
                       {turnStatus === "completed" && turnHasArtifact ? (
@@ -200,9 +207,21 @@ export function WorkspaceView({
                         </span>
                       ) : null}
                     </header>
-                    <p className="font-body text-[14px] leading-[21px] text-on-surface whitespace-pre-wrap break-words text-pretty">
+                    <p
+                      className={
+                        isStalePreApproval
+                          ? "font-body text-[13px] leading-[19px] text-on-surface-variant whitespace-pre-wrap break-words text-pretty"
+                          : "font-body text-[14px] leading-[21px] text-on-surface whitespace-pre-wrap break-words text-pretty"
+                      }
+                    >
                       {text}
                     </p>
+                    {isStalePreApproval ? (
+                      <p className="font-body text-[12px] leading-[18px] text-success pt-2 border-t border-outline-variant/40">
+                        Update: approved and completed
+                        {completedModel ? ` using ${completedModel}` : ""}. The finished visual is shown on the stage.
+                      </p>
+                    ) : null}
                   </article>
                 ) : null}
               </div>
@@ -238,6 +257,8 @@ export function WorkspaceView({
                 <ApprovalCard
                   key={req.id}
                   request={req}
+                  mode={mode}
+                  resolvedOperation={resolveApprovalOperation(activeResponse, req)}
                   isSubmitting={isSubmittingAnswer}
                   onSubmitAnswer={onSubmitAnswer}
                 />

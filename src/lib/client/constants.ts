@@ -1,7 +1,11 @@
 import type { MockScenario } from "@/lib/agent/types";
 
 export const POLL_INTERVAL_MS = 1_200;
-export const STUDIO_STORAGE_KEY = "atelier_vesper_studio_v1";
+export const STUDIO_STORAGE_KEY = "unrendered_studio_v1";
+
+export const BRAND_NAME = "unrendered.";
+export const BRAND_STATEMENT = "Everything begins with imagination.";
+export const BRAND_TAGLINE = "Imagined by you. Rendered by AI.";
 
 export interface StarterDirection {
   id: string;

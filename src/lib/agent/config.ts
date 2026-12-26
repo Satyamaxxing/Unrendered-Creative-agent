@@ -1,22 +1,21 @@
 import { AppAgentError } from "./errors";
+import {
+  ALLOWED_TEXT_TO_IMAGE_MODELS,
+  DEFAULT_PREFERRED_IMAGE_MODEL,
+  isPermittedTextToImageModel,
+  type PermittedTextToImageModel,
+} from "./models";
+
+export {
+  ALLOWED_TEXT_TO_IMAGE_MODELS,
+  DEFAULT_PREFERRED_IMAGE_MODEL,
+  type PermittedTextToImageModel,
+};
 
 export const FAL_AGENT_SDK_VERSION = "1.11.0-alpha.4";
 export const DEFAULT_AGENT_TIMEOUT_MS = 30_000;
 export const MIN_AGENT_TIMEOUT_MS = 1_000;
 export const MAX_AGENT_TIMEOUT_MS = 120_000;
-
-export const ALLOWED_TEXT_TO_IMAGE_MODELS = [
-  "fal-ai/flux/schnell",
-  "fal-ai/flux/dev",
-  "google/nano-banana-2.1",
-  "openai/gpt-image-2",
-] as const;
-
-export type PermittedTextToImageModel =
-  (typeof ALLOWED_TEXT_TO_IMAGE_MODELS)[number];
-
-export const DEFAULT_PREFERRED_IMAGE_MODEL: PermittedTextToImageModel =
-  "fal-ai/flux/schnell";
 
 export type AgentMode = "mock" | "live";
 
@@ -104,10 +103,8 @@ export function resolvePreferredImageModel(
   if (!raw) {
     return DEFAULT_PREFERRED_IMAGE_MODEL;
   }
-  if (
-    (ALLOWED_TEXT_TO_IMAGE_MODELS as readonly string[]).includes(raw)
-  ) {
-    return raw as PermittedTextToImageModel;
+  if (isPermittedTextToImageModel(raw)) {
+    return raw;
   }
   throw new AppAgentError({
     code: "INVALID_CONFIG",

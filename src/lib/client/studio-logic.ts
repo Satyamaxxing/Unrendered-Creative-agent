@@ -4,8 +4,10 @@ import type {
   ArtifactDto,
   ArtifactFileDto,
   InputRequestDto,
+  OperationDto,
 } from "@/lib/agent/dto";
 import type { AgentMode } from "@/lib/agent/config";
+import { isPermittedGenerationModel } from "@/lib/agent/models";
 import { ASPECT_RATIO_OPTIONS, type AspectRatioOption } from "./constants";
 import type { ConversationTurn, PersistedStudioState } from "./storage";
 
@@ -76,6 +78,7 @@ export interface StudioTake {
   conversationId: string;
   artifact: ArtifactDto;
   primaryFile: ArtifactFileDto | null;
+  modelName: string | null;
 }
 
 export function collectArtifacts(turns: ConversationTurn[]): StudioTake[] {
@@ -93,12 +96,26 @@ export function collectArtifacts(turns: ConversationTurn[]): StudioTake[] {
         artifact.files.find((file) => file.url) ??
         artifact.files[0] ??
         null;
+      const producerOp = artifact.producedBy
+        ? response.output.find(
+            (entry) =>
+              entry.type === "fal.operation" &&
+              entry.item.id === artifact.producedBy,
+          )
+        : undefined;
+      const rawModelName =
+        producerOp?.type === "fal.operation" &&
+        producerOp.item.kind === "generation" &&
+        producerOp.item.name.trim()
+          ? producerOp.item.name.trim()
+          : null;
       takes.push({
         takeNumber: takes.length + 1,
         responseId: response.id,
         conversationId: response.conversationId,
         artifact,
         primaryFile,
+        modelName: rawModelName,
       });
     }
   }
@@ -210,7 +227,7 @@ export function deriveDownloadAction(
   }
 
   const ext = extensionFromMime(file.mimeType);
-  const filename = `atelier-vesper-take-${takeNumber}.${ext}`;
+  const filename = `unrendered-take-${takeNumber}.${ext}`;
 
   if (file.url.startsWith("data:")) {
     return { kind: "download", label: "Download", href: file.url, filename };
@@ -357,14 +374,94 @@ export function formatModeBanner(
 ): string {
   if (mode === "live") {
     return liveVerified
-      ? "Live mode · Connected to fal Agent"
-      : "Live mode · Live generation not yet verified";
+      ? "Live mode · fal Agent"
+      : "Live mode · Unverified";
   }
   return "Demo mode · Simulated output · No credits used";
 }
 
-export function formatArtifactMeta(file: ArtifactFileDto | null, isSimulated: boolean): string {
+export interface ResolvedApprovalOperation {
+  operation: OperationDto;
+  modelName: string | null;
+  isPermitted: boolean;
+}
+
+/**
+ * Matches an approval request's opaque target.itemId to its actual fal.operation entry.
+ * Returns null if the operation cannot be identified from the SDK response snapshot.
+ */
+export function resolveApprovalOperation(
+  dto: AgentResponseDto | null,
+  request: Extract<InputRequestDto, { kind: "approval" }>,
+): ResolvedApprovalOperation | null {
+  if (!dto) return null;
+  const matched = dto.output.find(
+    (item) =>
+      item.type === "fal.operation" &&
+      item.item.id === request.target.itemId,
+  );
+  if (!matched || matched.type !== "fal.operation") {
+    return null;
+  }
+  const trimmedName = matched.item.name.trim();
+  const modelName = trimmedName || null;
+  return {
+    operation: matched.item,
+    modelName,
+    isPermitted: modelName !== null && isPermittedGenerationModel(modelName),
+  };
+}
+
+/**
+ * Detects when fal leaves its pre-approval assistant message unchanged after the task finishes.
+ * Preserves the original agent text honestly while letting the UI add a clear lifecycle label.
+ */
+export function isStaleApprovalMessage(
+  dto: AgentResponseDto | null,
+  text: string | undefined,
+): boolean {
+  if (!dto || !text) return false;
+  if (
+    dto.status !== "completed" ||
+    dto.pendingInputs.length > 0 ||
+    dto.pendingSubmission !== null ||
+    dto.artifacts.length === 0
+  ) {
+    return false;
+  }
+  return /\b(waiting for your approval|hasn't started|before you approve|pending approval|awaiting approval)\b/i.test(
+    text,
+  );
+}
+
+/**
+ * Finds the latest completed generation operation model name for truthful status display.
+ */
+export function getCompletedModelName(dto: AgentResponseDto | null): string | null {
+  if (!dto) return null;
+  for (let i = dto.output.length - 1; i >= 0; i -= 1) {
+    const entry = dto.output[i];
+    if (
+      entry?.type === "fal.operation" &&
+      entry.item.kind === "generation" &&
+      entry.item.status === "completed" &&
+      entry.item.name.trim()
+    ) {
+      return entry.item.name.trim();
+    }
+  }
+  return null;
+}
+
+export function formatArtifactMeta(
+  file: ArtifactFileDto | null,
+  isSimulated: boolean,
+  modelName?: string | null,
+): string {
   const parts: string[] = [];
+  if (modelName && !isSimulated) {
+    parts.push(modelName);
+  }
   if (file?.mimeType) {
     parts.push(file.mimeType);
   }

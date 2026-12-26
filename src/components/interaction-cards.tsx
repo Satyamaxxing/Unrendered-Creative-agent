@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import type { AgentAnswer } from "@fal-ai/client";
+import type { AgentMode } from "@/lib/agent/config";
 import type { InputRequestDto, PendingSubmissionDto } from "@/lib/agent/dto";
 import {
   createInitialClarificationDraft,
   toggleClarificationOption,
   validateClarificationDraft,
   type ClarificationDraft,
+  type ResolvedApprovalOperation,
 } from "@/lib/client/studio-logic";
 import {
   AlertCircleIcon,
@@ -159,53 +161,117 @@ export function ClarificationCard({
 
 interface ApprovalCardProps {
   request: Extract<InputRequestDto, { kind: "approval" }>;
+  mode: AgentMode | null;
+  resolvedOperation: ResolvedApprovalOperation | null;
   isSubmitting: boolean;
   onSubmitAnswer: (inputRequestId: string, answer: AgentAnswer) => void;
 }
 
 export function ApprovalCard({
   request,
+  mode,
+  resolvedOperation,
   isSubmitting,
   onSubmitAnswer,
 }: ApprovalCardProps) {
   const canApprove = request.acceptedAnswers.includes("approve");
   const canReject = request.acceptedAnswers.includes("reject");
+  const isLive = mode === "live";
+
+  const hasVerifiedLiveModel =
+    resolvedOperation !== null &&
+    resolvedOperation.modelName !== null &&
+    resolvedOperation.isPermitted;
+  const approveBlocked = isLive && !hasVerifiedLiveModel;
+
+  const modelDisplay = resolvedOperation?.modelName ?? null;
+  const blockReason = !isLive
+    ? null
+    : !resolvedOperation
+      ? "The proposed operation could not be matched to an SDK operation entry, so live approval is blocked."
+      : !modelDisplay
+        ? "The proposed generation model could not be identified, so live approval is blocked."
+        : !resolvedOperation.isPermitted
+          ? `Proposed model "${modelDisplay}" is not in the six permitted GoStudio models, so live approval is blocked.`
+          : null;
 
   return (
     <article className="rounded-[16px] bg-surface-container-lowest border border-outline-variant p-5 md:p-6 flex flex-col gap-4">
       <header className="flex flex-col gap-1.5">
-        <div className="flex items-center gap-1.5">
-          <HelpCircleIcon className="w-[18px] h-[18px] text-secondary shrink-0" />
-          <span className="font-label text-[12px] font-medium leading-4 text-secondary">
-            Approval required
-          </span>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <HelpCircleIcon className="w-[18px] h-[18px] text-secondary shrink-0" />
+            <span className="font-label text-[12px] font-medium leading-4 text-secondary">
+              Approval required
+            </span>
+          </div>
+          {isLive ? (
+            <span
+              className={
+                hasVerifiedLiveModel
+                  ? "font-label text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container"
+                  : "font-label text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container"
+              }
+            >
+              {hasVerifiedLiveModel ? "Permitted model" : "Blocked"}
+            </span>
+          ) : null}
         </div>
         <h2 className="font-title text-[18px] font-semibold leading-6 tracking-[-0.015em] text-on-surface">
           Confirm before generating
         </h2>
       </header>
 
-      <div className="rounded-[12px] bg-surface-container-low p-4 flex flex-col gap-1.5">
+      <div className="rounded-[12px] bg-surface-container-low p-4 flex flex-col gap-2">
         <p className="font-body text-[14px] leading-[21px] text-on-surface text-pretty">
           {request.prompt}
         </p>
-        <span className="font-mono text-[11px] leading-4 text-on-surface-variant">
-          Target {request.target.itemId} · rev {request.target.revision}
-        </span>
+
+        {resolvedOperation ? (
+          <dl className="flex flex-col gap-1 pt-2 border-t border-outline-variant/40 text-[12px]">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <dt className="font-label text-on-surface-variant">
+                {isLive ? "Proposed model" : "Proposed operation"}
+              </dt>
+              <dd className="font-mono text-on-surface break-all">
+                {modelDisplay ?? "Unknown"}
+              </dd>
+            </div>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <dt className="font-label text-on-surface-variant">Action</dt>
+              <dd className="font-mono text-on-surface-variant">
+                {resolvedOperation.operation.kind} · {resolvedOperation.operation.status}
+              </dd>
+            </div>
+          </dl>
+        ) : (
+          <p className="font-mono text-[11px] leading-4 text-on-surface-variant pt-1 border-t border-outline-variant/40">
+            Operation details unavailable in this snapshot.
+          </p>
+        )}
       </div>
+
+      {blockReason ? (
+        <p
+          role="alert"
+          className="font-body text-[13px] leading-[18px] text-error text-pretty"
+        >
+          {blockReason} You can decline this request safely.
+        </p>
+      ) : null}
 
       <footer className="flex flex-wrap items-center gap-2">
         {canApprove ? (
           <button
             type="button"
-            disabled={isSubmitting}
+            disabled={isSubmitting || approveBlocked}
             onClick={() =>
               onSubmitAnswer(request.id, {
                 kind: "approval",
                 decision: "approve",
               })
             }
-            className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-primary text-on-primary font-label text-[14px] font-medium leading-5 transition-colors duration-120 hover:bg-primary-container disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-primary text-on-primary font-label text-[14px] font-medium leading-5 transition-colors duration-120 hover:bg-primary-container disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
           >
             {isSubmitting ? "Submitting…" : "Approve & generate"}
           </button>

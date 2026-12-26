@@ -5,6 +5,8 @@ import type { AgentMode } from "@/lib/agent/config";
 import type { MockScenario } from "@/lib/agent/types";
 import {
   ASPECT_RATIO_OPTIONS,
+  BRAND_STATEMENT,
+  BRAND_TAGLINE,
   MOCK_SCENARIO_OPTIONS,
   STARTER_DIRECTIONS,
   type AspectRatioOption,
@@ -63,14 +65,13 @@ export function WelcomeView({
       <section className="flex flex-col items-center text-center gap-6">
         <div className="flex flex-col items-center gap-2 max-w-2xl">
           <span className="font-label text-[12px] font-medium leading-4 tracking-[0.015em] text-secondary">
-            Conversational Creative Studio
+            {BRAND_TAGLINE}
           </span>
           <h1 className="font-display text-[30px] leading-[36px] tracking-[-0.5px] md:text-[44px] md:leading-[50px] md:tracking-[-0.75px] font-medium text-on-surface text-balance">
             What are we creating today?
           </h1>
           <p className="font-body text-[15px] md:text-[16px] leading-6 text-on-surface-variant text-pretty max-w-[60ch]">
-            Describe a scene, product, or mood in plain language. Your creative
-            agent handles composition, lighting, and refinement.
+            {BRAND_STATEMENT} Describe a scene, product, or mood in plain language — your creative agent handles composition, lighting, and refinement.
           </p>
         </div>
 

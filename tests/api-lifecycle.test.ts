@@ -7,6 +7,7 @@ import { POST as postAnswer } from "@/app/api/responses/[id]/answer/route";
 import {
   createOrRecoverResponse,
   resetInFlightMapForTests,
+  submitOwnedAnswer,
 } from "@/lib/agent/lifecycle";
 import { createMockAgentGateway } from "@/lib/agent/mock-gateway";
 import { SESSION_COOKIE_NAME, SessionOwnershipStore } from "@/lib/security/session";
@@ -708,5 +709,133 @@ describe("Phase 2 HTTP API lifecycle (mock mode, zero network calls)", () => {
     );
     expect(liveMockScenario.status).toBe(400);
     expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("blocks unverified or disallowed live models at approval gate while allowing declines", async () => {
+    const makeLiveApprovalDto = (
+      op: { id: string; name: string } | null,
+    ): AgentResponseDto => ({
+      id: "resp_gate",
+      mode: "live",
+      status: "in_progress",
+      conversationId: "conv_gate",
+      phase: "waiting_for_input",
+      sequenceNumber: 1,
+      isTerminal: false,
+      isStopped: true,
+      outputText: "",
+      output: op
+        ? [
+            {
+              type: "fal.operation",
+              item: {
+                id: op.id,
+                kind: "generation",
+                name: op.name,
+                status: "queued",
+                artifactIds: [],
+                error: null,
+                progress: null,
+              },
+            },
+          ]
+        : [],
+      artifacts: [],
+      finalArtifacts: [],
+      pendingInputs: [
+        {
+          id: "inp_gate",
+          kind: "approval",
+          status: "pending",
+          prompt: "Approve generation?",
+          expiresAt: null,
+          target: { itemId: "op_expected", revision: 1 },
+          acceptedAnswers: ["approve", "reject"],
+        },
+      ],
+      pendingSubmission: null,
+      activities: [],
+      activatedSkills: [],
+      error: null,
+      modelUsage: null,
+      usageCost: null,
+    });
+
+    const runCase = async (
+      op: { id: string; name: string } | null,
+      decision: "approve" | "reject",
+    ) => {
+      const answerSpy = vi.fn().mockResolvedValue(
+        makeLiveApprovalDto({ id: "op_expected", name: "fal-ai/flux/schnell" }),
+      );
+      const fakeGateway: AgentGateway = {
+        mode: "live",
+        createResponse: vi.fn(),
+        retrieveResponse: vi.fn().mockResolvedValue(makeLiveApprovalDto(op)),
+        answerResponse: answerSpy,
+        cancelResponse: vi.fn(),
+        getConversationGenerationSummary: vi.fn(),
+        getHealth: () => ({
+          mode: "live",
+          sdkVersion: "1.11.0-alpha.4",
+          credentialsConfigured: true,
+          liveVerified: true,
+        }),
+      };
+      const store = new SessionOwnershipStore();
+      store.registerResponse("s_gate", "resp_gate", "conv_gate");
+      const ledger = new IdempotencyLedger();
+
+      const promise = submitOwnedAnswer(
+        {
+          sessionId: "s_gate",
+          responseId: "resp_gate",
+          command: {
+            inputRequestId: "inp_gate",
+            answer: { kind: "approval", decision },
+          },
+          clientIdempotencyKey: `gate-${decision}`,
+        },
+        { gateway: fakeGateway, store, ledger },
+      );
+      return { promise, answerSpy, ledger };
+    };
+
+    // Missing operation -> 409 APPROVAL_MODEL_UNVERIFIED
+    const missingOp = await runCase(null, "approve");
+    await expect(missingOp.promise).rejects.toMatchObject({
+      code: "APPROVAL_MODEL_UNVERIFIED",
+      httpStatus: 409,
+    });
+    expect(missingOp.answerSpy).not.toHaveBeenCalled();
+    expect(missingOp.ledger.size).toBe(0);
+
+    // Non-permitted model -> 403 MODEL_NOT_PERMITTED
+    const badModel = await runCase(
+      { id: "op_expected", name: "fal-ai/kling-video/v2" },
+      "approve",
+    );
+    await expect(badModel.promise).rejects.toMatchObject({
+      code: "MODEL_NOT_PERMITTED",
+      httpStatus: 403,
+    });
+    expect(badModel.answerSpy).not.toHaveBeenCalled();
+    expect(badModel.ledger.size).toBe(0);
+
+    // Permitted model -> approve succeeds
+    const goodModel = await runCase(
+      { id: "op_expected", name: "fal-ai/flux/schnell" },
+      "approve",
+    );
+    await expect(goodModel.promise).resolves.toBeTruthy();
+    expect(goodModel.answerSpy).toHaveBeenCalledTimes(1);
+
+    // Decline is NEVER blocked even if operation/model is unpermitted
+    const declineUnpermitted = await runCase(
+      { id: "op_expected", name: "fal-ai/kling-video/v2" },
+      "reject",
+    );
+    await expect(declineUnpermitted.promise).resolves.toBeTruthy();
+    expect(declineUnpermitted.answerSpy).toHaveBeenCalledTimes(1);
   });
 });

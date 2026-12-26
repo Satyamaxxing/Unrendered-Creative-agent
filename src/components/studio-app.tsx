@@ -12,6 +12,7 @@ import {
   StudioApiError,
 } from "@/lib/client/api";
 import {
+  BRAND_STATEMENT,
   POLL_INTERVAL_MS,
   type AspectRatioOption,
 } from "@/lib/client/constants";
@@ -1036,7 +1037,7 @@ export function StudioApp() {
 
       <footer className="w-full py-4 px-4 md:px-8 text-center">
         <span className="font-label text-[12px] leading-4 text-on-surface-variant">
-          Powered by fal Agent SDK · Conversational image studio
+          {BRAND_STATEMENT} · Powered by fal Agent SDK
         </span>
       </footer>
 

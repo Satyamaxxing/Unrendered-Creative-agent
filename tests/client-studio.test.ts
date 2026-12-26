@@ -4,13 +4,18 @@ import {
   canSubmitNewPrompt,
   collectArtifacts,
   composePromptWithFraming,
+  createClientIdempotencyKey,
   createInitialClarificationDraft,
   deriveDisplayStatus,
   deriveDownloadAction,
   deriveSessionTitle,
+  formatArtifactMeta,
   formatModeBanner,
+  getCompletedModelName,
   hasUnresolvedServerTask,
   isRetryableSubmissionError,
+  isStaleApprovalMessage,
+  resolveApprovalOperation,
   shouldPollResponse,
   toggleClarificationOption,
   upsertResponseSnapshot,
@@ -208,7 +213,7 @@ describe("Client studio logic — snapshot replacement, dedupe, recovery, and fo
       "http://localhost:3000",
     );
     expect(svgAction.kind).toBe("download");
-    expect(svgAction.filename).toBe("atelier-vesper-take-1.svg");
+    expect(svgAction.filename).toBe("unrendered-take-1.svg");
 
     const crossOriginAction = deriveDownloadAction(
       {
@@ -260,7 +265,110 @@ describe("Client studio logic — snapshot replacement, dedupe, recovery, and fo
     expect(formatModeBanner("mock", false)).toBe(
       "Demo mode · Simulated output · No credits used",
     );
-    expect(formatModeBanner("live", false)).toContain("not yet verified");
+    expect(formatModeBanner("live", true)).toBe("Live mode · fal Agent");
+    expect(formatModeBanner("live", false)).toBe("Live mode · Unverified");
+    expect(createClientIdempotencyKey().length).toBeGreaterThan(8);
+  });
+
+  it("resolves approval operations, detects stale pre-approval copy, and formats real model meta", () => {
+    const approvalReq = {
+      id: "cost_1",
+      kind: "approval" as const,
+      status: "pending" as const,
+      prompt: "Approve generation estimated at $0.003?",
+      expiresAt: null,
+      target: { itemId: "op_1", revision: 1 },
+      acceptedAnswers: ["approve" as const, "reject" as const],
+    };
+    const waitingDto = makeDto({
+      mode: "live",
+      phase: "waiting_for_input",
+      pendingInputs: [approvalReq],
+      output: [
+        {
+          type: "fal.operation",
+          item: {
+            id: "op_1",
+            kind: "generation",
+            name: "fal-ai/flux/schnell",
+            status: "queued",
+            artifactIds: [],
+            error: null,
+            progress: null,
+          },
+        },
+      ],
+    });
+
+    const resolved = resolveApprovalOperation(waitingDto, approvalReq);
+    expect(resolved?.modelName).toBe("fal-ai/flux/schnell");
+    expect(resolved?.isPermitted).toBe(true);
+    expect(resolveApprovalOperation(makeDto({ output: [] }), approvalReq)).toBeNull();
+    expect(
+      isStaleApprovalMessage(
+        waitingDto,
+        "It's waiting for your approval on the card above.",
+      ),
+    ).toBe(false);
+
+    const completedDto = makeDto({
+      mode: "live",
+      status: "completed",
+      phase: "finished",
+      isTerminal: true,
+      isStopped: true,
+      outputText: "It's waiting for your approval on the card above.",
+      artifacts: [
+        {
+          id: "art_live_1",
+          kind: "media",
+          mediaType: "image",
+          revision: 1,
+          producedBy: "op_1",
+          isSimulated: false,
+          files: [
+            {
+              role: "images.0",
+              url: "https://v3b.fal.media/x.jpg",
+              mimeType: "image/jpeg",
+              urlExpiresAt: null,
+            },
+          ],
+        },
+      ],
+      output: [
+        {
+          type: "fal.operation",
+          item: {
+            id: "op_1",
+            kind: "generation",
+            name: "fal-ai/flux/schnell",
+            status: "completed",
+            artifactIds: ["art_live_1"],
+            error: null,
+            progress: null,
+          },
+        },
+      ],
+    });
+    expect(
+      isStaleApprovalMessage(completedDto, completedDto.outputText),
+    ).toBe(true);
+    expect(getCompletedModelName(completedDto)).toBe("fal-ai/flux/schnell");
+    expect(
+      formatArtifactMeta(
+        completedDto.artifacts[0]!.files[0]!,
+        false,
+        "fal-ai/flux/schnell",
+      ),
+    ).toBe("fal-ai/flux/schnell · image/jpeg");
+    expect(
+      formatArtifactMeta(
+        { role: "primary", url: "data:image/svg+xml;utf8,x", mimeType: "image/svg+xml", urlExpiresAt: null },
+        true,
+        "mock_op",
+      ),
+    ).toBe("image/svg+xml · Simulated");
   });
 
   it("handles dynamic clarification drafts without auto-selecting options", () => {
@@ -311,7 +419,7 @@ describe("Client studio logic — snapshot replacement, dedupe, recovery, and fo
 
   it("persists and recovers state safely from corrupted storage", () => {
     const storage = makeMemoryStorage();
-    storage.setItem("atelier_vesper_studio_v1", "{bad json");
+    storage.setItem("unrendered_studio_v1", "{bad json");
     expect(readStudioState(storage)).toBeNull();
 
     const state = {

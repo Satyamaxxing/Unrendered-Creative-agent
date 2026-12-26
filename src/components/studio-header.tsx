@@ -1,6 +1,7 @@
 "use client";
 
 import type { AgentMode } from "@/lib/agent/config";
+import { BRAND_NAME } from "@/lib/client/constants";
 import { formatModeBanner } from "@/lib/client/studio-logic";
 import { AtelierMark, PlusIcon } from "./icons";
 
@@ -22,6 +23,12 @@ export function StudioHeader({
     mode === null
       ? "Connecting to studio…"
       : formatModeBanner(mode, liveVerified);
+  const bannerTitle =
+    mode === "live"
+      ? liveVerified
+        ? "Connected to fal Agent API. One Turn 1 smoke test succeeded (fal-ai/flux/schnell); approvals are checked per request."
+        : "Connected to fal Agent API."
+      : "Simulated responses only; no fal API calls or credits used.";
 
   return (
     <header className="w-full border-b border-outline-variant/50 bg-surface">
@@ -33,18 +40,19 @@ export function StudioHeader({
           className="flex items-center gap-2 text-on-surface rounded-sm transition-opacity duration-150 hover:opacity-85 disabled:opacity-60 cursor-pointer"
         >
           <AtelierMark className="w-7 h-7 text-primary shrink-0" />
-          <span className="font-headline text-[18px] leading-6 font-medium tracking-[-0.015em] text-on-surface">
-            Atelier Vesper
+          <span className="font-headline text-[19px] leading-6 font-medium tracking-[-0.02em] text-on-surface">
+            {BRAND_NAME}
           </span>
         </button>
 
         <span
           role="status"
           data-testid="mode-indicator"
+          title={bannerTitle}
           className={
             isMock
               ? "order-3 sm:order-2 sm:ml-auto inline-flex items-center justify-center w-full sm:w-auto px-3 py-1 rounded-full bg-surface-container-low border border-outline-variant/70 font-mono text-[11px] leading-4 text-on-surface-variant"
-              : "order-3 sm:order-2 sm:ml-auto inline-flex items-center justify-center w-full sm:w-auto px-3 py-1 rounded-full bg-warning-container border border-warning/30 font-mono text-[11px] leading-4 text-on-warning-container"
+              : "order-3 sm:order-2 sm:ml-auto inline-flex items-center justify-center w-full sm:w-auto px-3 py-1 rounded-full bg-success-container/70 border border-success/25 font-mono text-[11px] leading-4 text-on-success-container"
           }
         >
           {bannerText}

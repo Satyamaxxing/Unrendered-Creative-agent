@@ -47,7 +47,11 @@ export function ArtworkStage({
     ? deriveDownloadAction(file, selectedTake.takeNumber, currentOrigin)
     : null;
   const metaText = selectedTake
-    ? formatArtifactMeta(file, selectedTake.artifact.isSimulated)
+    ? formatArtifactMeta(
+        file,
+        selectedTake.artifact.isSimulated,
+        selectedTake.modelName,
+      )
     : "";
 
   const headerTitle = selectedTake

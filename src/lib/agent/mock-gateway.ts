@@ -212,10 +212,23 @@ function advanceRecord(record: MockRecord): AgentResponse {
             accepted_answers: ["approve", "reject"],
           };
 
+    const operationItem =
+      record.scenario === "approve"
+        ? {
+            id: `mock_plan_${record.id}`,
+            type: "fal.operation" as const,
+            kind: "image_generation",
+            name: "Simulated image generation",
+            status: "queued" as const,
+            artifact_ids: [] as string[],
+            error: null,
+          }
+        : null;
+
     record.lastSnapshot = {
       id: record.id,
       status: "in_progress",
-      output: [inputRequest],
+      output: operationItem ? [operationItem, inputRequest] : [inputRequest],
       error: null,
       usage: null,
       fal: {

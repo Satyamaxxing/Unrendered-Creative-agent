@@ -209,6 +209,7 @@ describe("Mock provider isolation from real fal SDK", () => {
       },
       { timeoutMs: 15_000, idempotencyKey: "gs:create:abc:def" },
     );
-    expect(gateway.getHealth().liveVerified).toBe(false);
+    // Reflects Phase 4B Turn 1 fal-ai/flux/schnell smoke test only.
+    expect(gateway.getHealth().liveVerified).toBe(true);
   });
 });

@@ -1,5 +1,6 @@
-import type { AgentResponseDto } from "./dto";
-import { AppAgentError } from "./errors";
+import type { AgentResponseDto, InputRequestDto } from "./dto";
+import { AppAgentError, redactSecrets } from "./errors";
+import { isPermittedGenerationModel } from "./models";
 import type {
   AgentGateway,
   AnswerResponseCommand,
@@ -38,7 +39,9 @@ function isDefinitivePreAcceptanceRejection(error: unknown): boolean {
     error.code === "INVALID_CONFIG" ||
     error.code === "NOT_FOUND" ||
     error.code === "CONFLICT" ||
-    error.code === "IDEMPOTENCY_CONFLICT"
+    error.code === "IDEMPOTENCY_CONFLICT" ||
+    error.code === "APPROVAL_MODEL_UNVERIFIED" ||
+    error.code === "MODEL_NOT_PERMITTED"
   );
 }
 
@@ -72,6 +75,70 @@ function validationError(message: string): AppAgentError {
     retryable: false,
     userMessage: message,
   });
+}
+
+function findMatchingOperation(
+  dto: AgentResponseDto,
+  inputRequest: Extract<InputRequestDto, { kind: "approval" }>,
+) {
+  return dto.output.find(
+    (item) =>
+      item.type === "fal.operation" &&
+      item.item.id === inputRequest.target.itemId,
+  );
+}
+
+/**
+ * Verifies the actual SDK operation model against GoStudio's six permitted models
+ * before approving any live generation. Declines are never blocked.
+ */
+export function verifyLiveApprovalModel(
+  dto: AgentResponseDto,
+  inputRequest: Extract<InputRequestDto, { kind: "approval" }>,
+  command: AnswerResponseCommand,
+): void {
+  if (
+    dto.mode !== "live" ||
+    command.answer.kind !== "approval" ||
+    command.answer.decision !== "approve"
+  ) {
+    return;
+  }
+
+  const matched = findMatchingOperation(dto, inputRequest);
+  if (!matched || matched.type !== "fal.operation") {
+    throw new AppAgentError({
+      code: "APPROVAL_MODEL_UNVERIFIED",
+      httpStatus: 409,
+      retryable: false,
+      userMessage:
+        "Cannot approve this generation because the proposed operation could not be identified in the SDK response. Decline this request safely.",
+      diagnostic: { responseId: dto.id },
+    });
+  }
+
+  const proposedModel = matched.item.name.trim();
+  if (!proposedModel) {
+    throw new AppAgentError({
+      code: "APPROVAL_MODEL_UNVERIFIED",
+      httpStatus: 409,
+      retryable: false,
+      userMessage:
+        "Cannot approve this generation because the proposed model name is missing. Decline this request safely.",
+      diagnostic: { responseId: dto.id },
+    });
+  }
+
+  if (!isPermittedGenerationModel(proposedModel)) {
+    const safeModelName = redactSecrets(proposedModel).slice(0, 80);
+    throw new AppAgentError({
+      code: "MODEL_NOT_PERMITTED",
+      httpStatus: 403,
+      retryable: false,
+      userMessage: `Blocked approval: proposed model "${safeModelName}" is not in the permitted 6-model allowlist. Decline this request safely.`,
+      diagnostic: { responseId: dto.id },
+    });
+  }
 }
 
 /**
@@ -121,6 +188,7 @@ export function validateAnswerAgainstSnapshot(
         `Decision "${command.answer.decision}" is not permitted for this approval request.`,
       );
     }
+    verifyLiveApprovalModel(dto, inputReq, command);
     return { isPendingSubmissionRetry: false };
   }
 

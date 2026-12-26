@@ -24,9 +24,9 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Atelier Vesper — Conversational Creative Studio",
+  title: "unrendered. — Imagined by you. Rendered by AI.",
   description:
-    "An image-first conversational creative studio built with the fal Agent SDK.",
+    "Everything begins with imagination. An image-first conversational creative studio built with the fal Agent SDK.",
 };
 
 export default function RootLayout({

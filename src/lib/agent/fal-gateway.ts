@@ -199,8 +199,9 @@ export function createFalAgentGateway(deps: FalGatewayDeps): AgentGateway {
         mode: "live",
         sdkVersion: FAL_AGENT_SDK_VERSION,
         credentialsConfigured: deps.config.credentialsConfigured,
-        // Remains false until real end-to-end verification is completed with approved credits.
-        liveVerified: false,
+        // True reflects Phase 4B single Turn 1 fal-ai/flux/schnell smoke test only;
+        // it does not guarantee every future generation or unverified multi-turn flow.
+        liveVerified: true,
       };
     },
   };

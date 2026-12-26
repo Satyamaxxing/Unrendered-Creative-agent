@@ -1,17 +1,19 @@
-# Atelier Vesper — GoStudio.ai Conversational Creative Studio
+# unrendered. — GoStudio.ai Conversational Creative Studio
 
-> **Honest Status:** End-to-end product workflow is built and verified in **mock mode** (`40` automated tests + real-browser checks at desktop and mobile widths, `₹0` personal spend). **Phase 4B verified one controlled live Turn 1 image generation** (`fal-ai/flux/schnell`, approval gate honored, real JPEG rendered, `404` cross-session isolation confirmed) using GoStudio's supplied test credits (estimated `$0.003`; settlement pending). **Live multi-turn refinement, live clarifications, and live error payloads remain unverified.**
+*Everything begins with imagination.* · **Imagined by you. Rendered by AI.**
+
+> **Honest Status:** End-to-end product workflow is built and verified in **mock mode** (`42` automated tests + real-browser checks at desktop and mobile widths, `₹0` personal spend). **Phase 4B verified one controlled live Turn 1 image generation** (`fal-ai/flux/schnell`, approval gate honored, real JPEG rendered, `404` cross-session isolation confirmed) using GoStudio's supplied test credits (estimated `$0.003`; settlement pending). **Live multi-turn refinement, live clarifications, and live error payloads remain unverified.**
 
 One-page write-up: [`WRITEUP.md`](WRITEUP.md) · Decisions: [`DECISIONS.md`](DECISIONS.md) · Progress: [`PROGRESS.md`](PROGRESS.md)
 
-## Version 1 Scope (Implemented — Mock-Verified, Live-Unverified)
-- **Conversational creative image studio (`Atelier Vesper`)** using Next.js App Router, React, TypeScript, Tailwind CSS v4, and self-hosted `Fraunces` / `Inter` / `IBM Plex Mono` fonts.
+## Version 1 Scope (Implemented — Mock-Verified; One Live Turn 1 Smoke Test)
+- **Conversational creative image studio (`unrendered.`)** using Next.js App Router, React, TypeScript, Tailwind CSS v4, and self-hosted `Fraunces` / `Inter` / `IBM Plex Mono` fonts.
 - **Server-side `@fal-ai/client@1.11.0-alpha.4` Agent SDK adapter** behind a fail-closed `mock` / `live` boundary (`mock` enabled by default).
 - **Welcome & prefill-only starter directions** (product-editorial and brand-campaign prompts using supplied reference imagery) plus toggleable framing-preference chips.
 - **Prompt-to-image lifecycle with inline artifact preview** (defensive `<video controls>` support if video media is returned), full-size lightbox (`Escape` to close), and truthful `Download` / `Open image` fallback.
 - **Multi-turn refinement** preserving `conversationId` and referencing owned `artifactRef` IDs, with earlier takes retained on the studio stage.
 - **Honest generation progress** (`Submitting`, `Queued`, `Generating`, `Waiting for input`, `Completed`, `Failed`, `Incomplete`) via create-and-poll using an indeterminate progress bar (no invented `%`, ETA, dimensions, or unsupported `Stop` button).
-- **Native clarification & approval forms** driven dynamically by `response.pendingInputs`, including `pendingSubmission` saved-answer retry.
+- **Native clarification & approval forms** driven dynamically by `response.pendingInputs` (resolving opaque `target.item_id` values to `fal.operation.name` and blocking unverified or non-permitted live models at approval while always allowing declines), including `pendingSubmission` saved-answer retry.
 - **Graceful errors & safe recovery** for lost acknowledgements, network interruptions, partial failures with retained artifacts, insufficient credits, missing credentials, and server restarts (`localStorage` + `x-store-instance-id` → `409 RECOVERY_UNAVAILABLE`).
 
 ## Version 2 Scope (Deferred, Priority Order)
@@ -30,8 +32,8 @@ One-page write-up: [`WRITEUP.md`](WRITEUP.md) · Decisions: [`DECISIONS.md`](DEC
 | Area | Status | Notes |
 | --- | --- | --- |
 | Installed fal Agent SDK exports (`@fal-ai/client@1.11.0-alpha.4`) | **Offline-verified** | `npm run verify:sdk` (`20/20` boolean checks, zero network calls) |
-| DTO normalization, errors, validation, ownership, idempotency, UI logic | **Mock-verified** | `npm test` (`8` files, `39` tests, `0` fal network calls) |
-| Browser E2E (welcome, progress, refinement, clarify, approve/reject, retry, partial failure, reload, mobile, keyboard) | **Mock-verified** | Production build on `http://127.0.0.1:3000` (`0` console/page errors) |
+| DTO normalization, errors, validation, ownership, idempotency, UI logic | **Mock-verified** | `npm test` (`8` files, `42` tests, `0` fal network calls) |
+| Browser E2E (welcome, progress, refinement, clarify, approve/reject, retry, partial failure, reload, mobile, keyboard) | **Mock-verified** | Production build on `127.0.0.1` (`0` console/page errors); re-verified after `unrendered.` rebrand & approval card updates |
 | Real fal Agent API — Turn 1 image generation (`fal-ai/flux/schnell`) + approval gate | **Live-verified (1 request)** | `reviewBeforeGenerating: true` honored (`approvalMode: "ask"`), estimated `$0.003` (`pricingSettling: true`), real JPEG rendered, cross-session GET `404` |
 | Live multi-turn refinement, clarification forms, error payloads & final billing settlement | **Unverified** | Stopped after Turn 1 per controlled credit budget; GoStudio's key expires Jan 2, 2027 |
 
@@ -99,7 +101,7 @@ npm run build        # next build
 
 ## Key Technical Notes & Limitations
 - **Exact SDK pin:** Only `@fal-ai/client@1.11.0-alpha.4` exports the `agent` namespace (`1.11.0` latest and `1.11.0-alpha.6` do not). Keep it pinned exactly.
-- **Live safeguards:** Live mode enforces `reviewBeforeGenerating: true` and `preferredModels["text-to-image"]` server-side per request (`fal-ai/flux/schnell` default) without mutating global account preferences. `safetyCapUsd` and `reviewBeforeGenerating` remain approval prompts rather than guaranteed hard financial limits.
-- **Known live UX observations (Phase 4B):** After approval completes, fal keeps the pre-approval assistant text in `outputText` (no second message appended), and `ApprovalCard` shows the opaque `target.item_id` rather than resolving `fal.operation.name` (`fal-ai/flux/schnell`).
+- **Live safeguards:** Live mode enforces `reviewBeforeGenerating: true` and `preferredModels["text-to-image"]` server-side per request (`fal-ai/flux/schnell` default) without mutating global account preferences. `preferredModels` is a **steering preference, not a hard execution-time provider allowlist**, so `POST /api/responses/[id]/answer` also runs `verifyLiveApprovalModel()` to match the pending approval's `target.item_id` to its `fal.operation.name` and block live `approve` if missing (`409 APPROVAL_MODEL_UNVERIFIED`) or outside GoStudio's 6 permitted models (`403 MODEL_NOT_PERMITTED`), while never blocking declines. `safetyCapUsd` and `reviewBeforeGenerating` remain approval prompts rather than guaranteed hard financial limits.
+- **Live UX handling (Phase 4C):** Because fal keeps pre-approval assistant text in `outputText` after completion, completed turns matching pre-approval phrases are labeled `"Creative agent · pre-approval note"` with an explicit completion caption (preserving the original text verbatim). `ApprovalCard` displays the resolved operation/model name rather than opaque `target.item_id` strings, and the live header badge reads `"Live mode · fal Agent"` to reflect the single Phase 4B Turn 1 smoke test without implying every future run is verified.
 - **Local-first prototype limits:** Ownership and idempotency stores are single-process in-memory maps (reset on restart); public deployment would require a database/Redis, real auth, rate limits, spend quotas, security headers (`CSP`, `X-Content-Type-Options`, `Referrer-Policy`), and durable asset storage.
 - **Cancellation route deferred:** `AgentGateway.cancelResponse()` exists in the server adapter, while `POST /api/responses/[id]/cancel` and its `Stop` button are deferred to V2.
