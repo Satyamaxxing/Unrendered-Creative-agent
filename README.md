@@ -107,8 +107,10 @@ Defined in [`.env.example`](.env.example):
 
 Send `x-store-instance-id` on API calls so Redis flushes/resets return `409 RECOVERY_UNAVAILABLE` rather than re-submitting potentially billable work.
 
-## Vercel Hobby + Upstash Redis Free Deployment (Mock Mode Live)
-Hosted mock-mode URL: **`https://unrendered-lac.vercel.app`** (project `unrendered`, Hobby plan, region `bom1`, **not** `unrendered.vercel.app`). Configured via [`vercel.json`](vercel.json) (`regions: ["bom1"]`) and App Router `export const maxDuration` (`60` for response routes, `30` for session/login). The earlier Render configuration (`render.yaml`) has been removed.
+## Vercel Hobby + Upstash Redis Free Deployment (Live Mode Configured)
+Hosted URL: **`https://unrendered-lac.vercel.app`** (project `unrendered`, Hobby plan, region `bom1`, **not** `unrendered.vercel.app`). Configured via [`vercel.json`](vercel.json) (`regions: ["bom1"]`) and App Router `export const maxDuration` (`60` for response routes, `30` for session/login). The earlier Render configuration (`render.yaml`) has been removed.
+- Switched to **`FAL_AGENT_MODE=live`** with GoStudio's `FAL_KEY` stored as a Vercel Secret (`ALLOW_IN_MEMORY_STATE` unset).
+- Zero-credit hosted checks verified `mode: "live"`, `credentialsConfigured: true`, isolated `up_live_*` Upstash Redis connectivity (`106.7 ms` session init), `HttpOnly`/`SameSite=Lax`/`Secure` cookies, reviewer auth (`401` on all unauth APIs), `live` rejecting mock response IDs (`404`), and logout (`Max-Age=0` + `401`). *(No hosted generation request was executed during switchover to preserve credits; real 2-turn live generation was verified locally in Phases 4B + 4D.)*
 
 **Free-tier limits (verified against official docs):**
 - **Vercel Hobby** (`$0`, no card, **personal / non-commercial use only**): Fluid Compute serverless functions allow up to `300s` `maxDuration` (`60s` configured here, above the `30s` `FAL_AGENT_TIMEOUT_MS`).

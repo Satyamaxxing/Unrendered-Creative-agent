@@ -157,13 +157,21 @@
   - Mock Turn 1 generation + Turn 2 refinement (same `conversationId` + owned `artifactRef`) both completed; session recovery `recovered: true` with same `storeInstanceId`; cross-session GET `404`; logout cleared both cookies (`Max-Age=0`) and blocked API (`401`). Cleaned up **`14/14`** test keys in Upstash.
 - **Browser rendering verified** at `1280×900` and `390×844` on `/login` (`0` console errors, `0` failed requests across 12 assets including 4 `.woff2` fonts, zero horizontal overflow).
 
+## Completed — Vercel Production Switched to Live Mode (2026-12-26)
+- Configured `FAL_KEY` (from `.env.local`, stored as Vercel Secret — never printed/committed) and switched `FAL_AGENT_MODE=live` in Vercel Production (`9` total env vars; `ALLOW_IN_MEMORY_STATE` unset).
+- Redeployed **`https://unrendered-lac.vercel.app`** (`unrendered-nci8f69s1`, `Ready in 35s`, `bom1::bom1`).
+- **Zero-credit hosted verification (`11/11` passed, zero `POST /api/responses` calls, zero fal credits consumed):**
+  - `GET /api/health` → `200 {"status":"ok"}`; `GET /` → `307 /login`; all 4 unauth studio API routes → `401`.
+  - Wrong password → `401`; valid login → `200` (`236.3 ms`) with `HttpOnly`, `SameSite=Lax`, `Secure`, `Max-Age=28800`.
+  - `POST /api/session` → `201` (`106.7 ms`): `mode: "live"`, `sdkVersion: "1.11.0-alpha.4"`, `credentialsConfigured: true`, `liveVerified: true`, `storeInstanceId` prefix **`up_live_*`** (isolated from `up_mock_*`), `sid` cookie `HttpOnly`/`SameSite=Lax`/`Secure`.
+  - `live` rejected mock ID `GET /api/responses/mock_resp_1` with `404`; logout cleared both cookies (`Max-Age=0`) and re-blocked API (`401`). Cleaned up **`2/2`** test Redis keys (`DEL` only).
+
 ## Unverified / Remaining
-- **Still in `mock` mode on Vercel** (`FAL_KEY` not yet configured on Vercel; awaiting explicit approval before switching Vercel to `live`).
-- Upstash database console region could not be read from REST headers/`INFO server`; `bom1` Mumbai delivered `106–119 ms` full HTTPS login/session RTT (confirm in Upstash console whether `ap-south-1` Mumbai matches `bom1`, or switch to `sin1` if Singapore).
-- Vercel `engines.node: ">=22.22.0"` caused Vercel to run **Node.js `26.x`** automatically (matching local `v26.13.1`); no runtime errors observed.
-- Live authenticated browser UI pass on `https://unrendered-lac.vercel.app` (typing the stored password manually in an incognito browser) is left for owner spot-check since passwords are never passed to browser subagents or chat.
+- **No hosted live generation call has been executed** on `https://unrendered-lac.vercel.app` (intentionally skipped to avoid extra credit spend; local live Turn 1 + Turn 2 generation was verified in Phases 4B + 4D).
+- Confirm Upstash DB region in Upstash Console matches Vercel `bom1` Mumbai (current live RTT: `106.7 ms` session init).
+- Vercel runs **Node.js `26.x`** automatically due to `engines.node: ">=22.22.0"` (matches local `v26.13.1`).
 - Live clarification forms, live error payloads, provider-side blocking of non-permitted models, and post-fix live D16 two-message re-render remain **unverified**.
 - Local untracked `AGENTS.md` and `h origin main` remain unstaged; external empty commit `6f164f8` untouched; repository remains `PRIVATE`.
 
-## Next Step — Awaiting Approval
-- Spot-check `https://unrendered-lac.vercel.app` in an incognito browser using `REVIEWER_USERNAME` / `REVIEWER_PASSWORD` from `.env.local`, confirm the Upstash DB region, and approve switching Vercel Production to `live` mode with GoStudio's `FAL_KEY` (only when ready for final submission).
+## Next Step — Ready for Final Submission Checklist
+- Do a quick personal incognito sign-in spot-check on `https://unrendered-lac.vercel.app` (using `REVIEWER_USERNAME` / `REVIEWER_PASSWORD` from `.env.local`), confirm Upstash region, optionally record a demo video, decide when to make `gostudio-creative-agent` public (or invite reviewers), and send submission email to `careers@email.gostudio.ai` before Dec 31.
