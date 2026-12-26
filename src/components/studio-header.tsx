@@ -3,7 +3,7 @@
 import type { AgentMode } from "@/lib/agent/config";
 import { BRAND_NAME } from "@/lib/client/constants";
 import { formatModeBanner } from "@/lib/client/studio-logic";
-import { AtelierMark, PlusIcon } from "./icons";
+import { PlusIcon, UnrenderedMark } from "./icons";
 
 interface StudioHeaderProps {
   mode: AgentMode | null;
@@ -45,9 +45,10 @@ export function StudioHeader({
           disabled={disableNewSession}
           className="flex items-center gap-2 text-on-surface rounded-sm transition-opacity duration-150 hover:opacity-85 disabled:opacity-60 cursor-pointer"
         >
-          <AtelierMark className="w-7 h-7 text-primary shrink-0" />
+          <UnrenderedMark className="h-[22px] w-auto shrink-0" />
           <span className="font-headline text-[19px] leading-6 font-medium tracking-[-0.02em] text-on-surface">
-            {BRAND_NAME}
+            {BRAND_NAME.replace(/\.$/, "")}
+            <span className="text-primary">.</span>
           </span>
         </button>
 

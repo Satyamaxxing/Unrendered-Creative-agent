@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { BRAND_NAME, BRAND_STATEMENT, BRAND_TAGLINE } from "@/lib/client/constants";
-import { AtelierMark } from "./icons";
+import { UnrenderedMark } from "./icons";
 
 export function LoginForm() {
   const [username, setUsername] = useState("");
@@ -60,9 +60,10 @@ export function LoginForm() {
   return (
     <div className="min-h-screen flex flex-col justify-between bg-surface text-on-surface px-4">
       <header className="w-full max-w-md mx-auto pt-8 flex items-center justify-center gap-2">
-        <AtelierMark className="w-7 h-7 text-primary shrink-0" />
-        <span className="font-headline text-[20px] leading-6 font-medium tracking-[-0.02em] text-on-surface">
-          {BRAND_NAME}
+        <UnrenderedMark className="h-[24px] w-auto shrink-0" />
+        <span className="font-headline text-[21px] leading-6 font-medium tracking-[-0.02em] text-on-surface">
+          {BRAND_NAME.replace(/\.$/, "")}
+          <span className="text-primary">.</span>
         </span>
       </header>
 
