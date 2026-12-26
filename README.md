@@ -1,15 +1,16 @@
 # GoStudio.ai — Conversational Creative Image Studio
 
-> **Status:** Phase 2 complete (server API routes, lifecycle orchestration, ownership/idempotency/concurrency protection, HTTP-level mock tests). Visual UI is still deferred until design references are approved. **All live fal Agent API capabilities remain unverified until real credentials and approved credits are available.**
+> **Status:** Phase 3 complete (Atelier Vesper UI integrated end to end with the Phase 2 API routes, verified in a real browser in mock mode). **All live fal Agent API capabilities remain unverified until real credentials and approved credits are available.**
 
-## Version 1 Scope (Planned)
+## Version 1 Scope (Implemented in Mock Mode; Live Unverified)
 - Real server-side `@fal-ai/client@1.11.0-alpha.4` Agent SDK integration behind a mock/live adapter (mock enabled by default).
-- Prompt-to-image generation with inline image artifact rendering (and defensive `<video>` fallback) plus open/download actions.
-- Multi-turn refinement via `conversation` and `fal.input_artifact`.
-- Genuine progress states (`queued`, `running`, `waiting_for_input`, `cancelling`, `finished`) using create-and-poll.
-- Native clarification and approval flows (`pending_inputs` → `responses.answer()`).
-- Graceful errors, partial result retention, reload recovery, and namespaced idempotency against duplicate billable requests.
-- Product-photography and brand-oriented starter prompts.
+- Atelier Vesper editorial studio UI (`WelcomeView`, `WorkspaceView`, `ArtworkStage`, `ProgressCard`, `ClarificationCard`, `ApprovalCard`, `PendingSubmissionCard`, `RecoveryErrorCard`, `LightboxModal`) with Fraunces, Inter, and IBM Plex Mono self-hosted via `next/font/google`.
+- Prompt-to-image generation with inline image artifact rendering (and defensive `<video>` fallback) plus full-size preview and truthful open/download actions.
+- Multi-turn refinement via `conversationId` and owned `artifactRef`, retaining earlier takes on the stage.
+- Genuine progress states (`Submitting`, `Queued`, `Generating`, `Waiting for input`, `Completed`, `Failed`, `Incomplete`) using create-and-poll (indeterminate bar; no fake `%`, ETA, or unsupported Stop button).
+- Native clarification and approval forms driven dynamically by `response.pendingInputs`, plus `pendingSubmission` saved-answer retry.
+- Graceful errors, partial result retention, refresh recovery (`localStorage` + `x-store-instance-id`), and namespaced idempotency against duplicate requests.
+- Product-photography and brand-oriented starter cards (supplied Atelier Vesper reference assets) that prefill editable prompts.
 
 ## Version 2 Scope (Deferred, Priority Order)
 1. **Image, video & URL reference uploads** — Lets SMBs edit their actual product photos and match brand references instead of starting from text alone.

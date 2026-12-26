@@ -32,10 +32,23 @@
   - `npm test`: passed (`vitest run`, 7 files / 31 tests in 502ms, exit 0).
   - `npm run build`: passed (`next build` Turbopack, Next.js 16.5.3, all 4 dynamic API routes compiled, exit 0).
 
-## Unverified / Blocked
-- Live fal Agent API access, exact `AGENT` key preset label in the fal dashboard, `$0`-balance reasoning behavior, `reviewBeforeGenerating` availability, exact insufficient-credits error format, and real media generation/cost reporting remain **unverified** (zero live requests executed; awaiting GoStudio test credits / approved access).
-- Visual UI direction awaits Satyam's references before Phase 3.
+## Completed — Phase 3 (2026-12-26)
+- Extracted and inspected Stitch export (`atelier_vesper_design_system.md` + 5 screen HTML/PNG references) in scratch directory outside the repo; copied only the 3 starter images into `public/starters/`.
+- Configured Atelier Vesper `@theme inline` tokens (`#FBF9F6`, `#6C1605`, `#356476`, `#BAEAFE`), self-hosted Fraunces/Inter/IBM Plex Mono via `next/font/google`, and inline SVG icons (zero CDN dependencies, zero new npm packages).
+- Built pure client logic (`src/lib/client/{constants,storage,studio-logic,api}.ts`) and modular UI components (`src/components/{icons,studio-header,welcome-view,workspace-view,artwork-stage,progress-card,interaction-cards,lightbox-modal,studio-app}.tsx`) wired solely to the 4 Phase 2 API routes.
+- Added `tests/client-studio.test.ts` (8 tests) covering framing composition, atomic snapshot replacement & stale-sequence protection, duplicate submission guards, retryable vs definitive errors, truthful download/open actions, unique take collection, dynamic clarification drafts, and corrupt-storage recovery.
+- Fixed 3 React 19 ESLint hook errors cleanly (`react-hooks/refs` and `react-hooks/set-state-in-effect`) and 3 browser-spotted UI polish issues (`Partial result` follow-up composer unlock, compact mobile header ordering, and mobile Welcome textarea placeholder fit).
+- Verification results (all offline, zero fal API calls, zero backend edits):
+  - `npm run verify:sdk`: passed (20/20 boolean checks `true`).
+  - `npm run typecheck`: passed (`tsc --noEmit`, exit 0).
+  - `npm run lint`: passed (`eslint .`, exit 0).
+  - `npm test`: passed (`vitest run`, 8 files / 39 tests in 669ms, exit 0).
+  - `npm run build`: passed (`next build` Turbopack, Next.js 16.5.3, exit 0).
+  - Real browser verification passed across all 11 checks on `http://127.0.0.1:3000` (mock mode) at `1280×800` and `390×844` (0 console errors, 0 page errors, 0 broken images, 0 horizontal overflow).
 
-## Next Step — Phase 3 (Awaiting UI References & Approval)
-- Wait for Satyam's UI references, layout, color scheme, visual direction, and interaction preferences before designing or building the frontend against the Phase 2 API contract.
-- Phase 2 intentionally deferred `POST /api/responses/[id]/cancel`, conversation listing, and cost-summary routes.
+## Unverified / Blocked
+- Live fal Agent API access, exact `AGENT` key preset label in the fal dashboard, `$0`-balance reasoning behavior, `reviewBeforeGenerating` availability, insufficient-credits error format, and real media generation/cost reporting remain **unverified** (zero live requests executed; awaiting GoStudio test credits / approved access).
+
+## Next Step — Live Verification / Deployment / Submission (Awaiting Approval)
+- Do NOT deploy, run live fal calls, or make the GitHub repo public without explicit Satyam approval.
+- Await GoStudio reply on test credits and Satyam's go-ahead for Phase 4 (live smoke verification) and final submission package (one-page write-up + optional demo video).

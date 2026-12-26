@@ -50,3 +50,13 @@
 ## D11 — HTTPS-Aware Cookie `Secure` Flag & Cross-Origin Guard
 - **Context:** Localhost runs on `http://localhost:3000` (including `next start`), while hosted environments use HTTPS.
 - **Decision:** Set `Secure` when `x-forwarded-proto` or `request.nextUrl.protocol` is `https`, always setting `HttpOnly` and `SameSite=Lax`. Reject mutation requests with `Sec-Fetch-Site: cross-site` or mismatched `Origin`.
+
+## D12 — Atelier Vesper UI Translation & Truthfulness Rules (Phase 3)
+- **Context:** Approved Google Stitch references included prototype-only elements (`65%`, `~6s left`, `Stop`, `1600×1200`, lamp-specific chips, Tailwind CDN, Material Symbols CDN, and sample generated lamp renders).
+- **Decision:** Self-host Fraunces/Inter/IBM Plex Mono via `next/font/google`, use inline SVG icons, copy only the 3 starter card images into `public/starters/`, keep the raw Stitch archive outside the repo, use Tailwind v4 `@theme inline` tokens, and omit all unbacked/invented indicators (no fake `%`, ETA, dimensions, intent tags, or `Stop` button since `/cancel` is deferred). Cross-origin media URLs truthfully offer `Open image` rather than claiming direct download.
+- **Trade-off:** Slight visual differences from the Stitch screenshots in progress/metadata areas in exchange for complete truthfulness and zero unsupported controls.
+
+## D13 — Client Polling, Persistence & Safe Retry
+- **Context:** Refresh recovery and duplicate prevention must hold on the client without adding external state libraries or a second mock system.
+- **Decision:** Pure TS logic in `src/lib/client/studio-logic.ts` + `localStorage` snapshot (`atelier_vesper_studio_v1`) persisting `pendingCreate`/`pendingAnswer` payloads and idempotency keys **before** `POST`. Atomic snapshot replacement ignores stale `sequenceNumber` values, `AbortController` + epoch ref prevents races across resets/unmounts, and `storeInstanceId` mismatches require deliberate user confirmation (`RECOVERY_UNAVAILABLE`) before starting fresh.
+- **Trade-off:** `localStorage` is browser-local only (cross-device history remains V2).

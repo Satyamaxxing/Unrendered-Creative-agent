@@ -47,6 +47,7 @@ interface WorkspaceViewProps {
   mockScenario: MockScenario;
   onMockScenarioChange: (scenario: MockScenario) => void;
   composerRef: RefObject<HTMLTextAreaElement | null>;
+  hasBlockingRecovery?: boolean;
   recoverySlot?: React.ReactNode;
   currentOrigin?: string;
 }
@@ -74,6 +75,7 @@ export function WorkspaceView({
   mockScenario,
   onMockScenarioChange,
   composerRef,
+  hasBlockingRecovery = false,
   recoverySlot,
   currentOrigin,
 }: WorkspaceViewProps) {
@@ -108,7 +110,7 @@ export function WorkspaceView({
     isGenerating ||
     pendingInputs.length > 0 ||
     showPendingSubmission ||
-    Boolean(recoverySlot && !canSubmitFollowUp);
+    hasBlockingRecovery;
 
   function handleComposerKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === "Enter" && !event.shiftKey) {

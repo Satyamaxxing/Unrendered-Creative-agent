@@ -1012,6 +1012,7 @@ export function StudioApp() {
           mockScenario={mockScenario}
           onMockScenarioChange={setMockScenario}
           composerRef={followUpTextareaRef}
+          hasBlockingRecovery={recoveryUnavailable || Boolean(studioState.pendingCreate)}
           recoverySlot={recoveryCard}
           currentOrigin={currentOrigin}
         />

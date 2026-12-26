@@ -25,7 +25,7 @@ export function StudioHeader({
 
   return (
     <header className="w-full border-b border-outline-variant/50 bg-surface">
-      <div className="max-w-6xl mx-auto px-4 md:px-8 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="max-w-6xl mx-auto px-4 md:px-8 py-3 md:py-4 flex flex-wrap items-center justify-between gap-2.5 md:gap-3">
         <button
           type="button"
           onClick={onNewSession}
@@ -38,29 +38,27 @@ export function StudioHeader({
           </span>
         </button>
 
-        <div className="flex items-center gap-2 sm:gap-3 flex-wrap justify-end">
-          <span
-            role="status"
-            data-testid="mode-indicator"
-            className={
-              isMock
-                ? "inline-flex items-center px-3 py-1 rounded-full bg-surface-container-low border border-outline-variant/70 font-mono text-[11px] leading-4 text-on-surface-variant"
-                : "inline-flex items-center px-3 py-1 rounded-full bg-warning-container border border-warning/30 font-mono text-[11px] leading-4 text-on-warning-container"
-            }
-          >
-            {bannerText}
-          </span>
+        <span
+          role="status"
+          data-testid="mode-indicator"
+          className={
+            isMock
+              ? "order-3 sm:order-2 sm:ml-auto inline-flex items-center justify-center w-full sm:w-auto px-3 py-1 rounded-full bg-surface-container-low border border-outline-variant/70 font-mono text-[11px] leading-4 text-on-surface-variant"
+              : "order-3 sm:order-2 sm:ml-auto inline-flex items-center justify-center w-full sm:w-auto px-3 py-1 rounded-full bg-warning-container border border-warning/30 font-mono text-[11px] leading-4 text-on-warning-container"
+          }
+        >
+          {bannerText}
+        </span>
 
-          <button
-            type="button"
-            onClick={onNewSession}
-            disabled={disableNewSession}
-            className="inline-flex items-center justify-center gap-1 px-4 py-2 rounded-full bg-surface-container-low text-on-surface border border-outline-variant font-label text-[12px] font-medium leading-4 tracking-[0.01em] transition-colors duration-120 hover:bg-surface-container disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-          >
-            <PlusIcon className="w-3.5 h-3.5" />
-            <span>New session</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onNewSession}
+          disabled={disableNewSession}
+          className="order-2 sm:order-3 inline-flex items-center justify-center gap-1 px-4 py-2 rounded-full bg-surface-container-low text-on-surface border border-outline-variant font-label text-[12px] font-medium leading-4 tracking-[0.01em] transition-colors duration-120 hover:bg-surface-container disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+        >
+          <PlusIcon className="w-3.5 h-3.5" />
+          <span>New session</span>
+        </button>
       </div>
     </header>
   );

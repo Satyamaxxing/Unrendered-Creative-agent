@@ -87,13 +87,13 @@ export function WelcomeView({
           <textarea
             ref={textareaRef}
             id="welcome-prompt"
-            rows={3}
+            rows={4}
             value={prompt}
             onChange={(event) => onPromptChange(event.target.value)}
             onKeyDown={handleKeyDown}
             disabled={isSubmitting}
-            placeholder="Describe what you want to see — for example, a brushed brass desk lamp on warm travertine in soft morning sunlight..."
-            className="w-full resize-none border-0 bg-transparent p-0 font-body text-[16px] leading-6 text-on-surface placeholder:text-on-surface-variant/80 focus:outline-none disabled:opacity-60"
+            placeholder="Describe a scene, product, or mood — e.g., a brushed brass lamp on warm travertine in soft morning sunlight…"
+            className="w-full resize-none border-0 bg-transparent p-0 font-body text-[15px] md:text-[16px] leading-6 text-on-surface placeholder:text-on-surface-variant/80 focus:outline-none disabled:opacity-60 sm:min-h-[84px]"
           />
 
           <div className="flex flex-col gap-3 pt-3 border-t border-outline-variant/40">
