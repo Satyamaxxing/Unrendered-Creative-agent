@@ -1,53 +1,92 @@
-# GoStudio.ai — Conversational Creative Image Studio
+# Atelier Vesper — GoStudio.ai Conversational Creative Studio
 
-> **Status:** Phase 3 complete (Atelier Vesper UI integrated end to end with the Phase 2 API routes, verified in a real browser in mock mode). **All live fal Agent API capabilities remain unverified until real credentials and approved credits are available.**
+> **Honest Status:** End-to-end product workflow is built and verified in **mock mode** (`39` automated tests + real-browser checks at desktop and mobile widths, `₹0` spent). **All live fal Agent API capabilities — including real image/video generation — remain unverified** because no fal API key or approved test credits are configured yet.
 
-## Version 1 Scope (Implemented in Mock Mode; Live Unverified)
-- Real server-side `@fal-ai/client@1.11.0-alpha.4` Agent SDK integration behind a mock/live adapter (mock enabled by default).
-- Atelier Vesper editorial studio UI (`WelcomeView`, `WorkspaceView`, `ArtworkStage`, `ProgressCard`, `ClarificationCard`, `ApprovalCard`, `PendingSubmissionCard`, `RecoveryErrorCard`, `LightboxModal`) with Fraunces, Inter, and IBM Plex Mono self-hosted via `next/font/google`.
-- Prompt-to-image generation with inline image artifact rendering (and defensive `<video>` fallback) plus full-size preview and truthful open/download actions.
-- Multi-turn refinement via `conversationId` and owned `artifactRef`, retaining earlier takes on the stage.
-- Genuine progress states (`Submitting`, `Queued`, `Generating`, `Waiting for input`, `Completed`, `Failed`, `Incomplete`) using create-and-poll (indeterminate bar; no fake `%`, ETA, or unsupported Stop button).
-- Native clarification and approval forms driven dynamically by `response.pendingInputs`, plus `pendingSubmission` saved-answer retry.
-- Graceful errors, partial result retention, refresh recovery (`localStorage` + `x-store-instance-id`), and namespaced idempotency against duplicate requests.
-- Product-photography and brand-oriented starter cards (supplied Atelier Vesper reference assets) that prefill editable prompts.
+One-page write-up: [`WRITEUP.md`](WRITEUP.md) · Decisions: [`DECISIONS.md`](DECISIONS.md) · Progress: [`PROGRESS.md`](PROGRESS.md)
+
+## Version 1 Scope (Implemented — Mock-Verified, Live-Unverified)
+- **Conversational creative image studio (`Atelier Vesper`)** using Next.js App Router, React, TypeScript, Tailwind CSS v4, and self-hosted `Fraunces` / `Inter` / `IBM Plex Mono` fonts.
+- **Server-side `@fal-ai/client@1.11.0-alpha.4` Agent SDK adapter** behind a fail-closed `mock` / `live` boundary (`mock` enabled by default).
+- **Welcome & prefill-only starter directions** (product-editorial and brand-campaign prompts using supplied reference imagery) plus toggleable framing-preference chips.
+- **Prompt-to-image lifecycle with inline artifact preview** (defensive `<video controls>` support if video media is returned), full-size lightbox (`Escape` to close), and truthful `Download` / `Open image` fallback.
+- **Multi-turn refinement** preserving `conversationId` and referencing owned `artifactRef` IDs, with earlier takes retained on the studio stage.
+- **Honest generation progress** (`Submitting`, `Queued`, `Generating`, `Waiting for input`, `Completed`, `Failed`, `Incomplete`) via create-and-poll using an indeterminate progress bar (no invented `%`, ETA, dimensions, or unsupported `Stop` button).
+- **Native clarification & approval forms** driven dynamically by `response.pendingInputs`, including `pendingSubmission` saved-answer retry.
+- **Graceful errors & safe recovery** for lost acknowledgements, network interruptions, partial failures with retained artifacts, insufficient credits, missing credentials, and server restarts (`localStorage` + `x-store-instance-id` → `409 RECOVERY_UNAVAILABLE`).
 
 ## Version 2 Scope (Deferred, Priority Order)
 1. **Image, video & URL reference uploads** — Lets SMBs edit their actual product photos and match brand references instead of starting from text alone.
-2. **Dedicated video generation workflows (with cost-confirm gate)** — Lets creators animate approved stills into ads/reels while warning about higher per-run video costs.
-3. **Cross-device conversation history & user authentication** — Lets returning users access past chats and assets safely across devices.
-4. **Reusable creative skills / studio presets** — Lets repeat users apply saved brand style recipes in one click.
-5. **Model & aspect-ratio controls** — Lets power users tune speed, quality, and framing without cluttering the default flow.
-6. **Plan preview/editing & SSE snapshot streaming** — Lets users review multi-step plans before spending and receive push updates over streams.
-7. **Dynamic OpenUI forms** — Supports richer generated forms beyond standard clarifications and approvals.
-8. **Audio & 3D generation** — Expands the studio to voiceovers, music beds, and product turntables once visual workflows are proven.
-9. **Production infrastructure (DB, rate limits, spend quotas, durable storage)** — Enables safe public multi-user deployment with hard cost caps and persistent URLs.
+2. **Dedicated video generation workflows (with cost-confirm gate)** — Lets creators animate approved stills into ads and reels while warning them about higher per-run video costs.
+3. **Cross-device conversation history & user authentication** — Lets returning users safely access past chats and generated assets from any device.
+4. **Reusable creative skills / studio presets** — Lets repeat users apply saved brand style recipes (lighting, mood, framing) in one click.
+5. **Model & aspect-ratio preference controls** — Lets power users tune speed, quality, and framing without cluttering the default flow for beginners.
+6. **Plan preview/editing, cancellation route & SSE snapshot streaming** — Lets users inspect or cancel multi-step plans before spending credits and receive instant push updates.
+7. **Dynamic OpenUI forms** — Supports richer generated forms as agent workflows expand beyond standard clarifications and approvals.
+8. **Audio & 3D generation** — Expands the studio to voiceovers, music beds, and product turntables once core visual workflows are proven.
+9. **Production infrastructure (DB, rate limits, spend quotas, durable storage)** — Enables safe public multi-user deployment with hard cost caps and persistent asset URLs.
 
-## Setup & Local Commands
+## Verification Status (Mock vs. Live)
 
-Requirements: Node.js `>=22.22.0` (developed on Node `v26.13.1`).
+| Area | Status | Notes |
+| --- | --- | --- |
+| Installed fal Agent SDK exports (`@fal-ai/client@1.11.0-alpha.4`) | **Offline-verified** | `npm run verify:sdk` (`20/20` boolean checks, zero network calls) |
+| DTO normalization, errors, validation, ownership, idempotency, UI logic | **Mock-verified** | `npm test` (`8` files, `39` tests, `0` fal network calls) |
+| Browser E2E (welcome, progress, refinement, clarify, approve/reject, retry, partial failure, reload, mobile, keyboard) | **Mock-verified** | Production build on `http://127.0.0.1:3000` (`0` console/page errors) |
+| Real fal Agent API, `AGENT` key preset, `$0`-balance reasoning, real media generation & spend summary | **Unverified (blocked)** | Awaits GoStudio temporary API key or approved test credits |
 
+## Setup & Running Locally
+
+Requirements: **Node.js `>=22.22.0`** (tested on Node `v26.13.1`, npm `11.20.0`).
+
+### 1. Install dependencies & configure env
 ```bash
 npm install
+# macOS / Linux:
 cp .env.example .env.local
+# Windows PowerShell:
+# Copy-Item .env.example .env.local
 ```
 
-### Environment Variables
-See [`.env.example`](.env.example):
-- `FAL_AGENT_MODE` — Defaults to `mock`. Set to `live` explicitly only when approved fal credentials and credits are available.
-- `FAL_KEY` (or `FAL_KEY_ID` + `FAL_KEY_SECRET`) — Server-only credential required **only** when `FAL_AGENT_MODE=live`.
-- `FAL_AGENT_TIMEOUT_MS` — Optional local timeout in ms (clamped `1000..120000`). Note: timeouts do not cancel server execution.
-- `SESSION_SECRET` — Required (`>=32` chars) in production; optional in dev (uses ephemeral CSPRNG secret per boot).
+### 2. Run in development (mock mode, zero credentials needed)
+```bash
+npm run dev
+```
+Open `http://localhost:3000`. You will see `"Demo mode · Simulated output · No credits used"` in the header and a compact mock-only scenario selector to test clarifications, approvals, saved-answer retries, lost acknowledgements, partial failures, execution failures, and insufficient credits.
 
-### API Routes (Phase 2 — Mock Default)
-- `POST /api/session` — Initializes or recovers the signed `HttpOnly` session cookie; returns `{ session, mode, sdkVersion, credentialsConfigured, liveVerified }`.
-- `POST /api/responses` — Submits a creative request or owned multi-turn refinement with atomic idempotency reservation and cross-origin/size guards.
-- `GET /api/responses/[id]` — Polls an owned response snapshot and registers newly observed artifact ownership.
-- `POST /api/responses/[id]/answer` — Validates and submits answers to pending clarification/approval requests with safe replay and `pending_submission` recovery.
+### 3. Run the production build locally
+`SESSION_SECRET` (at least 32 characters) is **required** when running `next start` (`NODE_ENV=production`).
+```bash
+npm run build
 
-All responses send `Cache-Control: no-store`. Pass `x-store-instance-id` from `POST /api/session` so server restarts return `409 RECOVERY_UNAVAILABLE` rather than re-submitting billable work. Cancellation endpoint, conversation history listing, and cost-summary routes remain deferred.
+# macOS / Linux:
+SESSION_SECRET="$(node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))")" npm run start
 
-### Verification Commands
+# Windows PowerShell:
+# $env:SESSION_SECRET = node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+# npm run start
+```
+To run with a **real** fal API key (only with approved credits), set `FAL_AGENT_MODE=live` and `FAL_KEY` in `.env.local` (never commit `.env.local`). Live mode hides all mock-only controls and fails closed (`503 MISSING_CREDENTIALS`) if keys are missing.
+
+## Environment Variables
+Defined in [`.env.example`](.env.example):
+
+| Variable | Required | Default | Purpose |
+| --- | --- | --- | --- |
+| `FAL_AGENT_MODE` | No | `mock` | `"mock"` or `"live"`. Any other value fails closed (`500 INVALID_CONFIG`). |
+| `FAL_KEY` | Live only | — | Server-only fal API key with Agent permission preset (verify dashboard label). |
+| `FAL_KEY_ID` / `FAL_KEY_SECRET` | Live alt. | — | Alternative key pair if `FAL_KEY` is unset (both required). |
+| `FAL_AGENT_TIMEOUT_MS` | No | `30000` | Local request deadline in ms (`1000..120000`). Does **not** cancel server execution. |
+| `SESSION_SECRET` | Prod only | Ephemeral dev CSPRNG | HMAC secret (`>=32` chars) for signed `HttpOnly` session ownership cookies. |
+
+## API Routes
+- `POST /api/session` — Initializes or recovers the signed `HttpOnly`, `SameSite=Lax` session cookie (`Secure` on HTTPS); returns `{ session: { initialized, recovered, storeInstanceId }, mode, sdkVersion, credentialsConfigured, liveVerified }`.
+- `POST /api/responses` — Validates input (`<=32 KiB`), enforces same-origin & ownership of `conversationId` / `artifactRef`, reserves a namespaced idempotency key atomically before awaiting the provider, and coalesces concurrent duplicates.
+- `GET /api/responses/[id]` — Polls an owned response snapshot (`Cache-Control: no-store`) and registers newly observed artifact ownership.
+- `POST /api/responses/[id]/answer` — Validates answers strictly against current `pendingInputs` (or `pendingSubmission` exact-key replay) and never auto-approves.
+
+Send `x-store-instance-id` on API calls so server restarts return `409 RECOVERY_UNAVAILABLE` rather than re-submitting potentially billable work.
+
+## Verification Commands
 ```bash
 npm run verify:sdk   # Offline export check for @fal-ai/client@1.11.0-alpha.4 (zero network calls)
 npm run typecheck    # tsc --noEmit
@@ -56,6 +95,8 @@ npm test             # vitest run
 npm run build        # next build
 ```
 
-## Important Notes
-- **SDK pin:** Only `@fal-ai/client@1.11.0-alpha.4` exports the `agent` namespace (`1.11.0` latest and `1.11.0-alpha.6` do not). Do not upgrade unpinned.
-- **No live verification yet:** No live fal requests (not even reasoning-only) have been made during Phase 1. Spending caps and `reviewBeforeGenerating` are approval prompts, not guaranteed hard financial limits.
+## Key Technical Notes & Limitations
+- **Exact SDK pin:** Only `@fal-ai/client@1.11.0-alpha.4` exports the `agent` namespace (`1.11.0` latest and `1.11.0-alpha.6` do not). Keep it pinned exactly.
+- **No live verification yet:** Zero live fal requests (not even reasoning-only) have been executed across Phases 0–4. `safetyCapUsd` and `reviewBeforeGenerating` are approval prompts, not guaranteed hard spending limits.
+- **Local-first prototype limits:** Ownership and idempotency stores are single-process in-memory maps (reset on restart); public deployment would require a database/Redis, real auth, rate limits, spend quotas, security headers (`CSP`, `X-Content-Type-Options`, `Referrer-Policy`), and durable asset storage.
+- **Cancellation route deferred:** `AgentGateway.cancelResponse()` exists in the server adapter, while `POST /api/responses/[id]/cancel` and its `Stop` button are deferred to V2.
