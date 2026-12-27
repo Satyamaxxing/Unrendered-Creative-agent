@@ -72,6 +72,35 @@ export function WelcomeView({
       ? "listening"
       : "idle";
 
+  // Always land at the top hero on refresh/mount (clear section #hashes and disable scroll restoration).
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const prevRestoration =
+      "scrollRestoration" in window.history
+        ? window.history.scrollRestoration
+        : null;
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+    if (window.location.hash) {
+      window.history.replaceState(
+        null,
+        "",
+        window.location.pathname + window.location.search,
+      );
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    const rafId = requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    });
+    return () => {
+      cancelAnimationFrame(rafId);
+      if (prevRestoration && "scrollRestoration" in window.history) {
+        window.history.scrollRestoration = prevRestoration;
+      }
+    };
+  }, []);
+
   // Subtle GPU-only hero scroll parallax (zero React re-renders, disabled for reduced motion).
   useEffect(() => {
     if (
@@ -221,7 +250,7 @@ export function WelcomeView({
       </h1>
 
       {/* 1. Existing interactive hero — users can create immediately without scrolling */}
-      <div className="relative w-full min-h-[calc(100svh-120px)] md:min-h-[calc(100svh-68px)] flex flex-col justify-center pb-8 md:pb-10 pt-2 md:pt-0">
+      <div className="relative w-full min-h-[calc(100svh-120px)] md:min-h-[calc(100svh-72px)] flex flex-col justify-center pb-8 md:pb-10 pt-2 md:pt-0">
         {/* Full-viewport particle canvas (behind header & hero) so arrival dust never reveals a box edge */}
         <div
           ref={parallaxStageRef}
@@ -232,7 +261,7 @@ export function WelcomeView({
             followCursor={true}
             anchorRef={figureAnchorRef}
             className="absolute inset-0"
-            slotClassName="h-[235px] sm:h-[285px] md:h-[345px] lg:h-[385px] w-full max-w-[520px] -mt-4"
+            slotClassName="h-[260px] sm:h-[320px] md:h-[395px] lg:h-[445px] w-full max-w-[580px] -mt-4"
           />
         </div>
 
@@ -242,16 +271,16 @@ export function WelcomeView({
           className="relative z-10 w-full flex flex-col justify-center"
         >
           <div className="relative w-full max-w-[1920px] mx-auto px-5 sm:px-8 md:px-10 lg:px-12 xl:px-16 2xl:px-20">
-            <div className="relative w-full h-[235px] sm:h-[285px] md:h-[345px] lg:h-[385px] flex items-center justify-center">
+            <div className="relative w-full h-[260px] sm:h-[320px] md:h-[395px] lg:h-[445px] flex items-center justify-center">
               {/* Invisible anchor measuring exact bust position & scale inside the full-viewport canvas */}
               <div
                 ref={figureAnchorRef}
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 mx-auto h-[84%] sm:h-[86%] md:h-[90%] w-full max-w-[520px]"
+                className="pointer-events-none absolute inset-x-0 mx-auto h-[90%] sm:h-[92%] md:h-[94%] w-full max-w-[580px]"
               />
 
               {/* Desktop flanking editorial typography */}
-              <div className="relative z-10 hidden md:grid w-full grid-cols-[minmax(0,1fr)_minmax(280px,420px)_minmax(0,1fr)] items-center gap-6 lg:gap-10 pointer-events-none">
+              <div className="relative z-10 hidden md:grid w-full grid-cols-[minmax(0,1fr)_minmax(320px,480px)_minmax(0,1fr)] items-center gap-6 lg:gap-10 pointer-events-none">
                 <p
                   ref={parallaxLeftRef}
                   className="font-display text-[22px] lg:text-[26px] leading-[1.18] tracking-[-0.025em] font-medium text-hero-ink justify-self-end text-right lg:text-left lg:justify-self-start lg:pl-8 xl:pl-14 will-change-[transform,opacity]"
@@ -286,7 +315,7 @@ export function WelcomeView({
         {/* Composer anchored right beneath the dissolving figure so the agent reads as the figure itself */}
         <section
           ref={parallaxComposerRef}
-          className="relative z-20 w-full max-w-[720px] mx-auto px-4 sm:px-6 md:-mt-[24px] lg:-mt-[26px] flex flex-col gap-3.5 will-change-transform"
+          className="relative z-20 w-full max-w-[720px] mx-auto px-4 sm:px-6 md:-mt-[26px] lg:-mt-[28px] flex flex-col gap-3.5 will-change-transform"
         >
           {noticeBanner ? (
             <div className="w-full">{noticeBanner}</div>
@@ -378,12 +407,8 @@ export function WelcomeView({
             ))}
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-4 text-center">
-            <span className="font-body text-[11px] leading-4 text-hero-ink/75">
-              Framing is a prompt preference; final size depends on the agent.
-            </span>
-
-            {mode === "mock" ? (
+          {mode === "mock" ? (
+            <div className="flex items-center justify-center text-center">
               <label className="inline-flex items-center gap-1.5 font-mono text-[11px] text-hero-ink/85 shrink-0">
                 <span>Demo scenario:</span>
                 <select
@@ -401,19 +426,8 @@ export function WelcomeView({
                   ))}
                 </select>
               </label>
-            ) : null}
-          </div>
-
-          {/* Subtle scroll invitation linking to The Creative Collection */}
-          <div className="flex justify-center pt-1">
-            <a
-              href="#collection"
-              className="inline-flex items-center gap-1.5 min-h-[32px] px-3 py-1 rounded-full font-mono text-[11px] tracking-[0.04em] text-hero-ink/75 transition-colors duration-150 hover:text-hero-ink focus-visible:outline-hero-active"
-            >
-              <span>Explore directions</span>
-              <span aria-hidden="true" className="unrendered-scroll-cue">↓</span>
-            </a>
-          </div>
+            </div>
+          ) : null}
         </section>
       </div>
 
