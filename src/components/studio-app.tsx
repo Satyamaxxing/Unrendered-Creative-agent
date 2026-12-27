@@ -1036,8 +1036,15 @@ export function StudioApp({ authEnabled = false }: { authEnabled?: boolean } = {
   }
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-surface text-on-surface">
+    <div
+      className={
+        inWorkspace
+          ? "min-h-screen flex flex-col justify-between bg-surface text-on-surface"
+          : "min-h-svh flex flex-col justify-between bg-hero-bg text-hero-ink overflow-x-clip"
+      }
+    >
       <StudioHeader
+        variant={inWorkspace ? "default" : "hero"}
         mode={mode}
         liveVerified={liveVerified}
         onNewSession={handleNewSession}
@@ -1097,9 +1104,23 @@ export function StudioApp({ authEnabled = false }: { authEnabled?: boolean } = {
         />
       )}
 
-      <footer className="w-full py-4 px-4 md:px-8 text-center">
-        <span className="font-label text-[12px] leading-4 text-on-surface-variant">
-          {BRAND_STATEMENT} · Powered by fal Agent SDK
+      <footer
+        className={
+          inWorkspace
+            ? "w-full py-4 px-4 md:px-8 text-center"
+            : "relative z-20 w-full py-3 px-4 md:px-8 text-center"
+        }
+      >
+        <span
+          className={
+            inWorkspace
+              ? "font-label text-[12px] leading-4 text-on-surface-variant"
+              : "font-mono text-[11px] leading-4 text-hero-ink/45"
+          }
+        >
+          {inWorkspace
+            ? `${BRAND_STATEMENT} · Powered by fal Agent SDK`
+            : "Powered by fal Agent SDK"}
         </span>
       </footer>
 

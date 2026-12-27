@@ -11,11 +11,19 @@
   --color-warning-container: #FFECD6;
   --color-on-warning-container: #4A2700;
 
-  /* unrendered. light palette (preserved Stitch editorial tokens) */
+  /* unrendered. light palette (preserved Stitch editorial tokens for workspace/login) */
   --color-primary: #6C1605;
   --color-on-primary: #FFFFFF;
   --color-primary-container: #8C2D19;
   --color-on-primary-container: #FFA997;
+
+  /* unrendered. immersive hero tokens (Phase 1 reconstruction) */
+  --color-hero-bg: #F7F5EF;
+  --color-hero-ink: #313D37;
+  --color-hero-accent: #A3472C;
+  --color-hero-accent-hover: #8B3B24;
+  --color-hero-surface: #FFFFFF;
+  --color-hero-border: #D8D4CB;
   --color-secondary: #356476;
   --color-on-secondary: #FFFFFF;
   --color-secondary-container: #BAEAFE;
@@ -86,10 +94,12 @@
   }
 }
 
-/* Soft editorial focus treatment across interactive controls */
-:focus-visible {
-  outline: 2px solid #6C1605;
-  outline-offset: 2px;
+/* Soft editorial focus treatment across interactive controls (layered so Tailwind focus-visible utilities can opt out inside composite inputs) */
+@layer base {
+  :focus-visible {
+    outline: 2px solid #6C1605;
+    outline-offset: 2px;
+  }
 }
 
 /* Keep textarea sizing calm without ugly scrollbar chrome */
