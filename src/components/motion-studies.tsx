@@ -153,9 +153,6 @@ export function MotionStudies() {
             Imagination in motion.
           </h2>
         </div>
-        <p className="font-body text-sm leading-5 max-w-[42ch] md:text-right">
-          These silent clips come from Pexels. Video generation in unrendered. is planned for V2.
-        </p>
       </RevealOnScroll>
       <div
         className="grid grid-cols-1 min-[320px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5"

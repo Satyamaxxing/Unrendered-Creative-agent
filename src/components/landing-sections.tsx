@@ -190,9 +190,6 @@ export function LandingSections({
       >
         <div className="w-full max-w-[1920px] mx-auto px-5 sm:px-8 md:px-10 lg:px-12 xl:px-16 2xl:px-20 py-12 md:py-16">
           <RevealOnScroll className="flex flex-col gap-2 max-w-xl mb-9">
-            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-hero-accent">
-              How it works
-            </span>
             <h2
               id="workflow-heading"
               className="font-display text-[30px] sm:text-[36px] leading-[1.15] tracking-[-0.025em] font-medium text-hero-ink"
