@@ -247,13 +247,13 @@ export function LandingSections({
       <section
         id="takes"
         aria-labelledby="takes-heading"
-        className="w-full max-w-[1920px] mx-auto px-5 sm:px-8 md:px-10 lg:px-12 xl:px-16 2xl:px-20 py-12 md:py-16 scroll-mt-6"
+        className="w-full max-w-[1920px] mx-auto px-5 sm:px-8 md:px-10 lg:px-12 xl:px-16 2xl:px-20 pt-16 pb-12 md:pt-24 md:pb-16 scroll-mt-6"
       >
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
-          <RevealOnScroll variant="slide-left" className="flex flex-col gap-2 max-w-xl">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-9 md:mb-12">
+          <RevealOnScroll variant="slide-left" className="flex flex-col gap-2 max-w-4xl">
             <h2
               id="takes-heading"
-              className="font-display text-[32px] sm:text-[40px] md:text-[44px] leading-[1.1] tracking-[-0.025em] font-medium text-hero-ink"
+              className="font-display text-[40px] sm:text-[48px] md:text-[56px] lg:text-[64px] text-balance leading-[1.1] tracking-[-0.025em] font-medium text-hero-ink"
             >
               One idea. Multiple takes.
             </h2>
