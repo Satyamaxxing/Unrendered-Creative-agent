@@ -86,7 +86,7 @@ export function LandingSections({
         </div>
 
         {/* Top asymmetric split: 1 large feature + 2 stacked companion frames */}
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-6 mb-6">
+        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-6 mb-6">
           {featured ? (
             <RevealOnScroll variant="image-unveil" className="h-full">
               <article className="group h-full flex flex-col justify-between gap-4 rounded-[24px] bg-hero-surface border border-hero-border p-4 sm:p-5 shadow-[0_14px_38px_-26px_rgba(53,61,106,0.2)]">
@@ -102,14 +102,14 @@ export function LandingSections({
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-label text-[12px] font-medium text-hero-accent">
+                      <span className="font-label text-[14px] font-medium text-hero-accent">
                         {featured.eyebrow}
                       </span>
                     </div>
-                    <h3 className="font-display text-[24px] leading-[1.2] tracking-[-0.02em] font-medium text-hero-ink">
+                    <h3 className="font-display text-[27px] md:text-[30px] leading-[1.2] tracking-[-0.02em] font-medium text-hero-ink">
                       {featured.title}
                     </h3>
-                    <p className="font-body text-[14px] leading-5 text-hero-ink/80 text-pretty max-w-[54ch]">
+                    <p className="font-body text-[16px] leading-6 text-hero-ink/80 text-pretty max-w-[54ch]">
                       {featured.summary}
                     </p>
                   </div>
@@ -119,7 +119,7 @@ export function LandingSections({
                   <button
                     type="button"
                     onClick={() => onSelectPrompt(featured.prompt)}
-                    className="inline-flex items-center gap-1.5 min-h-[38px] px-4 py-1.5 rounded-full bg-hero-surface-secondary text-hero-ink font-label text-[13px] font-medium leading-4 transition-colors duration-150 hover:bg-hero-surface-secondary-hover focus-visible:outline-hero-active cursor-pointer"
+                    className="inline-flex items-center gap-1.5 min-h-[38px] px-4 py-1.5 rounded-full bg-hero-surface-secondary text-hero-ink font-label text-[14px] font-medium leading-5 transition-colors duration-150 hover:bg-hero-surface-secondary-hover focus-visible:outline-hero-active cursor-pointer"
                   >
                     <span>Try this direction</span>
                     <span aria-hidden="true">→</span>
@@ -138,7 +138,7 @@ export function LandingSections({
                 className="flex-1"
               >
                 <article className="group h-full flex flex-col sm:flex-row lg:flex-row gap-4 rounded-[22px] bg-hero-surface border border-hero-border p-4 shadow-[0_12px_30px_-24px_rgba(53,61,106,0.18)]">
-                  <div className="overflow-hidden rounded-[14px] bg-hero-surface-secondary aspect-[4/3] sm:w-[44%] shrink-0">
+                  <div className="overflow-hidden rounded-[14px] bg-hero-surface-secondary aspect-[4/3] sm:w-[40%] 2xl:w-[44%] shrink-0">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={item!.imageSrc}
@@ -149,13 +149,13 @@ export function LandingSections({
                   </div>
                   <div className="flex-1 flex flex-col justify-between gap-3 py-0.5">
                     <div className="flex flex-col gap-1">
-                      <span className="font-label text-[11.5px] font-medium text-hero-accent">
+                      <span className="font-label text-[14px] font-medium text-hero-accent">
                         {item!.eyebrow}
                       </span>
-                      <h3 className="font-display text-[19px] leading-[1.22] tracking-[-0.015em] font-medium text-hero-ink">
+                      <h3 className="font-display text-[23px] xl:text-[24px] leading-[1.22] tracking-[-0.015em] font-medium text-hero-ink">
                         {item!.title}
                       </h3>
-                      <p className="font-body text-[13px] leading-[18px] text-hero-ink/80 text-pretty">
+                      <p className="font-body text-[16px] leading-6 text-hero-ink/80 text-pretty">
                         {item!.summary}
                       </p>
                     </div>
@@ -163,7 +163,7 @@ export function LandingSections({
                       <button
                         type="button"
                         onClick={() => onSelectPrompt(item!.prompt)}
-                        className="inline-flex items-center gap-1 min-h-[34px] px-3 py-1 rounded-full bg-hero-surface-secondary/90 text-hero-ink font-label text-[12.5px] font-medium leading-4 transition-colors duration-150 hover:bg-hero-surface-secondary-hover focus-visible:outline-hero-active cursor-pointer"
+                        className="inline-flex items-center gap-1 min-h-[34px] px-3 py-1 rounded-full bg-hero-surface-secondary/90 text-hero-ink font-label text-[14px] font-medium leading-5 transition-colors duration-150 hover:bg-hero-surface-secondary-hover focus-visible:outline-hero-active cursor-pointer"
                       >
                         <span>Try this direction</span>
                         <span aria-hidden="true">→</span>
@@ -193,14 +193,14 @@ export function LandingSections({
                   </div>
                   <div className="flex flex-col gap-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-label text-[12px] font-medium text-hero-accent">
+                      <span className="font-label text-[14px] font-medium text-hero-accent">
                         {item.eyebrow}
                       </span>
                     </div>
-                    <h3 className="font-display text-[21px] leading-[1.2] tracking-[-0.015em] font-medium text-hero-ink">
+                    <h3 className="font-display text-[25px] md:text-[27px] leading-[1.2] tracking-[-0.015em] font-medium text-hero-ink">
                       {item.title}
                     </h3>
-                    <p className="font-body text-[13.5px] leading-[19px] text-hero-ink/80 text-pretty">
+                    <p className="font-body text-[16px] leading-6 text-hero-ink/80 text-pretty">
                       {item.summary}
                     </p>
                   </div>
@@ -209,7 +209,7 @@ export function LandingSections({
                   <button
                     type="button"
                     onClick={() => onSelectPrompt(item.prompt)}
-                    className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-full bg-hero-surface-secondary/90 text-hero-ink font-label text-[12.5px] font-medium leading-4 transition-colors duration-150 hover:bg-hero-surface-secondary-hover focus-visible:outline-hero-active cursor-pointer"
+                    className="inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-full bg-hero-surface-secondary/90 text-hero-ink font-label text-[14px] font-medium leading-5 transition-colors duration-150 hover:bg-hero-surface-secondary-hover focus-visible:outline-hero-active cursor-pointer"
                   >
                     <span>Try this direction</span>
                     <span aria-hidden="true">→</span>
@@ -272,9 +272,6 @@ export function LandingSections({
         className="w-full max-w-[1920px] mx-auto px-5 sm:px-8 md:px-10 lg:px-12 xl:px-16 2xl:px-20 py-12 md:py-14 landing-rule border-t border-hero-border scroll-mt-6"
       >
         <RevealOnScroll className="flex flex-col gap-2 max-w-xl mb-7">
-          <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-hero-accent">
-            Built for imagination
-          </span>
           <h2
             id="use-cases-heading"
             className="font-display text-[30px] sm:text-[36px] leading-[1.15] tracking-[-0.025em] font-medium text-hero-ink"

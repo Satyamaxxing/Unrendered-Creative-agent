@@ -33,8 +33,7 @@ const references = [
 
 function MotionCard({ clip }: { clip: (typeof references)[number] }) {
   const video = useRef<HTMLVideoElement>(null);
-  const hoverTimer = useRef<number | undefined>(undefined);
-  const hovering = useRef(false);
+  const pausedByUser = useRef(false);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
   const poster = `/motion/${clip.id}.webp`;
@@ -42,33 +41,34 @@ function MotionCard({ clip }: { clip: (typeof references)[number] }) {
   useEffect(() => {
     const player = video.current!;
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    function stop() {
-      window.clearTimeout(hoverTimer.current);
-      player.pause();
+    let visible = false;
+    function sync() {
+      if (!visible || document.hidden || preference.matches || pausedByUser.current) {
+        player.pause();
+      } else {
+        play(player);
+      }
     }
-    function checkVisibility() {
-      if (document.hidden) stop();
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry?.isIntersecting) stop();
+    const observer = new IntersectionObserver((entries) => {
+      visible = entries.at(-1)?.isIntersecting ?? false;
+      sync();
     });
     observer.observe(player);
-    preference.addEventListener("change", stop);
-    document.addEventListener("visibilitychange", checkVisibility);
+    preference.addEventListener("change", sync);
+    document.addEventListener("visibilitychange", sync);
     return () => {
-      stop();
       observer.disconnect();
-      preference.removeEventListener("change", stop);
-      document.removeEventListener("visibilitychange", checkVisibility);
+      preference.removeEventListener("change", sync);
+      document.removeEventListener("visibilitychange", sync);
+      player.pause();
     };
   }, []);
 
-  function play() {
-    const player = video.current!;
+  function play(player: HTMLVideoElement) {
     setFailed(false);
     player.play().catch((error: DOMException) => {
-      // Leaving a card while its first frame loads interrupts play().
-      if (error.name !== "AbortError") setFailed(true);
+      // Browsers may require a gesture before allowing muted playback.
+      if (error.name !== "AbortError" && error.name !== "NotAllowedError") setFailed(true);
     });
   }
 
@@ -81,41 +81,24 @@ function MotionCard({ clip }: { clip: (typeof references)[number] }) {
         width={540}
         height={960}
         preload="none"
+        loop
         muted
         playsInline
         aria-hidden="true"
         className={playing ? "opacity-100" : "opacity-0"}
         onPlaying={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
-        onEnded={() => setPlaying(false)}
       />
       <button
         type="button"
         aria-label={`${playing ? "Pause" : "Play"} ${clip.title}`}
         aria-describedby={`description-${clip.id}`}
         className={styles.control}
-        onPointerEnter={(event) => {
-          if (
-            event.pointerType !== "mouse" ||
-            !video.current?.paused ||
-            window.matchMedia("(prefers-reduced-motion: reduce)").matches
-          ) return;
-          // A quick click should start playback, not pause a just-started hover.
-          hoverTimer.current = window.setTimeout(() => {
-            hovering.current = true;
-            play();
-          }, 250);
-        }}
-        onPointerLeave={() => {
-          window.clearTimeout(hoverTimer.current);
-          if (hovering.current) video.current?.pause();
-          hovering.current = false;
-        }}
         onClick={() => {
-          window.clearTimeout(hoverTimer.current);
-          hovering.current = false;
-          if (video.current?.paused) play();
-          else video.current?.pause();
+          const player = video.current!;
+          pausedByUser.current = !player.paused;
+          if (player.paused) play(player);
+          else player.pause();
         }}
       >
         <span aria-hidden="true">
@@ -137,7 +120,6 @@ function MotionCard({ clip }: { clip: (typeof references)[number] }) {
 }
 
 export function MotionStudies() {
-  const current = useRef<HTMLVideoElement | null>(null);
   return (
     <section
       id="motion"
@@ -146,9 +128,6 @@ export function MotionStudies() {
     >
       <RevealOnScroll className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-6">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-hero-accent mb-2">
-            Illustrative motion references
-          </p>
           <h2 id="motion-heading" className="font-display text-[30px] sm:text-4xl md:text-[42px] leading-[1.12] tracking-[-0.025em] font-medium">
             Imagination in motion.
           </h2>
@@ -156,12 +135,6 @@ export function MotionStudies() {
       </RevealOnScroll>
       <div
         className="grid grid-cols-1 min-[320px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5"
-        onPlay={(event) => {
-          const player = event.target;
-          if (!(player instanceof HTMLVideoElement)) return;
-          if (current.current !== player) current.current?.pause();
-          current.current = player;
-        }}
       >
         {references.map((clip, index) => (
           <RevealOnScroll key={clip.id} delayMs={index * 65} durationMs={780}>

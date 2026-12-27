@@ -31,7 +31,9 @@ export function RevealOnScroll({
   durationMs,
 }: RevealOnScrollProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
+  const [phase, setPhase] = useState<"above" | "below" | "visible">("below");
+  const visible = phase === "visible";
+  const above = phase === "above";
 
   useEffect(() => {
     const el = ref.current;
@@ -42,18 +44,18 @@ export function RevealOnScroll({
       (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
         typeof IntersectionObserver === "undefined")
     ) {
-      queueMicrotask(() => setVisible(true));
+      queueMicrotask(() => setPhase("visible"));
       return;
     }
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setVisible(true);
-          observer.disconnect();
-        }
+        const entry = entries.at(-1);
+        if (!entry) return;
+        if (entry.isIntersecting) setPhase("visible");
+        else setPhase(entry.boundingClientRect.bottom <= 0 ? "above" : "below");
       },
-      { threshold: 0.08, rootMargin: "0px 0px -24px 0px" },
+      { rootMargin: "12px 0px" },
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -68,8 +70,8 @@ export function RevealOnScroll({
       case "image-unveil":
         return {
           opacity: 0.2,
-          clipPath: "inset(0% 0% 14% 0% round 16px)",
-          transform: "translateY(18px) scale(0.985)",
+          clipPath: above ? "inset(18% 0 0 0 round 16px)" : "inset(0 0 18% 0 round 16px)",
+          transform: above ? "translateY(-22px) scale(.96)" : "translateY(22px) scale(.96)",
         };
       case "slide-left":
         return {
@@ -91,7 +93,7 @@ export function RevealOnScroll({
       default:
         return {
           opacity: 0,
-          transform: "translate3d(0, 22px, 0)",
+          transform: above ? "translateY(-28px)" : "translateY(28px)",
         };
     }
   };
@@ -127,13 +129,13 @@ export function RevealOnScroll({
     <div
       ref={ref}
       data-revealed={visible}
-      onFocusCapture={() => setVisible(true)}
+      onFocusCapture={() => setPhase("visible")}
       style={{
         ...(visible ? shownStyle() : hiddenStyle()),
         transitionProperty,
-        transitionDuration: `${ms}ms`,
+        transitionDuration: visible ? `${ms}ms` : "0ms",
         transitionTimingFunction: EASE_EDITORIAL,
-        transitionDelay: delayMs > 0 ? `${delayMs}ms` : undefined,
+        transitionDelay: visible && delayMs > 0 ? `${delayMs}ms` : undefined,
       }}
       className={`motion-reduce:!opacity-100 motion-reduce:!transform-none motion-reduce:![clip-path:none] motion-reduce:!transition-none focus-within:!opacity-100 focus-within:!transform-none focus-within:![clip-path:none] focus-within:!transition-none ${className}`}
     >

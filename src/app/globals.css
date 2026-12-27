@@ -220,8 +220,19 @@ textarea {
 }
 
 @keyframes editorial-rule {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
+  0%, 100% { transform: scaleX(0); }
+  20%, 80% { transform: scaleX(1); }
+}
+
+@keyframes editorial-depth {
+  0% { scale: .95; translate: 0 16px; }
+  22%, 78% { scale: 1; translate: 0 0; }
+  100% { scale: .95; translate: 0 -16px; }
+}
+
+@keyframes editorial-row {
+  0%, 100% { opacity: .35; translate: 12px 0; }
+  14%, 86% { opacity: 1; translate: 0 0; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -232,6 +243,12 @@ textarea {
 
   [data-revealed="true"] > h2 + p {
     animation: editorial-rise 620ms ease-out 135ms backwards;
+  }
+
+  [data-revealed="true"] > figure figcaption,
+  [data-revealed="true"] > article h3,
+  footer [data-revealed="true"] > nav {
+    animation: editorial-rise 650ms cubic-bezier(.22,1,.36,1) 180ms backwards;
   }
 
   /* Keep static borders in browsers without scroll timelines. */
@@ -250,13 +267,19 @@ textarea {
       pointer-events: none;
       animation: editorial-rule linear both;
       animation-timeline: view();
-      animation-range: cover 0% cover 22%;
+      animation-range: cover;
+    }
+
+    :is(#collection article, #motion figure, #takes figure, #models [data-revealed] li):not(:focus-within) {
+      animation: editorial-depth linear both;
+      animation-timeline: view();
+      animation-range: cover;
     }
 
     #faq details:not(:focus-within):not([open]) {
-      animation: editorial-rise linear both;
+      animation: editorial-row linear both;
       animation-timeline: view();
-      animation-range: cover 0% cover 13%;
+      animation-range: cover;
     }
   }
 }
