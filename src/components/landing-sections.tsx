@@ -269,32 +269,32 @@ export function LandingSections({
       <section
         id="use-cases"
         aria-labelledby="use-cases-heading"
-        className="w-full max-w-[1920px] mx-auto px-5 sm:px-8 md:px-10 lg:px-12 xl:px-16 2xl:px-20 py-12 md:py-14 landing-rule border-t border-hero-border scroll-mt-6"
+        className="w-full max-w-[1920px] mx-auto px-5 sm:px-8 md:px-10 lg:px-12 xl:px-16 2xl:px-20 py-16 md:py-20 landing-rule border-t border-hero-border scroll-mt-6"
       >
-        <RevealOnScroll className="flex flex-col gap-2 max-w-xl mb-7">
+        <RevealOnScroll className="flex flex-col gap-4 max-w-4xl mb-9 md:mb-12">
           <h2
             id="use-cases-heading"
-            className="font-display text-[30px] sm:text-[36px] leading-[1.15] tracking-[-0.025em] font-medium text-hero-ink"
+            className="font-display text-[40px] sm:text-[48px] md:text-[56px] lg:text-[64px] text-balance leading-[1.1] tracking-[-0.025em] font-medium text-hero-ink"
           >
             Six ways to begin a thread.
           </h2>
-          <p className="font-body text-[14.5px] leading-6 text-hero-ink/80">
-            Example prompts for everyday creative work — every link prefills the same studio composer without launching separate tools.
+          <p className="font-body text-[17px] md:text-[19px] leading-7 text-hero-ink/80">
+            Choose a prompt, then make it your own.
           </p>
         </RevealOnScroll>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border-t border-hero-border">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 border-t border-hero-border">
           {USE_CASES.map((entry, idx) => (
             <RevealOnScroll key={entry.id} delayMs={idx * 40}>
-              <div className="h-full flex flex-col justify-between gap-4 py-7 md:pr-8 border-b border-hero-border">
-                <div className="flex flex-col gap-2">
-                  <span className="font-mono text-[11px] text-hero-ink/75">
+              <div className="h-full flex flex-col justify-between gap-5 py-8 md:py-10 md:pr-8 border-b border-hero-border">
+                <div className="flex flex-col gap-3">
+                  <span className="font-mono text-[14px] tracking-widest text-hero-accent">
                     0{idx + 1}
                   </span>
-                  <h3 className="font-display text-[21px] leading-6 font-medium text-hero-ink">
+                  <h3 className="font-display text-[27px] lg:text-[30px] leading-[1.16] tracking-[-0.02em] font-medium text-hero-ink">
                     {entry.title}
                   </h3>
-                  <p className="font-body text-[13.5px] leading-5 text-hero-ink/80 text-pretty">
+                  <p className="font-body text-[17px] leading-6 text-hero-ink/80 text-pretty">
                     {entry.description}
                   </p>
                 </div>
@@ -303,9 +303,9 @@ export function LandingSections({
                   <button
                     type="button"
                     onClick={() => onSelectPrompt(entry.prompt)}
-                    className="inline-flex items-center gap-1.5 min-h-[34px] font-label text-[13px] font-medium text-hero-accent transition-colors duration-150 hover:text-hero-accent-hover focus-visible:outline-hero-active cursor-pointer underline underline-offset-4 decoration-hero-accent/40 hover:decoration-hero-accent"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] text-left font-label text-[16px] font-medium text-hero-accent transition-colors duration-150 hover:text-hero-accent-hover focus-visible:outline-hero-active cursor-pointer underline underline-offset-4 decoration-hero-accent/40 hover:decoration-hero-accent"
                   >
-                    <span>Use prompt: {entry.exampleLabel}</span>
+                    <span><span className="sr-only">Use prompt: </span>{entry.exampleLabel}</span>
                     <span aria-hidden="true">→</span>
                   </button>
                 </div>

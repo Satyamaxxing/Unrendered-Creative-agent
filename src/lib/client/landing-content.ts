@@ -188,54 +188,48 @@ export interface UseCaseEntry {
 export const USE_CASES: readonly UseCaseEntry[] = [
   {
     id: "product-imagery",
-    title: "Product imagery",
-    description:
-      "Stage everyday objects on natural stone, timber, or linen with crisp directional light.",
+    title: "Product photography",
+    description: "Bring out texture with soft side light.",
     exampleLabel: "Matte ceramic mug on pale oak",
     prompt:
       "Photorealistic product photograph of a matte slate-blue ceramic mug resting on a pale oak table, soft morning window light casting a gentle diagonal shadow, clean plaster backdrop.",
   },
   {
     id: "brand-campaigns",
-    title: "Brand campaign concepts",
-    description:
-      "Explore launch compositions and tactile prop styling before booking a physical studio shoot.",
+    title: "Brand campaigns",
+    description: "Pair a signature product with a single prop.",
     exampleLabel: "Amber botanical bottle on linen",
     prompt:
       "Editorial brand campaign concept featuring an amber glass serum bottle on crinkled unbleached linen with a single eucalyptus stem, diffused overcast window daylight, generous negative space.",
   },
   {
     id: "social-visuals",
-    title: "Social media visuals",
-    description:
-      "Draft cohesive visual hooks and refine mood or framing through a couple of follow-up turns.",
+    title: "Social media",
+    description: "Frame a morning ritual from above.",
     exampleLabel: "Morning iced espresso flat lay",
     prompt:
       "Bright editorial overhead photograph of a ribbed glass iced espresso beside a ceramic coaster on sunlit limestone, crisp morning shadows, calm minimal palette suitable for a social post.",
   },
   {
     id: "interior-architecture",
-    title: "Interior & architectural concepts",
-    description:
-      "Test material pairings, daylight angles, and quiet room corners as visual ideation prompts.",
+    title: "Interiors",
+    description: "See how daylight falls on plaster and oak.",
     exampleLabel: "Plaster alcove with oak bench",
     prompt:
       "Architectural interior concept photograph of a warm lime-plaster alcove with a sculpted solid oak bench and a tall stoneware vessel, dappled afternoon sunlight through sheer curtains.",
   },
   {
     id: "editorial-imagery",
-    title: "Editorial imagery",
-    description:
-      "Build magazine-paced still lifes and lookbook vignettes with deliberate negative space.",
+    title: "Editorial still life",
+    description: "Leave space around a sculptural object.",
     exampleLabel: "Hand-thrown stoneware carafe",
     prompt:
       "Minimalist lookbook photograph of a speckled stoneware pour-over carafe and two small cups on dark walnut, gentle window backlighting highlighting rising warmth and ceramic glaze texture.",
   },
   {
     id: "creative-experimentation",
-    title: "Creative experimentation",
-    description:
-      "Iterate quickly on unexpected lighting shifts, surfaces, or compositions in one thread.",
+    title: "Light studies",
+    description: "Bend sunlight through fluted glass.",
     exampleLabel: "Sculpted glass in colored shadow",
     prompt:
       "Minimalist studio still life of a fluted clear glass block casting crisp geometric refractions across warm parchment paper under a single low angled sunlight beam.",
