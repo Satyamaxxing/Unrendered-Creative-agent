@@ -39,7 +39,7 @@
  * SOFTWARE.
  */
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 
 /* ───────────────────────────── Shapes ───────────────────────────── */
 
@@ -961,9 +961,18 @@ function createFigure(
   if (reduced) {
     pos.set(target.pos);
   } else {
-    // Gentle arrival drift that settles into the bust without scattering over the page chrome.
-    for (let i = 0; i < count * 3; i++) {
-      pos[i] = (target.pos[i] ?? 0) + (Math.random() - 0.5) * 1.45;
+    // Organic Gaussian spherical scatter across the full canvas — zero cube edges or flat ceilings on arrival.
+    const gauss = () => {
+      const u = Math.max(1e-6, Math.random());
+      const v = Math.random();
+      return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    };
+    for (let i = 0; i < count; i++) {
+      const spread = 0.5 + Math.pow(Math.random(), 0.45) * 1.15;
+      const j = i * 3;
+      pos[j] = (target.pos[j] ?? 0) + gauss() * spread * 1.45;
+      pos[j + 1] = (target.pos[j + 1] ?? 0) + gauss() * spread * 1.0;
+      pos[j + 2] = (target.pos[j + 2] ?? 0) + gauss() * spread * 0.85;
     }
   }
 
@@ -1200,10 +1209,22 @@ function createFigure(
       raf = 0;
     }
   };
-  const watcher = new IntersectionObserver(([entry]) =>
-    entry?.isIntersecting ? start() : stop(),
-  );
+  let onScreen = true;
+  let tabVisible = typeof document === "undefined" ? true : document.visibilityState === "visible";
+  const syncLoop = () => {
+    if (onScreen && tabVisible) start();
+    else stop();
+  };
+  const watcher = new IntersectionObserver(([entry]) => {
+    onScreen = Boolean(entry?.isIntersecting);
+    syncLoop();
+  });
   watcher.observe(canvas);
+  const handleVisibilityChange = () => {
+    tabVisible = document.visibilityState === "visible";
+    syncLoop();
+  };
+  document.addEventListener("visibilitychange", handleVisibilityChange);
 
   return {
     setState(next) {
@@ -1262,6 +1283,7 @@ function createFigure(
       destroyed = true;
       stop();
       watcher.disconnect();
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       if (!gl!.isContextLost()) {
         createdBuffers.forEach((buffer) => gl!.deleteBuffer(buffer));
         gl!.deleteProgram(program);
@@ -1384,6 +1406,8 @@ export interface ParticleAgentProps {
   className?: string;
   /** Optional class controlling the inner figure framing slot. */
   slotClassName?: string;
+  /** Optional external anchor element to position the bust inside a full-viewport canvas. */
+  anchorRef?: RefObject<HTMLElement | null>;
   /** Testing hook to verify the static fallback when WebGL is unavailable. */
   forceFallback?: boolean;
 }
@@ -1395,6 +1419,7 @@ export function ParticleAgent({
   followCursor = true,
   className,
   slotClassName = "h-[82%] w-full",
+  anchorRef,
   forceFallback = false,
 }: ParticleAgentProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -1410,7 +1435,7 @@ export function ParticleAgent({
   useEffect(() => {
     if (forceFallback) return;
     const el = canvas.current;
-    const home = slot.current;
+    const home = anchorRef?.current ?? slot.current;
     if (!el || !home) return;
 
     const handleContextLost = (event: Event) => {
@@ -1442,8 +1467,10 @@ export function ParticleAgent({
 
     const measure = () => {
       const c = el.getBoundingClientRect();
-      const s = home.getBoundingClientRect();
-      if (!c.width || !c.height) return;
+      const targetEl = anchorRef?.current ?? slot.current;
+      if (!targetEl) return;
+      const s = targetEl.getBoundingClientRect();
+      if (!c.width || !c.height || !s.height) return;
       figure.setFrame(
         c.width,
         c.height,
@@ -1464,7 +1491,7 @@ export function ParticleAgent({
       figure.destroy();
       engine.current = null;
     };
-  }, [forceFallback, reduced, theme]);
+  }, [anchorRef, forceFallback, reduced, theme]);
 
   useEffect(() => {
     engine.current?.setState(state);

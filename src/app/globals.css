@@ -99,6 +99,16 @@
 
 /* Soft editorial focus treatment across interactive controls (layered so Tailwind focus-visible utilities can opt out inside composite inputs) */
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
   :focus-visible {
     outline: 2px solid #6C1605;
     outline-offset: 2px;

@@ -1104,25 +1104,13 @@ export function StudioApp({ authEnabled = false }: { authEnabled?: boolean } = {
         />
       )}
 
-      <footer
-        className={
-          inWorkspace
-            ? "w-full py-4 px-4 md:px-8 text-center"
-            : "relative z-20 w-full py-3 px-4 md:px-8 text-center"
-        }
-      >
-        <span
-          className={
-            inWorkspace
-              ? "font-label text-[12px] leading-4 text-on-surface-variant"
-              : "font-mono text-[11px] leading-4 text-hero-ink/75"
-          }
-        >
-          {inWorkspace
-            ? `${BRAND_STATEMENT} · Powered by fal Agent SDK`
-            : "Powered by fal Agent SDK"}
-        </span>
-      </footer>
+      {inWorkspace ? (
+        <footer className="w-full py-4 px-4 md:px-8 text-center">
+          <span className="font-label text-[12px] leading-4 text-on-surface-variant">
+            {BRAND_STATEMENT} · Powered by fal Agent SDK
+          </span>
+        </footer>
+      ) : null}
 
       <LightboxModal
         take={lightboxOpen ? selectedTake : null}

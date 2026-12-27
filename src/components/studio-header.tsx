@@ -2,6 +2,7 @@
 
 import type { AgentMode } from "@/lib/agent/config";
 import { BRAND_NAME } from "@/lib/client/constants";
+import { HERO_NAV_ANCHORS } from "@/lib/client/landing-content";
 import { formatModeBanner } from "@/lib/client/studio-logic";
 import { PlusIcon, UnrenderedMark } from "./icons";
 
@@ -76,6 +77,23 @@ export function StudioHeader({
             <span className={isHero ? "text-hero-active" : "text-primary"}>.</span>
           </span>
         </button>
+
+        {isHero ? (
+          <nav
+            aria-label="Page sections"
+            className="hidden lg:flex items-center gap-6 ml-6"
+          >
+            {HERO_NAV_ANCHORS.map((link) => (
+              <a
+                key={link.id}
+                href={link.href}
+                className="font-label text-[12.5px] font-medium leading-4 text-hero-ink/80 transition-colors duration-150 hover:text-hero-ink focus-visible:outline-hero-active rounded-sm whitespace-nowrap"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+        ) : null}
 
         <span
           role="status"
