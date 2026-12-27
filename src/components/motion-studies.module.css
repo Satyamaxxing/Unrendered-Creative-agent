@@ -1,0 +1,43 @@
+.push {
+  --start: scale(1);
+  --end: scale(1.16) translateY(2%);
+}
+
+.right {
+  --start: translateX(6%) scale(1.14);
+  --end: translateX(-6%) scale(1.18);
+}
+
+.left {
+  --start: translateX(-6%) scale(1.16);
+  --end: translateX(6%) scale(1.14);
+}
+
+.pull {
+  --start: scale(1.18) translateY(-3%);
+  --end: scale(1);
+}
+
+@keyframes framing {
+  from { transform: var(--start); }
+  to { transform: var(--end); }
+}
+
+.frame {
+  animation: framing 10s ease-in-out infinite alternate paused;
+}
+
+[data-playing="true"] .frame {
+  animation-play-state: running;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame {
+    animation: none;
+    transform: var(--start);
+  }
+
+  [data-playing="true"] .frame {
+    transform: var(--end);
+  }
+}

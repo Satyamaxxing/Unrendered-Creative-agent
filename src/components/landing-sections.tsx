@@ -15,6 +15,7 @@ import {
 } from "@/lib/client/landing-content";
 import { PlusIcon, UnrenderedMark } from "./icons";
 import { TakeComparison } from "./take-comparison";
+import { MotionStudies } from "./motion-studies";
 import { RevealOnScroll } from "./ui/reveal-on-scroll";
 
 interface LandingSectionsProps {
@@ -199,6 +200,8 @@ export function LandingSections({
           ))}
         </div>
       </section>
+
+      <MotionStudies />
 
       {/* 3. From Thought to Reality — Connected 5-step editorial workflow */}
       <section
