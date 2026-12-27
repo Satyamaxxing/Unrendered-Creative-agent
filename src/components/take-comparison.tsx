@@ -69,10 +69,6 @@ export function TakeComparison() {
             );
           })}
         </div>
-
-        <span className="font-mono text-[11px] leading-4 text-hero-ink/80">
-          Verified live output · Static showcase (no API calls)
-        </span>
       </div>
 
       {/* Comparison viewport */}

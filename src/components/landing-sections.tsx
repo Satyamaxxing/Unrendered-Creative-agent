@@ -196,9 +196,6 @@ export function LandingSections({
             >
               From thought to reality.
             </h2>
-            <p className="font-body text-[14.5px] leading-6 text-hero-ink/80">
-              One transparent loop — every paid generation pauses for your review before it runs.
-            </p>
           </RevealOnScroll>
 
           <ol className="relative grid grid-cols-1 md:grid-cols-5 gap-8 md:gap-5">
@@ -238,20 +235,12 @@ export function LandingSections({
       >
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
           <RevealOnScroll variant="slide-left" className="flex flex-col gap-2 max-w-xl">
-            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-hero-accent">
-              Verified conversation session
-            </span>
             <h2
               id="takes-heading"
               className="font-display text-[32px] sm:text-[40px] md:text-[44px] leading-[1.1] tracking-[-0.025em] font-medium text-hero-ink"
             >
               One idea. Multiple takes.
             </h2>
-          </RevealOnScroll>
-          <RevealOnScroll variant="slide-right" delayMs={80}>
-            <p className="font-body text-[14px] leading-5 text-hero-ink/80 max-w-[38ch] md:text-right">
-              Actual two-turn output created through unrendered. on the fal Agent SDK — first generating the mug, then adding linen and eucalyptus in the same thread.
-            </p>
           </RevealOnScroll>
         </div>
 
