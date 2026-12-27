@@ -1,0 +1,76 @@
+.section {
+  display: grid;
+  align-items: start;
+  gap: clamp(2.5rem, 6vw, 7rem);
+  max-width: 1920px;
+  margin: auto;
+  padding: clamp(4rem, 7vw, 8rem) clamp(1.25rem, 5vw, 5rem);
+  border-top: 1px solid var(--color-hero-border);
+  color: var(--color-hero-ink);
+}
+.intro h2 {
+  max-width: 16ch;
+  text-wrap: balance;
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  font-weight: 500;
+  line-height: 1.07;
+  letter-spacing: -.035em;
+}
+.intro span { color: var(--color-hero-accent); }
+.list { border-top: 1px solid var(--color-hero-border); }
+.list details { border-bottom: 1px solid var(--color-hero-border); }
+.list summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: clamp(1.2rem, 1.6vw, 1.8rem);
+  font-size: clamp(1.125rem, 1.35vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -.02em;
+  cursor: pointer;
+  list-style: none;
+  transition: color .25s;
+}
+.list summary::-webkit-details-marker { display: none; }
+.list summary:focus-visible { outline: none; }
+.list summary:focus-visible span { outline: 2px solid var(--color-hero-accent); outline-offset: 4px; }
+.list summary span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--color-hero-border);
+  border-radius: 50%;
+  transition: background .25s, color .25s;
+}
+.list summary span::before, .list summary span::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: .875rem;
+  height: 2px;
+  background: currentColor;
+}
+.list summary span::after { transform: rotate(90deg); transition: transform .25s; }
+.list details[open] summary span::after { transform: rotate(0); }
+.list summary:hover, .list details[open] summary { color: var(--color-hero-accent); }
+.list details[open] summary span {
+  background: var(--color-hero-accent);
+  color: var(--color-hero-bg);
+  border-color: transparent;
+}
+.list p {
+  max-width: 61ch;
+  padding-bottom: 1.75rem;
+  font-size: clamp(1rem, 1.08vw, 1.125rem);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+@media (min-width: 64rem) {
+  .section { grid-template-columns: 2fr 3fr; }
+  .intro { position: sticky; top: 3rem; }
+  .intro h2 { font-size: clamp(2.75rem, 4vw, 4.75rem); }
+  .list p { margin-right: 4rem; }
+}

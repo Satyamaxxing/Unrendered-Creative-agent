@@ -9,7 +9,7 @@ import {
   WORKFLOW_STEPS,
 } from "@/lib/client/landing-content";
 import { ModelShowcase } from "./model-showcase";
-import { PlusIcon } from "./icons";
+import faq from "./faq.module.css";
 import { TakeComparison } from "./take-comparison";
 import { MotionStudies } from "./motion-studies";
 import { RevealOnScroll } from "./ui/reveal-on-scroll";
@@ -317,47 +317,22 @@ export function LandingSections({
       <section
         id="faq"
         aria-labelledby="faq-heading"
-        className="w-full max-w-[1920px] mx-auto px-5 sm:px-8 md:px-10 lg:px-12 xl:px-16 2xl:px-20 py-10 md:py-14 landing-rule border-t border-hero-border scroll-mt-6"
-      >
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] gap-8 lg:gap-16 items-start">
-          <RevealOnScroll className="lg:sticky lg:top-10 flex flex-col gap-2.5">
-            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-hero-accent">
-              FAQ
-            </span>
-            <h2
-              id="faq-heading"
-              className="font-display text-[30px] sm:text-[36px] leading-[1.15] tracking-[-0.025em] font-medium text-hero-ink"
-            >
-              Frequently asked questions.
-            </h2>
-            <p className="font-body text-[14px] leading-6 text-hero-ink/80 max-w-[32ch]">
-              Honest answers on what unrendered. supports today and what comes later.
-            </p>
-          </RevealOnScroll>
-
-          <div className="divide-y divide-hero-border border-y border-hero-border">
-            {FAQ_ITEMS.map((item) => (
-              <details
-                key={item.id}
-                className="group"
-              >
-                <summary className="list-none [&::-webkit-details-marker]:hidden py-5 flex items-center justify-between gap-4 cursor-pointer rounded-sm focus-visible:outline-hero-active">
-                  <span className="font-title text-[15.5px] font-medium leading-6 text-hero-ink">
-                    {item.question}
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-hero-surface-secondary text-hero-ink shrink-0 transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none"
-                  >
-                    <PlusIcon className="w-3.5 h-3.5" />
-                  </span>
-                </summary>
-                <p className="unrendered-faq-body pb-5 pr-10 font-body text-[14px] leading-6 text-hero-ink/80 text-pretty">
-                  {item.answer}
-                </p>
-              </details>
-            ))}
-          </div>
+        className={faq.section}>
+        <RevealOnScroll className={faq.intro}>
+          <h2 className="font-display" id="faq-heading">
+            Frequently asked questions<span>.</span>
+          </h2>
+        </RevealOnScroll>
+        <div className={faq.list}>
+          {FAQ_ITEMS.map((item) => (
+            <details key={item.id}>
+              <summary className="font-title">
+                {item.question}
+                <span aria-hidden="true" />
+              </summary>
+              <p className="unrendered-faq-body font-body">{item.answer}</p>
+            </details>
+          ))}
         </div>
       </section>
     </div>

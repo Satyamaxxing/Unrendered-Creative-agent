@@ -285,44 +285,44 @@ export interface FaqItem {
 export const FAQ_ITEMS: readonly FaqItem[] = [
   {
     id: "what-is-unrendered",
-    question: "What is unrendered.?",
+    question: "What is unrendered?",
     answer:
-      "unrendered. is an image-first conversational creative studio built on the official fal Agent SDK. It helps creators move from a plain-language visual brief to reviewed image generation and follow-up refinement in one calm workspace.",
+      "unrendered. is a conversational studio for creating and editing images. Describe an idea, review the plan and refine the result in the same conversation.",
   },
   {
     id: "prompt-engineering",
-    question: "Do I need to know prompt engineering?",
+    question: "How do I write my first prompt?",
     answer:
-      "No. Describe the subject, setting, or lighting the way you would brief a photographer. Starter prompts and framing chips simply give you an editable head start, and the agent can ask clarifying questions when helpful.",
+      "Describe what you want to see in plain language. Try “a blue ceramic mug on oak in soft morning light” or start with one of the example prompts.",
   },
   {
     id: "refine-after-generating",
-    question: "Can I refine an image after generating it?",
+    question: "Can I edit a finished image?",
     answer:
-      "Yes. After an image completes, send a follow-up instruction in the workspace. It stays inside the same conversation context and references your selected owned artifact so you can tweak props, lighting, or composition.",
+      "Yes. Select a take and describe your changes in the same conversation. You can adjust the lighting, move a prop or try a different composition.",
   },
   {
     id: "why-approval",
-    question: "Why does the agent ask for approval?",
+    question: "Why do I need to approve a generation?",
     answer:
-      "Media generation consumes provider credits. Live mode enforces review before generating so you can inspect the proposed operation, endpoint model name, and available estimated cost before deciding to approve or decline. Note that approval checks are guardrails rather than guaranteed account-level spend caps.",
+      "Live generation uses credits. Before you approve, you can review the action, model and estimated cost when available. Approval does not set an account spending limit.",
   },
   {
     id: "revisit-earlier-takes",
     question: "Can I revisit earlier takes?",
     answer:
-      "Yes, within your active session. Every completed image generated in the conversation stays selectable in the take strip alongside its metadata and full-size preview. Cross-device persistent library storage is not part of the current version.",
+      "Yes. Select any completed take in your active session to view it full size. Takes are not saved to a cross-device library.",
   },
   {
     id: "generate-videos",
-    question: "Does the studio currently generate videos?",
+    question: "Can I generate videos?",
     answer:
-      "No. The current version is focused exclusively on still images and conversational image refinement. Video workflows, audio, 3D generation, and reference file uploads are intentionally deferred to future iterations.",
+      "Not yet. The motion clips are examples from Pexels. Video generation is planned for V2.",
   },
   {
     id: "operation-fails",
-    question: "What happens if an operation fails?",
+    question: "What if generation fails?",
     answer:
-      "Errors surface clearly without falsely reporting success. Any previously completed or partial image artifacts remain preserved, and interrupted submissions reuse their original idempotency key for safe retry. If server recovery state is unavailable after an unrecoverable reset, the app pauses and requires deliberate action before starting again.",
+      "Check the error message for the next step. Completed and partial images stay in the conversation. If the studio cannot recover a request, it asks before starting again.",
   },
 ];
