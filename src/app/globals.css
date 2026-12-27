@@ -17,13 +17,16 @@
   --color-primary-container: #8C2D19;
   --color-on-primary-container: #FFA997;
 
-  /* unrendered. immersive hero tokens (Phase 1 reconstruction) */
-  --color-hero-bg: #F7F5EF;
-  --color-hero-ink: #313D37;
-  --color-hero-accent: #A3472C;
-  --color-hero-accent-hover: #8B3B24;
-  --color-hero-surface: #FFFFFF;
-  --color-hero-border: #D8D4CB;
+  /* unrendered. immersive hero tokens (Phase 1 reconstruction — warm butter-parchment & indigo) */
+  --color-hero-bg: #FBF2D5;
+  --color-hero-ink: #353D6A;
+  --color-hero-accent: #88401D;
+  --color-hero-accent-hover: #723416;
+  --color-hero-active: #D25E28;
+  --color-hero-surface: #F0E5C4;
+  --color-hero-surface-secondary: #E5D7B2;
+  --color-hero-surface-secondary-hover: #D9C9A0;
+  --color-hero-border: #E2D5AF;
   --color-secondary: #356476;
   --color-on-secondary: #FFFFFF;
   --color-secondary-container: #BAEAFE;

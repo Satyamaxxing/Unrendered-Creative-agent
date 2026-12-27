@@ -8,8 +8,8 @@
  * https://21st.dev/@movin/components/particle-agent
  *
  * Adaptations for unrendered. Phase 1:
- * - Light ivory (#F7F5EF) / graphite-sage (#313D37) theme with optional subtle
- *   terracotta (#A3472C) warmth on active cursor/thinking accents.
+ * - Warm yellow-cream (#FBF2D5) / indigo (#353D6A) theme with subtle rust-orange
+ *   (#D25E28) warmth strictly on active cursor/thinking accents.
  * - Transparent WebGL canvas (zero rectangular frame) with calibrated alpha so
  *   overlapping dark grains sculpt a calm, airy silhouette rather than a blob.
  * - Always `pointer-events-none` with passive window pointer tracking while
@@ -309,8 +309,8 @@ uniform float uHugGain;
 const vec2 EYE = vec2(${EYE.x.toFixed(3)}, ${EYE.y.toFixed(3)});
 const vec2 EYE_HALF = vec2(${EYE.halfWidth.toFixed(3)}, ${EYE.halfHeight.toFixed(3)});
 
-const vec3 INK_GRAPHITE = vec3(0.1922, 0.2392, 0.2157);   // #313D37
-const vec3 INK_TERRACOTTA = vec3(0.6392, 0.2784, 0.1725); // #A3472C
+const vec3 INK_INDIGO = vec3(0.2078, 0.2392, 0.4157); // #353D6A
+const vec3 INK_ACCENT = vec3(0.8235, 0.3686, 0.1569); // #D25E28
 
 float hash(float n) {
   return fract(sin(n * 12.9898) * 43758.5453);
@@ -666,7 +666,7 @@ void main() {
   light *= fade;
   light *= mix(0.08, 1.0, smoothstep(-0.2, 0.15, facing));
 
-  // Hem dissolve: chest fades effortlessly into #F7F5EF before the mesh stops.
+  // Hem dissolve: chest fades effortlessly into #FBF2D5 before the mesh stops.
   float hemY = mix(aPos.y, mix(tubeP.y, hand.y, isHand), isLimb);
   float hem = smoothstep(-0.98, -0.26, hemY);
   hem = mix(hem, smoothstep(-0.92, -0.62, hemY), uRows);
@@ -704,10 +704,10 @@ void main() {
   float deep = step(core4.x, screen.x) * step(screen.x, core4.z) * step(core4.w, screen.y) * step(screen.y, core4.y);
   light *= 1.0 - mix(inside * uOccOn.x * (1.0 - hugW), deep * armC.z, isLimb);
 
-  // Light theme: pure graphite-sage #313D37 at rest; a faint terracotta warmth
+  // Light theme: pure indigo #353D6A at rest; a faint #D25E28 accent warmth
   // only along active thinking streak peaks or close cursor proximity.
   float accentMix = clamp(uThink * thinkGlow * 0.42 + near * 0.18, 0.0, 0.36);
-  vec3 lightInk = mix(INK_GRAPHITE, INK_TERRACOTTA, accentMix);
+  vec3 lightInk = mix(INK_INDIGO, INK_ACCENT, accentMix);
   vec3 darkInk = mix(vec3(1.0), vec3(1.0, 0.72, 0.44), armC.y * isHand);
   vColor = mix(darkInk, lightInk, uLightTheme);
 
@@ -1276,7 +1276,7 @@ function createFigure(
 
 /**
  * Deterministic stippled SVG silhouette shown when WebGL is unavailable or its
- * context is lost, preserving the serene editorial presence on #F7F5EF.
+ * context is lost, preserving the serene indigo presence on #FBF2D5.
  */
 function StaticBustFallback() {
   const dots: Array<{ cx: number; cy: number; r: number; opacity: number }> = [];
@@ -1310,9 +1310,9 @@ function StaticBustFallback() {
     >
       <defs>
         <linearGradient id="unrendered-bust-fade" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#313D37" stopOpacity="0.92" />
-          <stop offset="68%" stopColor="#313D37" stopOpacity="0.72" />
-          <stop offset="100%" stopColor="#313D37" stopOpacity="0" />
+          <stop offset="0%" stopColor="#353D6A" stopOpacity="0.92" />
+          <stop offset="68%" stopColor="#353D6A" stopOpacity="0.72" />
+          <stop offset="100%" stopColor="#353D6A" stopOpacity="0" />
         </linearGradient>
       </defs>
       <g fill="url(#unrendered-bust-fade)">
@@ -1374,7 +1374,7 @@ const UNITS_PER_SLOT = 2.25;
 export interface ParticleAgentProps {
   /** Real application-driven agent state. Changes cross-fade smoothly. */
   state?: ParticleAgentState;
-  /** Color theme; defaults to "light" (#313D37 graphite-sage on ivory). */
+  /** Color theme; defaults to "light" (#353D6A indigo on warm parchment). */
   theme?: "light" | "dark";
   /** Loudness 0..1 for the "voice" state. */
   level?: number;

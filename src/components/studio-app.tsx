@@ -1115,7 +1115,7 @@ export function StudioApp({ authEnabled = false }: { authEnabled?: boolean } = {
           className={
             inWorkspace
               ? "font-label text-[12px] leading-4 text-on-surface-variant"
-              : "font-mono text-[11px] leading-4 text-hero-ink/45"
+              : "font-mono text-[11px] leading-4 text-hero-ink/75"
           }
         >
           {inWorkspace

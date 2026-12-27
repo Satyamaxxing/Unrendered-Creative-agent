@@ -60,7 +60,7 @@ export function StudioHeader({
           disabled={disableNewSession}
           className={
             isHero
-              ? "flex items-center gap-1.5 sm:gap-2 text-hero-ink rounded-sm transition-opacity duration-150 hover:opacity-80 disabled:opacity-60 cursor-pointer shrink-0"
+              ? "flex items-center gap-1.5 sm:gap-2 text-hero-ink rounded-sm transition-opacity duration-150 hover:opacity-80 focus-visible:outline-hero-active disabled:opacity-60 cursor-pointer shrink-0"
               : "flex items-center gap-2 text-on-surface rounded-sm transition-opacity duration-150 hover:opacity-85 disabled:opacity-60 cursor-pointer"
           }
         >
@@ -73,7 +73,7 @@ export function StudioHeader({
             }
           >
             {BRAND_NAME.replace(/\.$/, "")}
-            <span className={isHero ? "text-hero-accent" : "text-primary"}>.</span>
+            <span className={isHero ? "text-hero-active" : "text-primary"}>.</span>
           </span>
         </button>
 
@@ -84,8 +84,8 @@ export function StudioHeader({
           className={
             isHero
               ? isMock
-                ? "order-3 sm:order-2 sm:ml-auto inline-flex items-center justify-center w-full sm:w-auto px-2.5 py-0.5 sm:py-1 rounded-full bg-hero-surface/55 border border-hero-border/80 font-mono text-[10.5px] sm:text-[11px] leading-4 text-hero-ink/70"
-                : "order-3 sm:order-2 sm:ml-auto inline-flex items-center justify-center w-full sm:w-auto px-2.5 py-0.5 sm:py-1 rounded-full bg-hero-surface/75 border border-hero-ink/20 font-mono text-[10.5px] sm:text-[11px] leading-4 text-hero-ink"
+                ? "order-3 sm:order-2 sm:ml-auto inline-flex items-center justify-center w-full sm:w-auto px-2.5 py-0.5 sm:py-1 rounded-full bg-hero-surface-secondary/85 border border-hero-border font-mono text-[10.5px] sm:text-[11px] leading-4 text-hero-ink/90"
+                : "order-3 sm:order-2 sm:ml-auto inline-flex items-center justify-center w-full sm:w-auto px-2.5 py-0.5 sm:py-1 rounded-full bg-hero-surface-secondary border border-hero-ink/20 font-mono text-[10.5px] sm:text-[11px] leading-4 text-hero-ink"
               : isMock
                 ? "order-3 sm:order-2 sm:ml-auto inline-flex items-center justify-center w-full sm:w-auto px-3 py-1 rounded-full bg-surface-container-low border border-outline-variant/70 font-mono text-[11px] leading-4 text-on-surface-variant"
                 : "order-3 sm:order-2 sm:ml-auto inline-flex items-center justify-center w-full sm:w-auto px-3 py-1 rounded-full bg-success-container/70 border border-success/25 font-mono text-[11px] leading-4 text-on-success-container"
@@ -101,7 +101,7 @@ export function StudioHeader({
             disabled={disableNewSession}
             className={
               isHero
-                ? "inline-flex items-center justify-center gap-1 sm:gap-1.5 min-h-[34px] sm:min-h-[36px] px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-transparent text-hero-ink border border-hero-border font-label text-[11.5px] sm:text-[12px] font-medium leading-4 tracking-[0.01em] transition-colors duration-150 hover:bg-hero-surface/80 hover:border-hero-ink/35 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
+                ? "inline-flex items-center justify-center gap-1 sm:gap-1.5 min-h-[34px] sm:min-h-[36px] px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-hero-surface-secondary/90 text-hero-ink border border-hero-border font-label text-[11.5px] sm:text-[12px] font-medium leading-4 tracking-[0.01em] transition-colors duration-150 hover:bg-hero-surface-secondary-hover focus-visible:outline-hero-active disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
                 : "inline-flex items-center justify-center gap-1 px-4 py-2 rounded-full bg-surface-container-low text-on-surface border border-outline-variant font-label text-[12px] font-medium leading-4 tracking-[0.01em] transition-colors duration-120 hover:bg-surface-container disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             }
           >
@@ -115,7 +115,7 @@ export function StudioHeader({
               disabled={disableSignOut}
               className={
                 isHero
-                  ? "inline-flex items-center justify-center min-h-[34px] sm:min-h-[36px] px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-full bg-transparent text-hero-ink/70 font-label text-[11.5px] sm:text-[12px] font-medium leading-4 tracking-[0.01em] transition-colors duration-150 hover:text-hero-ink disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
+                  ? "inline-flex items-center justify-center min-h-[34px] sm:min-h-[36px] px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-full bg-transparent text-hero-ink/85 font-label text-[11.5px] sm:text-[12px] font-medium leading-4 tracking-[0.01em] transition-colors duration-150 hover:text-hero-ink hover:bg-hero-surface-secondary/50 focus-visible:outline-hero-active disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
                   : "inline-flex items-center justify-center px-3.5 py-2 rounded-full bg-transparent text-on-surface-variant border border-outline-variant/80 font-label text-[12px] font-medium leading-4 tracking-[0.01em] transition-colors duration-120 hover:bg-surface-container hover:text-on-surface disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               }
             >
