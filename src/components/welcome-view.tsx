@@ -251,6 +251,11 @@ export function WelcomeView({
 
       {/* 1. Existing interactive hero — users can create immediately without scrolling */}
       <div className="relative w-full min-h-[calc(100svh-120px)] md:min-h-[calc(100svh-72px)] flex flex-col justify-center pb-8 md:pb-10 pt-2 md:pt-0">
+        {/* Share the stage's top edge without joining the moving canvas layer. */}
+        <div aria-hidden="true" className="relative h-0 pointer-events-none">
+          <div className="hero-artwork absolute inset-x-0 mx-auto h-[244px] sm:h-[304px] md:h-[369px] lg:h-[417px]" />
+        </div>
+
         {/* Full-viewport particle canvas (behind header & hero) so arrival dust never reveals a box edge */}
         <div
           ref={parallaxStageRef}
@@ -276,7 +281,7 @@ export function WelcomeView({
               <div
                 ref={figureAnchorRef}
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 mx-auto h-[90%] sm:h-[92%] md:h-[94%] w-full max-w-[580px]"
+                className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-[73%] lg:h-[78%] w-full max-w-[580px]"
               />
 
               {/* Desktop flanking editorial typography */}

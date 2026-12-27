@@ -155,6 +155,41 @@ details[open] > .unrendered-faq-body {
   }
 }
 
+.hero-artwork {
+  width: min(100%, 640px);
+  background: url("/images/unrendered-hero-artwork.webp") center / 100% 100% no-repeat;
+  opacity: 0.72;
+  mask-image:
+    radial-gradient(ellipse 25% 38% at 50% 56%, transparent 60%, black),
+    linear-gradient(to right, transparent, black 13% 87%, transparent),
+    linear-gradient(transparent, black 12% 85%, transparent);
+  mask-composite: intersect;
+}
+
+@media (min-width: 48rem) {
+  .hero-artwork {
+    /* Match the space reserved for the flanking headlines at each type size. */
+    width: min(100% - var(--headline-space, 440px), 960px);
+    opacity: 0.85;
+  }
+}
+
+@media (min-width: 64rem) {
+  .hero-artwork {
+    --headline-space: 610px;
+    top: clamp(-64px, 240px - 33svh, 0px);
+    height: clamp(417px, 177px + 33svh, 481px);
+  }
+}
+
+@media (min-width: 80rem) {
+  .hero-artwork { --headline-space: 740px; }
+}
+
+@media (min-width: 96rem) {
+  .hero-artwork { --headline-space: 900px; }
+}
+
 /* Soft editorial focus treatment across interactive controls (layered so Tailwind focus-visible utilities can opt out inside composite inputs) */
 @layer base {
   html {
