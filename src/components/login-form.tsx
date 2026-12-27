@@ -60,8 +60,8 @@ export function LoginForm() {
   return (
     <div className="min-h-screen flex flex-col justify-between bg-surface text-on-surface px-4">
       <header className="w-full max-w-md mx-auto pt-8 flex items-center justify-center gap-2">
-        <UnrenderedMark className="h-[24px] w-auto shrink-0" />
-        <span className="font-headline text-[21px] leading-6 font-medium tracking-[-0.02em] text-on-surface">
+        <UnrenderedMark className="h-[32px] w-auto shrink-0" />
+        <span className="font-headline text-[22px] leading-6 font-medium tracking-[-0.02em] text-on-surface">
           {BRAND_NAME.replace(/\.$/, "")}
           <span className="text-primary">.</span>
         </span>
