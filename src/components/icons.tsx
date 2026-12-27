@@ -165,3 +165,22 @@ export function BrokenImageIcon({ className = "w-5 h-5", ...props }: IconProps) 
     </svg>
   );
 }
+
+export function SlidersIcon({ className = "w-4 h-4", ...props }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className={className} {...props}>
+      <path d="M3.5 6h3M10.5 6h6M3.5 14h6M13.5 14h3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <circle cx="8.5" cy="6" r="1.9" stroke="currentColor" strokeWidth="1.5" />
+      <circle cx="11.5" cy="14" r="1.9" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
+export function UserIcon({ className = "w-4 h-4", ...props }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className={className} {...props}>
+      <circle cx="10" cy="7.2" r="3.1" stroke="currentColor" strokeWidth="1.55" />
+      <path d="M4.2 16.2c1.1-2.55 3.25-3.9 5.8-3.9s4.7 1.35 5.8 3.9" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" />
+    </svg>
+  );
+}
