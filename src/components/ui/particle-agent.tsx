@@ -681,7 +681,7 @@ void main() {
   light = mix(light, trail, isRing);
 
   // Calibrate per-grain opacity for overlapping dark ink on ivory.
-  light *= mix(uDensity, uDensity * mix(1.0, 0.86, uLightTheme), surface);
+  light *= mix(uDensity, uDensity * mix(1.0, 0.82, uLightTheme), surface);
 
   float lineLight = mix(0.85, 0.16, glowGrain);
   float ringLight = 0.42 + 0.2 * sin(uTime * 2.2 + along * 18.0);
@@ -711,7 +711,7 @@ void main() {
   vec3 darkInk = mix(vec3(1.0), vec3(1.0, 0.72, 0.44), armC.y * isHand);
   vColor = mix(darkInk, lightInk, uLightTheme);
 
-  float sizeScale = mix(0.0052, 0.0051, uLightTheme);
+  float sizeScale = mix(0.0052, 0.0064, uLightTheme);
   float bodySize = max(1.0, uSize * sizeScale * (0.82 + 0.62 * light) * persp * (0.72 + 0.52 * aSeed.y) * (1.0 + isRing * (1.0 + 3.0 * isDisc)));
   float fxSize = uDpr * (1.0 + 0.8 * aSeed.y);
   gl_PointSize = mix(bodySize, max(bodySize, fxSize), isHand * max(max(lineW, ringW), dusty));
