@@ -77,18 +77,23 @@ export function TakeComparison() {
 
       {/* Comparison viewport */}
       <div
+        key={activeTab === "compare" ? "compare" : "single-hidden"}
         id="showcase-panel-compare"
         role="tabpanel"
         aria-labelledby="showcase-tab-compare"
         hidden={activeTab !== "compare"}
-        className={activeTab === "compare" ? "grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8" : "hidden"}
+        className={
+          activeTab === "compare"
+            ? "unrendered-panel-in grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8"
+            : "hidden"
+        }
       >
         {LIVE_TAKE_SHOWCASE.map((take) => (
           <figure
             key={take.id}
             className="flex flex-col gap-3 rounded-[22px] bg-hero-surface border border-hero-border p-4 shadow-[0_14px_38px_-26px_rgba(53,61,106,0.2)]"
           >
-            <div className="overflow-hidden rounded-[14px] bg-hero-surface-secondary aspect-square max-h-[380px] w-full mx-auto">
+            <div className="overflow-hidden rounded-[14px] bg-hero-surface-secondary aspect-square max-h-[460px] 2xl:max-h-[540px] w-full mx-auto">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={take.imageSrc}
@@ -128,17 +133,18 @@ export function TakeComparison() {
       </div>
 
       <figure
+        key={activeTab === "compare" ? "single-hidden" : focusedTake.id}
         id={`showcase-panel-${focusedTake.id}`}
         role="tabpanel"
         aria-labelledby={`showcase-tab-${focusedTake.id}`}
         hidden={activeTab === "compare"}
         className={
           activeTab !== "compare"
-            ? "grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-6 lg:gap-10 items-center rounded-[24px] bg-hero-surface border border-hero-border p-5 sm:p-6 shadow-[0_14px_38px_-26px_rgba(53,61,106,0.2)]"
+            ? "unrendered-panel-in grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-6 lg:gap-10 items-center rounded-[24px] bg-hero-surface border border-hero-border p-5 sm:p-6 shadow-[0_14px_38px_-26px_rgba(53,61,106,0.2)]"
             : "hidden"
         }
       >
-        <div className="overflow-hidden rounded-[16px] bg-hero-surface-secondary aspect-square max-h-[420px] w-full mx-auto">
+        <div className="overflow-hidden rounded-[16px] bg-hero-surface-secondary aspect-square max-h-[480px] 2xl:max-h-[560px] w-full mx-auto">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={focusedTake.imageSrc}
