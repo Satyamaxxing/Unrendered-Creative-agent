@@ -1047,6 +1047,9 @@ export function StudioApp({ authEnabled = false }: { authEnabled?: boolean } = {
         variant={inWorkspace ? "default" : "hero"}
         mode={mode}
         liveVerified={liveVerified}
+        sessionReady={sessionReady}
+        mockScenario={mockScenario}
+        onMockScenarioChange={setMockScenario}
         onNewSession={handleNewSession}
         authEnabled={authEnabled}
         onSignOut={() => void handleSignOut()}
