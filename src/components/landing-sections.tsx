@@ -287,9 +287,6 @@ export function LandingSections({
             <RevealOnScroll key={entry.id} delayMs={idx * 40}>
               <div className="h-full flex flex-col justify-between gap-5 py-8 md:py-10 md:pr-8 border-b border-hero-border">
                 <div className="flex flex-col gap-3">
-                  <span className="font-mono text-[14px] tracking-widest text-hero-accent">
-                    0{idx + 1}
-                  </span>
                   <h3 className="font-display text-[27px] lg:text-[30px] leading-[1.16] tracking-[-0.02em] font-medium text-hero-ink">
                     {entry.title}
                   </h3>
