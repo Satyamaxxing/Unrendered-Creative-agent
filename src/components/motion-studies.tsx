@@ -1,46 +1,142 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { CREATIVE_COLLECTION } from "@/lib/client/landing-content";
 import styles from "./motion-studies.module.css";
 
-const studies = [
-  { id: "botanical-serum", title: "Botanical light", move: "Slow push-in", style: styles.push },
-  { id: "pourover-set", title: "Morning ritual", move: "Pan right", style: styles.right },
-  { id: "brass-lamp", title: "Brushed brass", move: "Pan left", style: styles.left },
-  { id: "editorial-dusk", title: "Last light", move: "Slow pull-back", style: styles.pull },
+const references = [
+  {
+    id: "shore",
+    title: "Sea breeze",
+    category: "Lifestyle",
+    description: "A woman brushes windblown hair away from her face by the sea.",
+  },
+  {
+    id: "portrait",
+    title: "In conversation",
+    category: "Portrait",
+    description: "A man smiles and gestures as he speaks to the camera.",
+  },
+  {
+    id: "serum",
+    title: "Skin ritual",
+    category: "Beauty",
+    description: "A woman massages serum into her cheek and smiles.",
+  },
+  {
+    id: "coffee",
+    title: "Pour over",
+    category: "Craft",
+    description: "A barista moves a red coffee dripper over a glass.",
+  },
 ];
 
-export function MotionStudies() {
-  const [active, setActive] = useState<string | null>(null);
-  const [reduced, setReduced] = useState(false);
-  const gallery = useRef<HTMLDivElement>(null);
+function MotionCard({ clip }: { clip: (typeof references)[number] }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const hoverTimer = useRef<number | undefined>(undefined);
+  const hovering = useRef(false);
+  const [playing, setPlaying] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const poster = `/motion/${clip.id}.webp`;
 
   useEffect(() => {
+    const player = video.current!;
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    function update() {
-      setReduced(preference.matches);
-      setActive(null);
+    function stop() {
+      window.clearTimeout(hoverTimer.current);
+      player.pause();
     }
-    update();
-    preference.addEventListener("change", update);
-    return () => preference.removeEventListener("change", update);
+    function checkVisibility() {
+      if (document.hidden) stop();
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) stop();
+    });
+    observer.observe(player);
+    preference.addEventListener("change", stop);
+    document.addEventListener("visibilitychange", checkVisibility);
+    return () => {
+      stop();
+      observer.disconnect();
+      preference.removeEventListener("change", stop);
+      document.removeEventListener("visibilitychange", checkVisibility);
+    };
   }, []);
 
-  useEffect(() => {
-    if (!active || reduced) return;
-    const frame = gallery.current?.querySelector("[data-playing=true]");
-    if (!frame) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry?.isIntersecting) {
-        setActive(current => current === active ? null : current);
-      }
+  function play() {
+    const player = video.current!;
+    setFailed(false);
+    player.play().catch((error: DOMException) => {
+      // Leaving a card while its first frame loads interrupts play().
+      if (error.name !== "AbortError") setFailed(true);
     });
-    observer.observe(frame);
-    return () => observer.disconnect();
-  }, [active, reduced]);
+  }
 
+  return (
+    <figure className={styles.card} style={{ backgroundImage: `url(${poster})` }}>
+      <video
+        ref={video}
+        src={`/motion/${clip.id}.mp4`}
+        poster={poster}
+        width={540}
+        height={960}
+        preload="none"
+        muted
+        playsInline
+        aria-hidden="true"
+        className={playing ? "opacity-100" : "opacity-0"}
+        onPlaying={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onEnded={() => setPlaying(false)}
+      />
+      <button
+        type="button"
+        aria-label={`${playing ? "Pause" : "Play"} ${clip.title}`}
+        aria-describedby={`description-${clip.id}`}
+        className={styles.control}
+        onPointerEnter={(event) => {
+          if (
+            event.pointerType !== "mouse" ||
+            !video.current?.paused ||
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ) return;
+          // A quick click should start playback, not pause a just-started hover.
+          hoverTimer.current = window.setTimeout(() => {
+            hovering.current = true;
+            play();
+          }, 250);
+        }}
+        onPointerLeave={() => {
+          window.clearTimeout(hoverTimer.current);
+          if (hovering.current) video.current?.pause();
+          hovering.current = false;
+        }}
+        onClick={() => {
+          window.clearTimeout(hoverTimer.current);
+          hovering.current = false;
+          if (video.current?.paused) play();
+          else video.current?.pause();
+        }}
+      >
+        <span aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+            <path d={playing ? "M3 2h4v12H3zM9 2h4v12H9z" : "M4 1 15 8 4 15Z"} />
+          </svg>
+        </span>
+      </button>
+      <figcaption className={styles.caption}>
+        <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.12em]">
+          {clip.category}
+        </span>
+        <h3 className="font-display">{clip.title}</h3>
+        <span id={`description-${clip.id}`} className="sr-only">{clip.description}</span>
+        {failed && <span role="status">Playback unavailable. Try again.</span>}
+      </figcaption>
+    </figure>
+  );
+}
+
+export function MotionStudies() {
+  const current = useRef<HTMLVideoElement | null>(null);
   return (
     <section
       id="motion"
@@ -50,56 +146,26 @@ export function MotionStudies() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-6">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-hero-accent mb-2">
-            Illustrative motion studies
+            Illustrative motion references
           </p>
           <h2 id="motion-heading" className="font-display text-[30px] sm:text-4xl md:text-[42px] leading-[1.12] tracking-[-0.025em] font-medium">
             Imagination in motion.
           </h2>
         </div>
         <p className="font-body text-sm leading-5 max-w-[42ch] md:text-right">
-          These previews animate still images. AI video generation is planned for V2.
+          These silent clips come from Pexels. Video generation in unrendered. is planned for V2.
         </p>
       </div>
-      {reduced && <p className="mb-4 text-sm">Reduced motion is on. Switch between still frames to compare the framing.</p>}
-      <div ref={gallery} className="grid md:grid-cols-2 gap-5">
-        {studies.map(({ id, title, move, style }, index) => {
-          const item = CREATIVE_COLLECTION.find(image => image.id === id);
-          if (!item) return null;
-          const selected = active === id;
-          const action = reduced
-            ? selected ? "First frame" : "Last frame"
-            : selected ? "Pause" : "Play";
-          return (
-            <figure key={id} data-playing={selected} className="relative isolate overflow-hidden rounded-[20px] aspect-[3/2] sm:aspect-video bg-hero-surface">
-              <Image
-                fill
-                src={item.imageSrc}
-                alt={item.imageAlt}
-                sizes="(min-width: 1846px) 720px, (min-width: 1024px) 39vw, (min-width: 768px) 43vw, 100vw"
-                className={`object-cover ${styles.frame} ${style}`}
-              />
-              <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-4 lg:p-6 pt-16 lg:pt-20 bg-linear-to-t from-black/80 via-black/40 to-transparent text-white">
-                <div>
-                  <p className="font-mono text-[11px] uppercase tracking-widest">0{index + 1} / {move}</p>
-                  <h3 className="font-display text-xl lg:text-2xl leading-tight mt-1">{title}</h3>
-                </div>
-                <button
-                  type="button"
-                  aria-label={`${action} — ${title}`}
-                  onClick={() => setActive(selected ? null : id)}
-                  className="shrink-0 inline-flex items-center justify-center gap-2 rounded-full min-h-11 min-w-11 px-3.5 bg-hero-bg text-hero-accent font-label text-sm font-medium cursor-pointer hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-                >
-                  {!reduced && (
-                    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
-                      <path d={selected ? "M3 2h4v12H3zM9 2h4v12H9z" : "M3 1 15 8 3 15Z"} />
-                    </svg>
-                  )}
-                  {action}
-                </button>
-              </figcaption>
-            </figure>
-          );
-        })}
+      <div
+        className="grid grid-cols-1 min-[320px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5"
+        onPlay={(event) => {
+          const player = event.target;
+          if (!(player instanceof HTMLVideoElement)) return;
+          if (current.current !== player) current.current?.pause();
+          current.current = player;
+        }}
+      >
+        {references.map(clip => <MotionCard key={clip.id} clip={clip} />)}
       </div>
     </section>
   );
