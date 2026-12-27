@@ -38,6 +38,8 @@ export function StudioHeader({
   variant = "default",
 }: StudioHeaderProps) {
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
+  const accountRef = useRef<HTMLDivElement>(null);
+  const accountButtonRef = useRef<HTMLButtonElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
 
   const isMock = mode !== "live";
@@ -57,25 +59,26 @@ export function StudioHeader({
   useEffect(() => {
     if (!openMenu) return;
 
-    function handlePointerDown(event: MouseEvent) {
-      if (
-        actionsRef.current &&
-        !actionsRef.current.contains(event.target as Node)
-      ) {
+    function handlePointerDown(event: PointerEvent) {
+      const boundary = openMenu === "account" ? accountRef.current : actionsRef.current;
+      if (boundary && !boundary.contains(event.target as Node)) {
         setOpenMenu(null);
       }
     }
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        if (openMenu === "account" && accountRef.current?.contains(document.activeElement)) {
+          accountButtonRef.current?.focus();
+        }
         setOpenMenu(null);
       }
     }
 
-    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("pointerdown", handlePointerDown);
     document.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [openMenu]);
@@ -331,9 +334,12 @@ export function StudioHeader({
               </button>
 
               {/* Circular account avatar button & popover */}
-              <div className="relative">
+              <div className="relative" ref={accountRef} onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) setOpenMenu(menu => menu === "account" ? null : menu);
+              }}>
                 <button
                   type="button"
+                  ref={accountButtonRef}
                   aria-label="Account and session menu"
                   aria-expanded={openMenu === "account"}
                   aria-controls="account-menu-popover"
@@ -350,50 +356,40 @@ export function StudioHeader({
                 {openMenu === "account" ? (
                   <div
                     id="account-menu-popover"
-                    role="menu"
-                    aria-label="Account menu"
-                    className="absolute right-0 mt-2.5 w-[240px] rounded-[18px] bg-hero-bg border border-hero-border p-3 shadow-[0_18px_44px_-18px_rgba(53,61,106,0.32)] flex flex-col gap-2 z-40"
+                    className="fixed inset-x-4 mt-2.5 sm:absolute sm:inset-x-auto sm:right-0 sm:w-[240px] rounded-[18px] bg-hero-bg border border-hero-border p-3 shadow-[0_18px_44px_-18px_rgba(53,61,106,0.32)] flex flex-col gap-2 z-40"
                   >
-                    <div className="px-2 py-1 flex flex-col gap-0.5">
-                      <span className="font-title text-[13.5px] font-medium text-hero-ink">
-                        {authEnabled ? "Reviewer session" : "Local session"}
+                    <div className="flex items-center gap-3 px-2 py-2">
+                      <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-hero-surface-secondary text-hero-ink">
+                        <UserIcon className="size-[18px]" />
                       </span>
-                      <span className="font-body text-[11.5px] leading-4 text-hero-ink/75">
-                        {authEnabled
-                          ? "Signed cookie · Expires after 8h"
-                          : "Local preview · No sign-in required"}
-                      </span>
+                      <div className="flex flex-col gap-0.5">
+                        <span className="font-title text-[15px] font-medium text-hero-ink">
+                          {authEnabled ? "Reviewer" : "Local session"}
+                        </span>
+                        <span className="font-body text-[12px] leading-4 text-hero-ink/75">
+                          {authEnabled ? "Private studio access" : "Local preview"}
+                        </span>
+                      </div>
                     </div>
 
-                    <div className="pt-1.5 border-t border-hero-border flex flex-col gap-1">
-                      <button
-                        type="button"
-                        role="menuitem"
-                        disabled={disableNewSession}
-                        onClick={() => {
-                          setOpenMenu(null);
-                          onNewSession();
-                        }}
-                        className="w-full text-left px-2.5 py-2 rounded-[10px] font-label text-[13px] font-medium text-hero-ink transition-colors duration-150 hover:bg-hero-surface-secondary focus-visible:outline-hero-active disabled:opacity-50 cursor-pointer"
-                      >
-                        Start new session
-                      </button>
-
-                      {authEnabled && onSignOut ? (
+                    {authEnabled && onSignOut ? (
+                      <div className="border-t border-hero-border pt-2">
                         <button
                           type="button"
-                          role="menuitem"
                           disabled={disableSignOut}
                           onClick={() => {
                             setOpenMenu(null);
                             onSignOut();
                           }}
-                          className="w-full text-left px-2.5 py-2 rounded-[10px] font-label text-[13px] font-medium text-hero-accent transition-colors duration-150 hover:bg-hero-surface-secondary focus-visible:outline-hero-active disabled:opacity-50 cursor-pointer"
+                          className="flex w-full items-center gap-2 text-left px-2.5 py-2 rounded-[10px] font-label text-[13px] font-medium text-hero-accent transition-colors duration-150 hover:bg-hero-surface-secondary focus-visible:outline-hero-active disabled:opacity-50 cursor-pointer"
                         >
+                          <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M10 4H5v16h5m4-12 4 4-4 4m4-4H9" />
+                          </svg>
                           {disableSignOut ? "Signing out…" : "Sign out"}
                         </button>
-                      ) : null}
-                    </div>
+                      </div>
+                    ) : null}
                   </div>
                 ) : null}
               </div>
