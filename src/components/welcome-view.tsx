@@ -280,10 +280,10 @@ export function WelcomeView({
               />
 
               {/* Desktop flanking editorial typography */}
-              <div className="relative z-10 hidden md:grid w-full grid-cols-[minmax(0,1fr)_minmax(320px,480px)_minmax(0,1fr)] items-center gap-6 lg:gap-10 pointer-events-none">
+              <div className="relative z-10 hidden md:grid w-full grid-cols-[minmax(0,1fr)_minmax(280px,400px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_minmax(360px,440px)_minmax(0,1fr)] items-center gap-5 lg:gap-8 xl:gap-10 pointer-events-none">
                 <p
                   ref={parallaxLeftRef}
-                  className="font-display text-[22px] lg:text-[26px] leading-[1.18] tracking-[-0.025em] font-medium text-hero-ink justify-self-end text-right lg:text-left lg:justify-self-start lg:pl-8 xl:pl-14 will-change-[transform,opacity]"
+                  className="font-display text-[24px] lg:text-[32px] xl:text-[38px] 2xl:text-[44px] leading-[1.1] tracking-[-0.03em] font-medium text-hero-ink justify-self-end text-right lg:text-left lg:justify-self-start lg:pl-4 xl:pl-6 2xl:pl-12 will-change-[transform,opacity]"
                 >
                   <span className="block whitespace-nowrap">Imagined by you.</span>
                   <span className="block whitespace-nowrap text-hero-ink/75">Rendered by AI.</span>
@@ -293,7 +293,7 @@ export function WelcomeView({
 
                 <p
                   ref={parallaxRightRef}
-                  className="font-display text-[22px] lg:text-[26px] leading-[1.18] tracking-[-0.025em] font-medium text-hero-ink max-w-[13ch] justify-self-start lg:justify-self-end text-left lg:text-right lg:pr-8 xl:pr-14 will-change-[transform,opacity]"
+                  className="font-display text-[24px] lg:text-[32px] xl:text-[38px] 2xl:text-[44px] leading-[1.1] tracking-[-0.03em] font-medium text-hero-ink max-w-[12ch] justify-self-start lg:justify-self-end text-left lg:text-right lg:pr-4 xl:pr-6 2xl:pr-12 will-change-[transform,opacity]"
                 >
                   {BRAND_STATEMENT}
                 </p>
