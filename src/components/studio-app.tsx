@@ -1037,9 +1037,10 @@ export function StudioApp({ authEnabled = false }: { authEnabled?: boolean } = {
 
   return (
     <div
+      data-studio-workspace={inWorkspace ? "" : undefined}
       className={
         inWorkspace
-          ? "min-h-screen flex flex-col justify-between bg-surface text-on-surface"
+          ? "min-h-screen flex flex-col justify-between bg-hero-bg text-hero-ink"
           : "min-h-svh flex flex-col justify-between bg-hero-bg text-hero-ink overflow-x-clip"
       }
     >
@@ -1108,8 +1109,8 @@ export function StudioApp({ authEnabled = false }: { authEnabled?: boolean } = {
       )}
 
       {inWorkspace ? (
-        <footer className="w-full py-4 px-4 md:px-8 text-center">
-          <span className="font-label text-[12px] leading-4 text-on-surface-variant">
+        <footer className="w-full py-5 px-4 md:px-8 text-center border-t border-hero-border">
+          <span className="font-label text-[12px] leading-5 text-hero-ink/85">
             {BRAND_STATEMENT} · Powered by fal Agent SDK
           </span>
         </footer>

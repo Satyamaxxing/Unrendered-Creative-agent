@@ -54,19 +54,19 @@ export function LightboxModal({
       aria-modal="true"
       aria-label={`Full-size preview of Take ${take.takeNumber}`}
       onClick={onClose}
-      className="fixed inset-0 z-50 bg-inverse-surface/90 flex items-center justify-center p-4 md:p-8"
+      className="fixed inset-0 z-50 bg-hero-ink/85 flex items-center justify-center p-4 md:p-8"
     >
       <div
         onClick={(event) => event.stopPropagation()}
-        className="max-w-5xl w-full flex flex-col gap-4"
+        className="max-w-5xl w-full max-h-[calc(100dvh-2rem)] overflow-auto rounded-[22px] border border-hero-border bg-hero-bg p-4 md:p-6 flex flex-col gap-4"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 text-inverse-on-surface">
-          <div className="flex items-baseline gap-3">
-            <span className="font-title text-[16px] font-semibold">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-hero-ink">
+          <div className="flex flex-wrap items-baseline gap-3">
+            <span className="font-display text-[23px] font-medium">
               Take {take.takeNumber}
             </span>
             {meta ? (
-              <span className="font-mono text-[12px] text-inverse-on-surface/75">
+              <span className="font-mono text-[12px] text-hero-ink/85">
                 {meta}
               </span>
             ) : null}
@@ -77,7 +77,7 @@ export function LightboxModal({
               <a
                 href={downloadAction.href}
                 download={downloadAction.filename ?? undefined}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-lowest/15 text-inverse-on-surface font-label text-[12px] font-medium hover:bg-surface-container-lowest/25 transition-colors"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-hero-surface-secondary text-hero-ink font-label text-[12px] font-medium hover:bg-hero-surface-secondary-hover transition-colors"
               >
                 <DownloadIcon className="w-4 h-4" />
                 <span>{downloadAction.label}</span>
@@ -87,7 +87,7 @@ export function LightboxModal({
                 href={downloadAction.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-lowest/15 text-inverse-on-surface font-label text-[12px] font-medium hover:bg-surface-container-lowest/25 transition-colors"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-hero-surface-secondary text-hero-ink font-label text-[12px] font-medium hover:bg-hero-surface-secondary-hover transition-colors"
               >
                 <ExternalLinkIcon className="w-4 h-4" />
                 <span>{downloadAction.label}</span>
@@ -99,7 +99,7 @@ export function LightboxModal({
               type="button"
               onClick={onClose}
               aria-label="Close preview"
-              className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-lowest/15 text-inverse-on-surface hover:bg-surface-container-lowest/25 transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-hero-surface-secondary text-hero-ink hover:bg-hero-surface-secondary-hover transition-colors cursor-pointer"
             >
               <CloseIcon className="w-5 h-5" />
             </button>
@@ -110,7 +110,7 @@ export function LightboxModal({
         <img
           src={take.primaryFile.url}
           alt={`Full-size preview of Take ${take.takeNumber}`}
-          className="w-full max-h-[80vh] object-contain rounded-[16px] bg-surface-container-lowest/5"
+          className="w-full max-h-[76dvh] object-contain rounded-[16px] bg-hero-surface"
         />
       </div>
     </div>

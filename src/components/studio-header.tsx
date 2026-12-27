@@ -93,14 +93,14 @@ export function StudioHeader({
       className={
         isHero
           ? "relative z-30 w-full bg-transparent border-b border-hero-ink/15"
-          : "w-full border-b border-outline-variant/50 bg-surface"
+          : "w-full border-b border-hero-border bg-hero-bg"
       }
     >
       <div
         className={
           isHero
             ? "w-full max-w-[1920px] mx-auto px-4 sm:px-8 md:px-10 lg:px-10 xl:px-12 2xl:px-20 py-3 sm:py-3.5 flex flex-wrap items-center justify-between gap-2 md:gap-3"
-            : "max-w-6xl mx-auto px-4 md:px-8 py-3 md:py-4 flex flex-wrap items-center justify-between gap-2.5 md:gap-3"
+            : "w-full max-w-screen-xl mx-auto px-4 md:px-8 py-3 md:py-4 flex flex-wrap items-center justify-between gap-2.5 md:gap-3"
         }
       >
         <button
@@ -110,25 +110,25 @@ export function StudioHeader({
           className={
             isHero
               ? "flex items-center gap-2 sm:gap-2.5 text-hero-ink rounded-sm transition-opacity duration-150 hover:opacity-80 focus-visible:outline-hero-active disabled:opacity-60 cursor-pointer shrink-0"
-              : "flex items-center gap-2 text-on-surface rounded-sm transition-opacity duration-150 hover:opacity-85 disabled:opacity-60 cursor-pointer"
+              : "flex items-center gap-2 text-hero-ink rounded-sm transition-opacity duration-150 hover:opacity-85 disabled:opacity-60 cursor-pointer"
           }
         >
           <UnrenderedMark
             className={
               isHero
                 ? "h-[26px] sm:h-[38px] w-auto shrink-0"
-                : "h-[28px] w-auto shrink-0"
+                : "h-[28px] sm:h-[34px] w-auto shrink-0"
             }
           />
           <span
             className={
               isHero
                 ? "font-headline text-[19px] sm:text-[26px] leading-7 font-medium tracking-[-0.025em] text-hero-ink"
-                : "font-headline text-[20px] leading-6 font-medium tracking-[-0.02em] text-on-surface"
+                : "font-headline text-[20px] sm:text-[24px] leading-7 font-medium tracking-[-0.025em] text-hero-ink"
             }
           >
             {BRAND_NAME.replace(/\.$/, "")}
-            <span className={isHero ? "text-hero-active" : "text-primary"}>
+            <span className="text-hero-active">
               .
             </span>
           </span>
@@ -403,7 +403,7 @@ export function StudioHeader({
               title={bannerTitle}
               className={
                 isMock
-                  ? "order-3 sm:order-2 sm:ml-auto inline-flex items-center justify-center w-full sm:w-auto px-3 py-1 rounded-full bg-surface-container-low border border-outline-variant/70 font-mono text-[11px] leading-4 text-on-surface-variant"
+                  ? "order-3 sm:order-2 sm:ml-auto inline-flex items-center justify-center w-full sm:w-auto px-3 py-1 rounded-full bg-hero-surface border border-hero-border/70 font-mono text-[11px] leading-4 text-hero-ink/85"
                   : "order-3 sm:order-2 sm:ml-auto inline-flex items-center justify-center w-full sm:w-auto px-3 py-1 rounded-full bg-success-container/70 border border-success/25 font-mono text-[11px] leading-4 text-on-success-container"
               }
             >
@@ -415,7 +415,7 @@ export function StudioHeader({
                 type="button"
                 onClick={onNewSession}
                 disabled={disableNewSession}
-                className="inline-flex items-center justify-center gap-1 px-4 py-2 rounded-full bg-surface-container-low text-on-surface border border-outline-variant font-label text-[12px] font-medium leading-4 tracking-[0.01em] transition-colors duration-120 hover:bg-surface-container disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                className="inline-flex items-center justify-center gap-1 px-4 py-2 min-h-10 rounded-full bg-hero-accent text-on-primary border border-transparent font-label text-[12px] font-medium leading-4 tracking-[0.01em] transition-colors duration-120 hover:bg-hero-accent-hover disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 <PlusIcon className="w-3.5 h-3.5" />
                 <span>New session</span>
@@ -425,7 +425,7 @@ export function StudioHeader({
                   type="button"
                   onClick={onSignOut}
                   disabled={disableSignOut}
-                  className="inline-flex items-center justify-center px-3.5 py-2 rounded-full bg-transparent text-on-surface-variant border border-outline-variant/80 font-label text-[12px] font-medium leading-4 tracking-[0.01em] transition-colors duration-120 hover:bg-surface-container hover:text-on-surface disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  className="inline-flex items-center justify-center px-3.5 py-2 min-h-10 rounded-full bg-transparent text-hero-ink/85 border border-hero-border/80 font-label text-[12px] font-medium leading-4 tracking-[0.01em] transition-colors duration-120 hover:bg-hero-surface-secondary hover:text-hero-ink disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
                   Sign out
                 </button>

@@ -130,14 +130,14 @@ export function WorkspaceView({
   }
 
   return (
-    <main className="flex-1 w-full max-w-6xl mx-auto px-4 md:px-8 py-6 md:py-8 flex flex-col gap-6">
+    <main className="flex-1 w-full max-w-screen-xl mx-auto px-4 md:px-8 py-7 md:py-10 flex flex-col gap-7 md:gap-9">
       {/* Session Title Bar */}
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <div className="flex flex-col gap-1 min-w-0">
-          <h1 className="font-headline text-[24px] leading-[30px] tracking-[-0.25px] font-medium text-on-surface text-balance">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-hero-border pb-5 md:pb-7">
+        <div className="flex flex-col gap-2 min-w-0 max-w-full">
+          <h1 className="font-display text-[26px] md:text-[36px] leading-[1.12] tracking-[-0.025em] font-medium text-hero-ink text-balance break-words">
             {sessionTitle}
           </h1>
-          <span className="font-mono text-[12px] leading-4 text-on-surface-variant">
+          <span className="font-mono text-[12px] leading-4 text-hero-ink/85">
             {takes.length === 0
               ? "Session active · No takes yet"
               : `Session · ${takes.length} ${takes.length === 1 ? "take" : "takes"}`}
@@ -151,7 +151,7 @@ export function WorkspaceView({
         {/* Right on desktop, first on mobile when artwork exists */}
         <section
           aria-label="Artwork stage"
-          className="lg:col-span-7 lg:order-2"
+          className="min-w-0 lg:col-span-7 lg:order-2"
         >
           <ArtworkStage
             takes={takes}
@@ -168,7 +168,7 @@ export function WorkspaceView({
         {/* Left on desktop: Conversation stream, progress, clarifications, errors */}
         <section
           aria-label="Creative conversation"
-          className="lg:col-span-5 lg:order-1 flex flex-col gap-4"
+          className="min-w-0 lg:col-span-5 lg:order-1 flex flex-col gap-4"
         >
           {turns.map((turn) => {
             const resp = turn.response;
@@ -179,8 +179,8 @@ export function WorkspaceView({
 
             return (
               <div key={turn.id} className="flex flex-col gap-3">
-                <div className="self-end max-w-[92%] rounded-[12px] bg-surface-container-high px-4 py-3">
-                  <p className="font-body text-[14px] leading-[21px] text-on-surface whitespace-pre-wrap break-words text-pretty">
+                <div className="self-end max-w-[94%] rounded-[20px] rounded-tr-md border border-hero-border bg-hero-surface-secondary/70 px-4 py-3.5 md:px-5">
+                  <p className="font-body text-[15px] leading-6 text-hero-ink whitespace-pre-wrap break-words text-pretty">
                     {turn.userPrompt}
                   </p>
                 </div>
@@ -190,12 +190,12 @@ export function WorkspaceView({
                   return (
                     <article
                       key={msg.id}
-                      className="rounded-[16px] bg-surface-container-lowest border border-outline-variant/70 p-4 flex flex-col gap-2"
+                      className="rounded-[20px] rounded-tl-md bg-hero-surface/60 border border-hero-border p-4 md:p-5 flex flex-col gap-3"
                     >
                       <header className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5">
-                          <PaletteIcon className="w-4 h-4 text-primary shrink-0" />
-                          <span className="font-label text-[12px] font-medium text-on-surface">
+                          <PaletteIcon className="w-4 h-4 text-hero-accent shrink-0" />
+                          <span className="font-label text-[12px] font-medium text-hero-ink">
                             {msg.isPreApprovalNote
                               ? "Creative agent · pre-approval note"
                               : "Creative agent"}
@@ -218,14 +218,14 @@ export function WorkspaceView({
                       <p
                         className={
                           msg.isPreApprovalNote
-                            ? "font-body text-[13px] leading-[19px] text-on-surface-variant whitespace-pre-wrap break-words text-pretty"
-                            : "font-body text-[14px] leading-[21px] text-on-surface whitespace-pre-wrap break-words text-pretty"
+                            ? "font-body text-[15px] leading-6 text-hero-ink/85 whitespace-pre-wrap break-words text-pretty"
+                            : "font-body text-[15px] leading-6 text-hero-ink whitespace-pre-wrap break-words text-pretty"
                         }
                       >
                         {msg.text}
                       </p>
                       {msg.showCompletionUpdate ? (
-                        <p className="font-body text-[12px] leading-[18px] text-success pt-2 border-t border-outline-variant/40">
+                        <p className="font-body text-[12px] leading-[18px] text-success pt-2 border-t border-hero-border/40">
                           Update: approved and completed
                           {completedModel ? ` using ${completedModel}` : ""}. The finished visual is shown on the stage.
                         </p>
@@ -279,7 +279,7 @@ export function WorkspaceView({
 
           {selectedTake && !isGenerating && pendingInputs.length === 0 && !showPendingSubmission ? (
             <div className="flex flex-col gap-2 pt-1">
-              <span className="font-label text-[12px] font-medium text-on-surface-variant">
+              <span className="font-label text-[12px] font-medium text-hero-ink/85">
                 Quick refinements
               </span>
               <div className="flex flex-wrap gap-2">
@@ -288,7 +288,7 @@ export function WorkspaceView({
                     key={item.id}
                     type="button"
                     onClick={() => handleQuickRefinement(item.instruction)}
-                    className="inline-flex items-center px-3.5 py-2 rounded-full bg-surface-container-lowest text-on-surface border border-outline-variant font-label text-[12px] font-medium transition-colors duration-120 hover:bg-surface-container cursor-pointer"
+                    className="inline-flex items-center px-3.5 py-2 rounded-full bg-hero-bg text-hero-ink border border-hero-border font-label text-[12px] font-medium transition-colors duration-120 hover:bg-hero-surface-secondary cursor-pointer"
                   >
                     {item.label}
                   </button>
@@ -300,7 +300,7 @@ export function WorkspaceView({
       </div>
 
       {/* Docked Refinement Composer */}
-      <div className="w-full max-w-3xl mx-auto pt-2 flex flex-col gap-2">
+      <div className="w-full max-w-4xl mx-auto pt-1 flex flex-col gap-2">
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -308,14 +308,14 @@ export function WorkspaceView({
           }}
           className={
             composerLocked
-              ? "flex items-center gap-2.5 w-full px-4 py-2 rounded-full bg-surface-container-low border border-outline-variant/60 opacity-80"
-              : "flex items-center gap-2.5 w-full px-4 py-2 rounded-full bg-surface-container-lowest border border-outline-variant shadow-[0_4px_16px_-10px_rgba(27,28,26,0.16)] focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/40 transition-colors"
+              ? "flex items-center gap-2.5 w-full px-4 py-2.5 rounded-[24px] bg-hero-surface border border-hero-border"
+              : "flex items-center gap-2.5 w-full px-4 py-2.5 rounded-[24px] bg-hero-surface/50 border border-hero-border shadow-[0_12px_28px_-24px_rgba(53,61,106,0.3)] focus-within:border-hero-accent focus-within:ring-1 focus-within:ring-hero-accent/40 transition-colors"
           }
         >
           <label htmlFor="refinement-prompt" className="sr-only">
             Follow-up instruction
           </label>
-          <EditNoteIcon className="w-[18px] h-[18px] text-on-surface-variant shrink-0" />
+          <EditNoteIcon className="w-[18px] h-[18px] text-hero-ink/85 shrink-0" />
           <textarea
             ref={composerRef}
             id="refinement-prompt"
@@ -333,13 +333,13 @@ export function WorkspaceView({
                     ? `Refine Take ${selectedTake.takeNumber} or describe your next change…`
                     : "Describe a visual or adjustment…"
             }
-            className="flex-1 bg-transparent border-0 p-0 py-1.5 font-body text-[14px] leading-5 text-on-surface placeholder:text-on-surface-variant/85 resize-none focus:outline-none disabled:cursor-not-allowed"
+            className="flex-1 min-w-0 bg-transparent border-0 p-0 py-1.5 font-body text-[14px] leading-5 text-hero-ink placeholder:text-hero-ink/85 resize-none focus:outline-none disabled:cursor-not-allowed"
           />
           <button
             type="submit"
             disabled={!canSubmitFollowUp}
             aria-label="Send follow-up instruction"
-            className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary text-on-primary shrink-0 transition-colors duration-120 hover:bg-primary-container disabled:bg-surface-container-highest disabled:text-on-surface-variant disabled:cursor-not-allowed cursor-pointer"
+            className="inline-flex items-center justify-center size-10 rounded-full bg-hero-accent text-on-primary shrink-0 transition-colors duration-120 hover:bg-hero-accent-hover disabled:bg-hero-surface-secondary disabled:text-hero-ink/85 disabled:cursor-not-allowed cursor-pointer"
           >
             <ArrowUpIcon className="w-4 h-4" />
           </button>
@@ -347,7 +347,7 @@ export function WorkspaceView({
 
         {mode === "mock" ? (
           <div className="flex justify-center">
-            <label className="inline-flex items-center gap-1.5 font-mono text-[11px] text-on-surface-variant">
+            <label className="inline-flex items-center gap-1.5 font-mono text-[11px] text-hero-ink/85">
               <span>Demo scenario for next turn:</span>
               <select
                 aria-label="Mock test scenario for next turn"
@@ -355,7 +355,7 @@ export function WorkspaceView({
                 onChange={(event) =>
                   onMockScenarioChange(event.target.value as MockScenario)
                 }
-                className="rounded-full bg-surface-container-low border border-outline-variant/80 px-2.5 py-1 text-[11px] font-mono text-on-surface focus:outline-none cursor-pointer"
+                className="rounded-full bg-hero-surface border border-hero-border/80 px-2.5 py-1 text-[11px] font-mono text-hero-ink focus-visible:outline-hero-accent cursor-pointer"
               >
                 {MOCK_SCENARIO_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>

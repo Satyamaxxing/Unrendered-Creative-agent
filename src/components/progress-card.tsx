@@ -34,12 +34,12 @@ export function ProgressCard({
   return (
     <article
       aria-live="polite"
-      className="rounded-[16px] bg-surface-container-lowest border border-outline-variant p-5 md:p-6 flex flex-col gap-4"
+      className="rounded-[20px] bg-hero-surface/60 border border-hero-border p-5 md:p-6 flex flex-col gap-4"
     >
       <header className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <HourglassIcon className="w-[18px] h-[18px] text-secondary shrink-0" />
-          <h2 className="font-title text-[15px] font-semibold leading-5 text-on-surface">
+          <h2 className="font-display text-[21px] font-medium leading-6 text-hero-ink">
             Working on Take {takeNumber}
           </h2>
         </div>
@@ -57,7 +57,7 @@ export function ProgressCard({
                 key={activity.id}
                 className={
                   done
-                    ? "flex items-center gap-2.5 rounded-[12px] bg-surface-container-low px-3.5 py-2.5"
+                    ? "flex items-center gap-2.5 rounded-[12px] bg-hero-surface px-3.5 py-2.5"
                     : "flex items-center gap-2.5 rounded-[12px] bg-secondary-container/40 border border-secondary/30 px-3.5 py-2.5"
                 }
               >
@@ -66,7 +66,7 @@ export function ProgressCard({
                 ) : (
                   <HourglassIcon className="w-[18px] h-[18px] text-secondary shrink-0" />
                 )}
-                <span className="font-label text-[12px] font-medium leading-4 text-on-surface">
+                <span className="font-label text-[12px] font-medium leading-4 text-hero-ink">
                   {activity.label}
                 </span>
               </li>
@@ -74,21 +74,21 @@ export function ProgressCard({
           })}
         </ol>
       ) : (
-        <p className="font-body text-[13px] leading-[18px] text-on-surface-variant text-pretty">
+        <p className="font-body text-[13px] leading-[18px] text-hero-ink/85 text-pretty">
           {subtitle}
         </p>
       )}
 
       <div
-        className="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden"
+        className="w-full h-1.5 rounded-full bg-hero-surface-secondary overflow-hidden"
         role="progressbar"
         aria-label={`${label} — indeterminate progress`}
       >
-        <div className="atelier-indeterminate-bar h-full rounded-full bg-secondary" />
+        <div className="atelier-indeterminate-bar h-full rounded-full bg-hero-accent" />
       </div>
 
       {hasPreviousTakes ? (
-        <p className="font-body text-[13px] leading-[18px] text-on-surface-variant">
+        <p className="font-body text-[13px] leading-[18px] text-hero-ink/85">
           Earlier takes remain available while this one finishes.
         </p>
       ) : null}

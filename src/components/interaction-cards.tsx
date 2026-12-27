@@ -45,7 +45,7 @@ export function ClarificationCard({
   }
 
   return (
-    <article className="rounded-[16px] bg-surface-container-lowest border border-outline-variant p-5 md:p-6 flex flex-col gap-5">
+    <article className="rounded-[20px] bg-hero-surface/60 border border-hero-border p-5 md:p-6 flex flex-col gap-5">
       <header className="flex flex-col gap-1.5">
         <div className="flex items-center gap-1.5">
           <HelpCircleIcon className="w-[18px] h-[18px] text-secondary shrink-0" />
@@ -53,10 +53,10 @@ export function ClarificationCard({
             Waiting for input
           </span>
         </div>
-        <h2 className="font-title text-[18px] font-semibold leading-6 tracking-[-0.015em] text-on-surface">
+        <h2 className="font-display text-[22px] font-medium leading-7 tracking-[-0.015em] text-hero-ink">
           Clarify creative direction
         </h2>
-        <p className="font-body text-[13px] leading-[18px] text-on-surface-variant text-pretty">
+        <p className="font-body text-[13px] leading-[18px] text-hero-ink/85 text-pretty">
           {request.prompt}
         </p>
       </header>
@@ -66,10 +66,10 @@ export function ClarificationCard({
           const entry = draft[question.id] ?? { selectedOptionIds: [], text: "" };
           return (
             <fieldset key={question.id} className="flex flex-col gap-2 border-0 p-0 m-0">
-              <legend className="font-label text-[13px] font-medium leading-5 text-on-surface mb-1">
+              <legend className="font-label text-[13px] font-medium leading-5 text-hero-ink mb-1">
                 {idx + 1}. {question.text}
                 {question.multiple ? (
-                  <span className="ml-1.5 font-mono text-[11px] font-normal text-on-surface-variant">
+                  <span className="ml-1.5 font-mono text-[11px] font-normal text-hero-ink/85">
                     (select one or more)
                   </span>
                 ) : null}
@@ -93,8 +93,8 @@ export function ClarificationCard({
                         }}
                         className={
                           selected
-                            ? "inline-flex items-center px-3.5 py-2 rounded-full bg-secondary-container text-on-secondary-container font-label text-[12px] font-medium leading-4 transition-colors duration-120 cursor-pointer disabled:opacity-50"
-                            : "inline-flex items-center px-3.5 py-2 rounded-full bg-surface-container-lowest text-on-surface border border-outline-variant font-label text-[12px] font-medium leading-4 transition-colors duration-120 hover:bg-surface-container cursor-pointer disabled:opacity-50"
+                            ? "inline-flex items-center px-3.5 py-2 rounded-full bg-hero-ink text-hero-bg font-label text-[12px] font-medium leading-4 transition-colors duration-120 cursor-pointer disabled:opacity-50"
+                            : "inline-flex items-center px-3.5 py-2 rounded-full bg-hero-bg text-hero-ink border border-hero-border font-label text-[12px] font-medium leading-4 transition-colors duration-120 hover:bg-hero-surface-secondary cursor-pointer disabled:opacity-50"
                         }
                       >
                         {option.label}
@@ -130,7 +130,7 @@ export function ClarificationCard({
                       }));
                     }}
                     placeholder="Or add a brief note in your own words…"
-                    className="w-full rounded-[12px] bg-surface-container-low border border-outline-variant/80 px-3 py-2 font-body text-[13px] leading-[18px] text-on-surface placeholder:text-on-surface-variant/80 resize-none disabled:opacity-50"
+                    className="w-full rounded-[12px] bg-hero-surface border border-hero-border/80 px-3 py-2 font-body text-[13px] leading-[18px] text-hero-ink placeholder:text-hero-ink/85 resize-none disabled:opacity-50"
                   />
                 </div>
               ) : null}
@@ -150,7 +150,7 @@ export function ClarificationCard({
           type="button"
           onClick={handleSubmit}
           disabled={isSubmitting}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-primary text-on-primary font-label text-[14px] font-medium leading-5 transition-colors duration-120 hover:bg-primary-container disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-hero-accent text-on-primary font-label text-[14px] font-medium leading-5 transition-colors duration-120 hover:bg-hero-accent-hover disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         >
           <span>{isSubmitting ? "Sending answers…" : "Send answers"}</span>
         </button>
@@ -196,7 +196,7 @@ export function ApprovalCard({
           : null;
 
   return (
-    <article className="rounded-[16px] bg-surface-container-lowest border border-outline-variant p-5 md:p-6 flex flex-col gap-4">
+    <article className="rounded-[20px] bg-hero-surface/60 border border-hero-border p-5 md:p-6 flex flex-col gap-4">
       <header className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5">
@@ -217,35 +217,35 @@ export function ApprovalCard({
             </span>
           ) : null}
         </div>
-        <h2 className="font-title text-[18px] font-semibold leading-6 tracking-[-0.015em] text-on-surface">
+        <h2 className="font-display text-[22px] font-medium leading-7 tracking-[-0.015em] text-hero-ink">
           Confirm before generating
         </h2>
       </header>
 
-      <div className="rounded-[12px] bg-surface-container-low p-4 flex flex-col gap-2">
-        <p className="font-body text-[14px] leading-[21px] text-on-surface text-pretty">
+      <div className="rounded-[12px] bg-hero-surface p-4 flex flex-col gap-2">
+        <p className="font-body text-[14px] leading-[21px] text-hero-ink text-pretty">
           {request.prompt}
         </p>
 
         {resolvedOperation ? (
-          <dl className="flex flex-col gap-1 pt-2 border-t border-outline-variant/40 text-[12px]">
+          <dl className="flex flex-col gap-1 pt-2 border-t border-hero-border/40 text-[12px]">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <dt className="font-label text-on-surface-variant">
+              <dt className="font-label text-hero-ink/85">
                 {isLive ? "Proposed model" : "Proposed operation"}
               </dt>
-              <dd className="font-mono text-on-surface break-all">
+              <dd className="font-mono text-hero-ink break-all">
                 {modelDisplay ?? "Unknown"}
               </dd>
             </div>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <dt className="font-label text-on-surface-variant">Action</dt>
-              <dd className="font-mono text-on-surface-variant">
+              <dt className="font-label text-hero-ink/85">Action</dt>
+              <dd className="font-mono text-hero-ink/85">
                 {resolvedOperation.operation.kind} · {resolvedOperation.operation.status}
               </dd>
             </div>
           </dl>
         ) : (
-          <p className="font-mono text-[11px] leading-4 text-on-surface-variant pt-1 border-t border-outline-variant/40">
+          <p className="font-mono text-[11px] leading-4 text-hero-ink/85 pt-1 border-t border-hero-border/40">
             Operation details unavailable in this snapshot.
           </p>
         )}
@@ -271,7 +271,7 @@ export function ApprovalCard({
                 decision: "approve",
               })
             }
-            className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-primary text-on-primary font-label text-[14px] font-medium leading-5 transition-colors duration-120 hover:bg-primary-container disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+            className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-hero-accent text-on-primary font-label text-[14px] font-medium leading-5 transition-colors duration-120 hover:bg-hero-accent-hover disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
           >
             {isSubmitting ? "Submitting…" : "Approve & generate"}
           </button>
@@ -286,7 +286,7 @@ export function ApprovalCard({
                 decision: "reject",
               })
             }
-            className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-surface-container-low text-on-surface border border-outline-variant font-label text-[14px] font-medium leading-5 transition-colors duration-120 hover:bg-surface-container disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-hero-surface text-hero-ink border border-hero-border font-label text-[14px] font-medium leading-5 transition-colors duration-120 hover:bg-hero-surface-secondary disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             Decline
           </button>
@@ -317,12 +317,12 @@ export function PendingSubmissionCard({
   return (
     <article
       role="alert"
-      className="rounded-[16px] bg-surface-container-lowest border border-outline-variant p-5 md:p-6 flex flex-col gap-4"
+      className="rounded-[20px] bg-hero-surface/60 border border-hero-border p-5 md:p-6 flex flex-col gap-4"
     >
       <header className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <AlertCircleIcon className="w-[18px] h-[18px] text-warning shrink-0" />
-          <h2 className="font-title text-[16px] font-semibold leading-6 text-on-surface">
+          <h2 className="font-display text-[22px] font-medium leading-7 text-hero-ink">
             Saved answer waiting to resume
           </h2>
         </div>
@@ -331,7 +331,7 @@ export function PendingSubmissionCard({
         </span>
       </header>
 
-      <p className="font-body text-[14px] leading-[21px] text-on-surface-variant text-pretty">
+      <p className="font-body text-[14px] leading-[21px] text-hero-ink/85 text-pretty">
         {detail} Retry using the exact saved answer and idempotency key so your decision is not applied twice.
       </p>
 
@@ -340,7 +340,7 @@ export function PendingSubmissionCard({
           type="button"
           disabled={isSubmitting}
           onClick={onRetrySavedAnswer}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-primary text-on-primary font-label text-[14px] font-medium leading-5 transition-colors duration-120 hover:bg-primary-container disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-hero-accent text-on-primary font-label text-[14px] font-medium leading-5 transition-colors duration-120 hover:bg-hero-accent-hover disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         >
           <RefreshIcon className="w-4 h-4" />
           <span>{isSubmitting ? "Retrying…" : "Retry saved answer"}</span>
@@ -380,7 +380,7 @@ export function RecoveryErrorCard({
   return (
     <article
       role="alert"
-      className="rounded-[16px] bg-surface-container-lowest border border-outline-variant p-5 md:p-6 shadow-[0_2px_10px_-4px_rgba(27,28,26,0.08)] flex flex-col gap-4"
+      className="rounded-[16px] workspace:rounded-[20px] bg-surface-container-lowest workspace:bg-hero-surface/60 border border-outline-variant workspace:border-hero-border p-5 md:p-6 shadow-[0_2px_10px_-4px_rgba(27,28,26,0.08)] flex flex-col gap-4"
     >
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -391,7 +391,7 @@ export function RecoveryErrorCard({
                 : "w-[18px] h-[18px] text-error shrink-0"
             }
           />
-          <h2 className="font-title text-[16px] font-semibold leading-6 text-on-surface">
+          <h2 className="font-title text-[16px] font-semibold leading-6 workspace:font-display workspace:text-[22px] workspace:leading-7 workspace:font-medium text-on-surface workspace:text-hero-ink">
             {title}
           </h2>
         </div>
@@ -401,14 +401,14 @@ export function RecoveryErrorCard({
               ? "font-label text-[12px] font-medium px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container"
               : isRecoverable
                 ? "font-label text-[12px] font-medium px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container"
-                : "font-label text-[12px] font-medium px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant"
+                : "font-label text-[12px] font-medium px-2.5 py-0.5 rounded-full bg-surface-container-high workspace:bg-hero-surface-secondary text-on-surface-variant workspace:text-hero-ink/85"
           }
         >
           {badge}
         </span>
       </header>
 
-      <div className="rounded-[12px] bg-surface-container-low border border-outline-variant/60 p-5 flex flex-col items-center justify-center text-center gap-2.5">
+      <div className="rounded-[12px] bg-surface-container-low workspace:bg-hero-surface border border-outline-variant/60 workspace:border-hero-border/60 p-5 flex flex-col items-center justify-center text-center gap-2.5">
         <div
           className={
             isPartial
@@ -418,7 +418,7 @@ export function RecoveryErrorCard({
         >
           <BrokenImageIcon className="w-5 h-5" />
         </div>
-        <p className="font-body text-[14px] leading-[21px] text-on-surface text-pretty max-w-md">
+        <p className="font-body text-[14px] leading-[21px] text-on-surface workspace:text-hero-ink text-pretty max-w-md">
           {message}
         </p>
       </div>
@@ -430,7 +430,7 @@ export function RecoveryErrorCard({
               type="button"
               disabled={isBusy}
               onClick={onRetry}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-primary text-on-primary font-label text-[14px] font-medium leading-5 transition-colors duration-120 hover:bg-primary-container disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-primary workspace:bg-hero-accent text-on-primary font-label text-[14px] font-medium leading-5 transition-colors duration-120 hover:bg-primary-container workspace:hover:bg-hero-accent-hover disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
               <RefreshIcon className="w-4 h-4" />
               <span>{isBusy ? "Retrying…" : retryLabel}</span>
@@ -441,7 +441,7 @@ export function RecoveryErrorCard({
               type="button"
               disabled={isBusy}
               onClick={onSecondaryAction}
-              className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-surface-container-low text-on-surface border border-outline-variant font-label text-[14px] font-medium leading-5 transition-colors duration-120 hover:bg-surface-container disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-surface-container-low workspace:bg-hero-surface text-on-surface workspace:text-hero-ink border border-outline-variant workspace:border-hero-border font-label text-[14px] font-medium leading-5 transition-colors duration-120 hover:bg-surface-container workspace:hover:bg-hero-surface-secondary disabled:opacity-50 cursor-pointer"
             >
               {secondaryLabel}
             </button>
@@ -450,7 +450,7 @@ export function RecoveryErrorCard({
       ) : null}
 
       {footnote ? (
-        <p className="font-body text-[12px] leading-4 text-on-surface-variant">
+        <p className="font-body text-[12px] leading-4 text-on-surface-variant workspace:text-hero-ink/85">
           {footnote}
         </p>
       ) : null}
