@@ -408,9 +408,18 @@ export function WelcomeView({
           </div>
 
           {mode === "mock" ? (
-            <div className="flex items-center justify-center text-center">
+            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-center">
+              <span
+                role="status"
+                className="font-mono text-[11px] leading-4 text-hero-ink/80"
+              >
+                Demo mode · Simulated output · No credits used
+              </span>
+              <span aria-hidden="true" className="hidden sm:inline text-hero-ink/35">
+                ·
+              </span>
               <label className="inline-flex items-center gap-1.5 font-mono text-[11px] text-hero-ink/85 shrink-0">
-                <span>Demo scenario:</span>
+                <span>Scenario:</span>
                 <select
                   aria-label="Mock test scenario"
                   value={mockScenario}
