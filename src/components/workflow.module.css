@@ -1,0 +1,129 @@
+.workflow {
+  --gap: 2rem;
+  --accent: var(--color-hero-accent);
+  --start: scaleY(0);
+  --travel: translateY(100%);
+  display: grid;
+  gap: var(--gap);
+}
+
+.workflow li {
+  --arrival: calc(180ms + var(--step) * 880ms);
+  --launch: calc(var(--arrival) + 160ms);
+  position: relative;
+  display: flex;
+  gap: 1rem;
+}
+
+.number {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid rgb(53 61 106 / 35%);
+  border-radius: 50%;
+  color: var(--color-hero-ink);
+  background: var(--color-hero-bg);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.track {
+  position: absolute;
+  top: 1rem;
+  left: calc(1rem - 1px);
+  width: 2px;
+  height: calc(100% + var(--gap));
+  background: rgb(53 61 106 / 18%);
+  pointer-events: none;
+}
+
+.workflow li:last-child .track { display: none; }
+
+@media (min-width: 48rem) {
+  .workflow {
+    --gap: 1.25rem;
+    --start: scaleX(0);
+    --travel: translateX(100%);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .workflow li { flex-direction: column; gap: 0.875rem; }
+  .track {
+    top: calc(1rem - 1px);
+    left: 1rem;
+    width: calc(100% + var(--gap));
+    height: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .workflow[data-playing] .track::before,
+  .workflow[data-playing] .track span {
+    content: "";
+    position: absolute;
+    inset: 0;
+    animation: draw 720ms cubic-bezier(.45,0,.35,1) var(--launch) both;
+    background: var(--accent);
+    transform-origin: top left;
+  }
+
+  .workflow[data-playing] .track span {
+    background: none;
+    animation-name: travel;
+  }
+
+  .track span::after {
+    content: "";
+    position: absolute;
+    inset: -8px auto auto -8px;
+    width: 18px;
+    height: 18px;
+    background: var(--accent);
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  }
+
+  .workflow[data-playing] .number {
+    animation: activate 800ms ease-out var(--arrival) forwards;
+  }
+
+  .workflow[data-playing] .number::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    animation: ripple 740ms ease-out var(--arrival) both;
+  }
+
+  .workflow[data-playing] h3 {
+    animation: highlight 960ms ease-out var(--arrival);
+  }
+}
+
+@keyframes draw { from { transform: var(--start); } to { transform: none; } }
+@keyframes travel { from { transform: none; } to { transform: var(--travel); } }
+@keyframes ripple {
+  from { transform: scale(1); opacity: 1; }
+  to { transform: scale(2.1); opacity: 0; }
+}
+@keyframes activate {
+  25%, 60% {
+    transform: scale(1.22);
+    color: var(--color-hero-bg);
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+  to {
+    transform: scale(1);
+    color: var(--color-hero-bg);
+    border-color: var(--color-hero-ink);
+    background: var(--color-hero-ink);
+  }
+}
+@keyframes highlight {
+  30%, 65% { color: var(--accent); transform: translateY(-3px); }
+}

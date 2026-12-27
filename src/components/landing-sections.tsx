@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef, type CSSProperties } from "react";
+import styles from "./workflow.module.css";
 import {
   CONTROL_PILLARS,
   CREATIVE_COLLECTION,
@@ -12,6 +14,45 @@ import { PlusIcon } from "./icons";
 import { TakeComparison } from "./take-comparison";
 import { MotionStudies } from "./motion-studies";
 import { RevealOnScroll } from "./ui/reveal-on-scroll";
+
+function Workflow() {
+  const list = useRef<HTMLOListElement>(null);
+
+  useEffect(() => {
+    const el = list.current;
+    if (!el || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1];
+      if (!entry) return;
+      // Replay only after the whole timeline has left the viewport.
+      if (!entry.isIntersecting) delete el.dataset.playing;
+      else if (entry.intersectionRatio >= 0.25) el.dataset.playing = "true";
+    }, { threshold: [0, 0.25] });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <ol ref={list} className={styles.workflow}>
+      {WORKFLOW_STEPS.map((step, idx) => (
+        <li key={step.number} style={{ "--step": idx } as CSSProperties}>
+          <span aria-hidden="true" className={styles.track}><span /></span>
+          <span className={`${styles.number} font-mono`}>
+            {step.number}
+          </span>
+          <div className="flex flex-col gap-1.5">
+            <h3 className="font-display text-[20px] leading-6 font-medium text-hero-ink">
+              {step.title}
+            </h3>
+            <p className="font-body text-[13.5px] leading-[20px] text-hero-ink/80 text-pretty">
+              {step.description}
+            </p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 interface LandingSectionsProps {
   onSelectPrompt: (prompt: string) => void;
@@ -198,32 +239,7 @@ export function LandingSections({
             </h2>
           </RevealOnScroll>
 
-          <ol className="relative grid grid-cols-1 md:grid-cols-5 gap-8 md:gap-5">
-            {/* Drawing connecting rule on desktop */}
-            <RevealOnScroll
-              variant="line-grow"
-              delayMs={120}
-              className="hidden md:block absolute top-[15px] left-[24px] right-[24px] h-px bg-hero-ink/25 pointer-events-none"
-            />
-
-            {WORKFLOW_STEPS.map((step, idx) => (
-              <RevealOnScroll key={step.number} delayMs={80 + idx * 85}>
-                <li className="relative flex flex-row md:flex-col gap-4 md:gap-3.5 items-start">
-                  <span className="relative z-10 inline-flex items-center justify-center w-8 h-8 rounded-full bg-hero-bg border border-hero-ink/35 font-mono text-[11.5px] font-medium text-hero-ink shrink-0">
-                    {step.number}
-                  </span>
-                  <div className="flex flex-col gap-1.5">
-                    <h3 className="font-display text-[20px] leading-6 font-medium text-hero-ink">
-                      {step.title}
-                    </h3>
-                    <p className="font-body text-[13.5px] leading-[20px] text-hero-ink/80 text-pretty">
-                      {step.description}
-                    </p>
-                  </div>
-                </li>
-              </RevealOnScroll>
-            ))}
-          </ol>
+          <Workflow />
         </div>
       </section>
 
