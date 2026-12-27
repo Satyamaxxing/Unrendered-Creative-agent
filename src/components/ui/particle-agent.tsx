@@ -1095,6 +1095,7 @@ function createFigure(
   let rippleAge = 100;
   let rippleStrength = 0;
   let loud = 0;
+  let positionsDirty = false;
 
   const step = (dt: number) => {
     const inIntro = introTime < 3.8;
@@ -1127,7 +1128,9 @@ function createFigure(
         const curPos = pos[j] ?? 0;
         const v = ((vel[j] ?? 0) + ((tp[j] ?? 0) - curPos) * k) * damp;
         vel[j] = v;
-        pos[j] = curPos + v * dt;
+        const next = Math.fround(curPos + v * dt);
+        positionsDirty ||= next !== curPos;
+        pos[j] = next;
       }
     }
 
@@ -1146,9 +1149,9 @@ function createFigure(
     loud += (heard - loud) * Math.min(1, dt * (heard > loud ? 20 : 6));
 
     const { x, y, on } = pointer.current;
-    const rect = canvas.getBoundingClientRect();
-    const ux = (x - rect.left - frame.cx) / frame.unit;
-    const uy = -(y - rect.top - frame.cy) / frame.unit;
+    const rect = on ? canvas.getBoundingClientRect() : undefined;
+    const ux = rect ? (x - rect.left - frame.cx) / frame.unit : 0;
+    const uy = rect ? -(y - rect.top - frame.cy) / frame.unit : 0;
     presence += ((on ? 1 : 0) - presence) * Math.min(1, dt * 5);
     if (on) {
       const quick = Math.min(1, dt * 12);
@@ -1240,9 +1243,10 @@ function createFigure(
     patternUniforms.forEach((location, i) =>
       gl!.uniform1f(location, weights[i] ?? 0),
     );
-    if (posBuffer) {
+    if (posBuffer && positionsDirty) {
       gl!.bindBuffer(gl!.ARRAY_BUFFER, posBuffer);
       gl!.bufferSubData(gl!.ARRAY_BUFFER, 0, pos);
+      positionsDirty = false;
     }
     gl!.drawArrays(gl!.POINTS, 0, count);
   };
