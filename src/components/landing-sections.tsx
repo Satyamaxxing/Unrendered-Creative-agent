@@ -3,13 +3,12 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import styles from "./workflow.module.css";
 import {
-  CONTROL_PILLARS,
   CREATIVE_COLLECTION,
   FAQ_ITEMS,
-  MODEL_GROUPS,
   USE_CASES,
   WORKFLOW_STEPS,
 } from "@/lib/client/landing-content";
+import { ModelShowcase } from "./model-showcase";
 import { PlusIcon } from "./icons";
 import { TakeComparison } from "./take-comparison";
 import { MotionStudies } from "./motion-studies";
@@ -315,116 +314,9 @@ export function LandingSections({
         </div>
       </section>
 
-      {/* 6. Intelligence Behind the Canvas — Permitted Model Families */}
-      <section
-        id="models"
-        aria-labelledby="models-heading"
-        className="w-full max-w-[1920px] mx-auto px-5 sm:px-8 md:px-10 lg:px-12 xl:px-16 2xl:px-20 py-10 md:py-14 scroll-mt-6"
-      >
-        <RevealOnScroll className="rounded-[28px] bg-hero-surface border border-hero-border p-6 sm:p-8 md:p-10 shadow-[0_14px_40px_-28px_rgba(53,61,106,0.2)]">
-          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] gap-10 lg:gap-12">
-            <div className="flex flex-col gap-3.5">
-              <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-hero-accent">
-                Intelligence behind the canvas
-              </span>
-              <h2
-                id="models-heading"
-                className="font-display text-[30px] sm:text-[36px] leading-[1.15] tracking-[-0.025em] font-medium text-hero-ink text-balance"
-              >
-                Different models. One conversation.
-              </h2>
-              <p className="font-body text-[14px] leading-6 text-hero-ink/80 text-pretty">
-                The studio operates across GoStudio’s six permitted image endpoints through the fal Agent SDK. Before any live generation runs, the agent proposes an operation and you review the proposed model name before approving.
-              </p>
-              <p className="font-body text-[12.5px] leading-5 text-hero-ink/75 text-pretty">
-                Model preferences steer selection rather than guaranteeing a specific provider endpoint or unlimited access. Live verification so far covers the two endpoints highlighted below.
-              </p>
-            </div>
+      <ModelShowcase />
 
-            <div className="flex flex-col gap-8">
-              {MODEL_GROUPS.map((group) => (
-                <div key={group.id} className="flex flex-col gap-3">
-                  <div className="flex flex-col gap-0.5 border-b border-hero-ink/15 pb-2">
-                    <h3 className="font-title text-[14px] font-semibold text-hero-ink">
-                      {group.title}
-                    </h3>
-                    <span className="font-body text-[12.5px] text-hero-ink/75">
-                      {group.description}
-                    </span>
-                  </div>
-
-                  <ul className="divide-y divide-hero-border">
-                    {group.models.map((model, mIdx) => (
-                      <li key={model.id} className="py-3">
-                        <RevealOnScroll
-                          delayMs={60 + mIdx * 65}
-                          className="flex flex-wrap items-center justify-between gap-2"
-                        >
-                          <code className="font-mono text-[13px] font-medium text-hero-ink">
-                            {model.id}
-                          </code>
-                          <span
-                            className={
-                              model.liveVerified
-                                ? "inline-flex items-center px-2.5 py-0.5 rounded-full bg-hero-ink text-hero-bg font-mono text-[10.5px] leading-4"
-                                : "inline-flex items-center px-2.5 py-0.5 rounded-full bg-hero-surface-secondary text-hero-ink/85 font-mono text-[10.5px] leading-4"
-                            }
-                          >
-                            {model.liveVerified
-                              ? "Live-verified"
-                              : "Permitted · untested live"}
-                          </span>
-                        </RevealOnScroll>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </div>
-        </RevealOnScroll>
-      </section>
-
-      {/* 7. Creativity, With Control — Sticky Heading + Editorial List */}
-      <section
-        id="control"
-        aria-labelledby="control-heading"
-        className="w-full max-w-[1920px] mx-auto px-5 sm:px-8 md:px-10 lg:px-12 xl:px-16 2xl:px-20 py-10 md:py-14 landing-rule border-t border-hero-border scroll-mt-6"
-      >
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-10 lg:gap-16 items-start">
-          <RevealOnScroll className="lg:sticky lg:top-10 flex flex-col gap-3">
-            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-hero-accent">
-              Built for trust
-            </span>
-            <h2
-              id="control-heading"
-              className="font-display text-[30px] sm:text-[36px] leading-[1.15] tracking-[-0.025em] font-medium text-hero-ink"
-            >
-              Creativity, with control.
-            </h2>
-            <p className="font-body text-[14.5px] leading-6 text-hero-ink/80 max-w-[34ch]">
-              Deliberate guardrails keep every turn legible, recoverable, and under your approval.
-            </p>
-          </RevealOnScroll>
-
-          <ul className="divide-y divide-hero-border border-t border-hero-border lg:border-t-0">
-            {CONTROL_PILLARS.map((pillar, idx) => (
-              <RevealOnScroll key={pillar.title} delayMs={idx * 40}>
-                <li className="py-5 flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-8">
-                  <h3 className="font-title text-[15px] font-semibold text-hero-ink sm:w-[40%] shrink-0">
-                    {pillar.title}
-                  </h3>
-                  <p className="font-body text-[13.5px] leading-5 text-hero-ink/80 text-pretty">
-                    {pillar.description}
-                  </p>
-                </li>
-              </RevealOnScroll>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* 8. FAQ — Native accessible <details> disclosures in widescreen 2-col layout */}
+      {/* 7. FAQ — Native accessible <details> disclosures in widescreen 2-col layout */}
       <section
         id="faq"
         aria-labelledby="faq-heading"

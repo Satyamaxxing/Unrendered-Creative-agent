@@ -276,44 +276,6 @@ export const MODEL_GROUPS = [
   },
 ] as const;
 
-export interface ControlPillar {
-  title: string;
-  description: string;
-}
-
-export const CONTROL_PILLARS: readonly ControlPillar[] = [
-  {
-    title: "Natural-language creative briefs",
-    description:
-      "Start with a plain description of mood, light, or subject instead of memorizing model flags or token weights.",
-  },
-  {
-    title: "Conversational image refinement",
-    description:
-      "Follow up in the same conversation thread while referencing the specific owned take you want to evolve.",
-  },
-  {
-    title: "Human-in-the-loop approval",
-    description:
-      "Live mode enforces review before generating, letting you inspect the proposed model name against the permitted set before approving.",
-  },
-  {
-    title: "Preserved previous takes",
-    description:
-      "Earlier usable artifacts stay intact during refinement so you can compare revisions and return to an earlier result.",
-  },
-  {
-    title: "Honest operation states",
-    description:
-      "Progress reflects actual lifecycle snapshots — no invented percentages, estimated countdowns, or simulated tool calls.",
-  },
-  {
-    title: "Safe error recovery",
-    description:
-      "Idempotency keys, partial-result retention, and explicit retry actions protect against accidental duplicate submissions.",
-  },
-];
-
 export interface FaqItem {
   id: string;
   question: string;
