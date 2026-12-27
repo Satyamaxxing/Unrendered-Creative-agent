@@ -18,6 +18,7 @@ import {
   type AspectRatioOption,
 } from "@/lib/client/constants";
 import { LandingSections } from "./landing-sections";
+import { EditorialFooter } from "./editorial-footer";
 import { ParticleAgent, type ParticleAgentState } from "./ui/particle-agent";
 import { ScrollProgressRail } from "./ui/scroll-progress-rail";
 
@@ -160,10 +161,11 @@ export function WelcomeView({
     const closing = document.getElementById("closing-cta");
     const closingObserver = closing
       ? new IntersectionObserver(
-          ([entry]) => {
-            setClosingInView(Boolean(entry?.isIntersecting));
+          (entries) => {
+            // A fast scroll or resize can batch both entry and exit events.
+            setClosingInView(Boolean(entries.at(-1)?.isIntersecting));
           },
-          { threshold: 0.15 },
+          { threshold: 0 },
         )
       : null;
     if (closing && closingObserver) {
@@ -193,10 +195,14 @@ export function WelcomeView({
     const reduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({
-      top: 0,
-      behavior: reduced ? "auto" : "smooth",
-    });
+    const behavior = reduced ? "instant" : "smooth";
+    const form = composerFormRef.current;
+    // Short screens can put the composer below the fold at the top of the page.
+    if (form && form.getBoundingClientRect().bottom + window.scrollY > window.innerHeight - 32) {
+      form.scrollIntoView({ block: "center", behavior });
+    } else {
+      window.scrollTo({ top: 0, behavior });
+    }
     textareaRef.current?.focus({ preventScroll: true });
   }, [textareaRef]);
 
@@ -241,7 +247,7 @@ export function WelcomeView({
     !noticeBanner &&
     pendingOverwrite === null;
 
-  return (
+  const mainContent = (
     <main className="relative flex-1 w-full flex flex-col overflow-x-clip">
       <ScrollProgressRail />
 
@@ -445,11 +451,16 @@ export function WelcomeView({
         </section>
       </div>
 
-      {/* 2–9. Scrollable editorial exhibition & footer */}
       <LandingSections
         onSelectPrompt={(nextPrompt) => requestPrefillPrompt(nextPrompt, true)}
-        onReturnToComposer={returnToComposer}
       />
+    </main>
+  );
+
+  return (
+    <>
+      {mainContent}
+      <EditorialFooter onCreate={returnToComposer} />
 
       {/* Compact floating shortcut — appears ONLY when original composer & closing CTA are out of view */}
       <button
@@ -535,6 +546,6 @@ export function WelcomeView({
           </div>
         </div>
       ) : null}
-    </main>
+    </>
   );
 }

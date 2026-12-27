@@ -86,6 +86,7 @@ export function StudioHeader({
 
   return (
     <header
+      id={isHero ? "top" : undefined}
       className={
         isHero
           ? "relative z-30 w-full bg-transparent border-b border-hero-ink/15"

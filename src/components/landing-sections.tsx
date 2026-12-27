@@ -1,31 +1,24 @@
 "use client";
 
 import {
-  BRAND_NAME,
-  BRAND_TAGLINE,
-} from "@/lib/client/constants";
-import {
   CONTROL_PILLARS,
   CREATIVE_COLLECTION,
   FAQ_ITEMS,
-  HERO_NAV_ANCHORS,
   MODEL_GROUPS,
   USE_CASES,
   WORKFLOW_STEPS,
 } from "@/lib/client/landing-content";
-import { PlusIcon, UnrenderedMark } from "./icons";
+import { PlusIcon } from "./icons";
 import { TakeComparison } from "./take-comparison";
 import { MotionStudies } from "./motion-studies";
 import { RevealOnScroll } from "./ui/reveal-on-scroll";
 
 interface LandingSectionsProps {
   onSelectPrompt: (prompt: string) => void;
-  onReturnToComposer: () => void;
 }
 
 export function LandingSections({
   onSelectPrompt,
-  onReturnToComposer,
 }: LandingSectionsProps) {
   const [featured, sideA, sideB, ...wideRow] = CREATIVE_COLLECTION;
 
@@ -492,67 +485,6 @@ export function LandingSections({
             ))}
           </div>
         </div>
-      </section>
-
-      {/* 9. Closing CTA & Editorial Footer */}
-      <section
-        id="closing-cta"
-        aria-labelledby="closing-cta-heading"
-        className="w-full bg-hero-surface/70 border-t border-hero-border"
-      >
-        <div className="w-full max-w-[1920px] mx-auto px-5 sm:px-8 md:px-10 lg:px-12 xl:px-16 2xl:px-20 py-12 md:py-16 flex flex-col items-center text-center gap-6">
-          <RevealOnScroll className="flex flex-col items-center gap-5">
-            <h2
-              id="closing-cta-heading"
-              className="font-display text-[34px] sm:text-[42px] md:text-[48px] leading-[1.1] tracking-[-0.025em] font-medium text-hero-ink text-balance max-w-[18ch]"
-            >
-              Your next idea is still unrendered.
-            </h2>
-            <button
-              type="button"
-              onClick={onReturnToComposer}
-              className="inline-flex items-center justify-center min-h-[46px] px-7 py-3 rounded-full bg-hero-accent text-white font-label text-[14.5px] font-medium leading-5 transition-colors duration-150 hover:bg-hero-accent-hover focus-visible:outline-hero-active cursor-pointer"
-            >
-              Create a visual
-            </button>
-          </RevealOnScroll>
-        </div>
-
-        <footer className="w-full border-t border-hero-border">
-          <div className="w-full max-w-[1920px] mx-auto px-5 sm:px-8 md:px-10 lg:px-12 xl:px-16 2xl:px-20 py-8 flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="flex flex-col sm:flex-row items-center gap-2.5 sm:gap-4 text-center sm:text-left">
-              <div className="flex items-center gap-2">
-                <UnrenderedMark className="h-[26px] w-auto shrink-0" />
-                <span className="font-headline text-[18px] font-medium tracking-[-0.025em] text-hero-ink">
-                  {BRAND_NAME.replace(/\.$/, "")}
-                  <span className="text-hero-active">.</span>
-                </span>
-              </div>
-              <span className="hidden sm:inline text-hero-ink/40" aria-hidden="true">
-                ·
-              </span>
-              <span className="font-body text-[12.5px] text-hero-ink/80">
-                {BRAND_TAGLINE}
-              </span>
-            </div>
-
-            <nav aria-label="Footer section links" className="flex flex-wrap items-center justify-center gap-5">
-              {HERO_NAV_ANCHORS.map((link) => (
-                <a
-                  key={link.id}
-                  href={link.href}
-                  className="font-label text-[12.5px] font-medium text-hero-ink/80 transition-colors duration-150 hover:text-hero-ink focus-visible:outline-hero-active rounded-sm"
-                >
-                  {link.label}
-                </a>
-              ))}
-            </nav>
-
-            <span className="font-mono text-[11px] text-hero-ink/75">
-              Powered by fal Agent SDK
-            </span>
-          </div>
-        </footer>
       </section>
     </div>
   );
