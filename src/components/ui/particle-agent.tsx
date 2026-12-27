@@ -297,6 +297,7 @@ uniform float uPx;
 uniform float uDpr;
 uniform float uDensity;
 uniform float uLightTheme;  // 1.0 = dark graphite-sage on warm ivory, 0.0 = white on black
+uniform float uIntro;       // 1.0 during cinematic full-screen arrival -> 0.0 at rest
 
 varying float vAlpha;
 varying vec3 vColor;
@@ -664,12 +665,14 @@ void main() {
   light = mix(light, 0.8 * open * core, isEye);
   light *= mix(1.0, 0.3 + 0.14 * sin(uTime * 1.2), uSleep);
   light *= fade;
-  light *= mix(0.08, 1.0, smoothstep(-0.2, 0.15, facing));
+  light *= mix(mix(0.08, 1.0, smoothstep(-0.2, 0.15, facing)), 1.0, uIntro * 0.72 * surface);
+  light = mix(light, max(light, 0.42), uIntro * 0.65 * surface);
 
   // Hem dissolve: chest fades effortlessly into #FBF2D5 before the mesh stops.
   float hemY = mix(aPos.y, mix(tubeP.y, hand.y, isHand), isLimb);
   float hem = smoothstep(-0.98, -0.26, hemY);
   hem = mix(hem, smoothstep(-0.92, -0.62, hemY), uRows);
+  hem = mix(hem, 1.0, uIntro * 0.92);
   float heldDepth = (HUG_CUT - p.y) / HUG_SINK;
   float heldOval = length(vec2(p.x / (BUST_HALF + FILLET_X), max(heldDepth, 0.0)));
   float heldHem = mix(mix(0.6, 1.0, smoothstep(HUG_CUT, HUG_CUT + 0.3, hemY)),
@@ -950,29 +953,62 @@ function createFigure(
   const nor = new Float32Array(count * 3);
   const vel = new Float32Array(count * 3);
   const stiff = new Float32Array(count);
+  const introStiff = new Float32Array(count);
+  const introDelay = new Float32Array(count);
   const seed = new Float32Array(count * 3);
 
   for (let i = 0; i < count; i++) {
     stiff[i] = 14 + Math.random() * 26;
+    introStiff[i] = 6 + Math.pow(Math.random(), 1.35) * 18;
     for (let k = 0; k < 3; k++) seed[i * 3 + k] = Math.random();
   }
 
   nor.set(target.nor);
+  let introTime = reduced ? 10 : 0;
+  let introWeight = reduced ? 0 : 1;
+
   if (reduced) {
     pos.set(target.pos);
   } else {
-    // Organic Gaussian spherical scatter across the full canvas — zero cube edges or flat ceilings on arrival.
+    // Cinematic full-screen scatter with polar-elliptical feathering + Gaussian depth
+    // and tangential swirl velocity so particles sweep gracefully from every corner
+    // of the viewport into the sculpted humanoid (zero box edges or flat ceilings).
     const gauss = () => {
       const u = Math.max(1e-6, Math.random());
       const v = Math.random();
       return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
     };
     for (let i = 0; i < count; i++) {
-      const spread = 0.5 + Math.pow(Math.random(), 0.45) * 1.15;
       const j = i * 3;
-      pos[j] = (target.pos[j] ?? 0) + gauss() * spread * 1.45;
-      pos[j + 1] = (target.pos[j + 1] ?? 0) + gauss() * spread * 1.0;
-      pos[j + 2] = (target.pos[j + 2] ?? 0) + gauss() * spread * 0.85;
+      let dx: number;
+      let dy: number;
+      let dz: number;
+      if (Math.random() < 0.7) {
+        const theta = Math.random() * Math.PI * 2;
+        const rx = 2.4 + Math.random() * 5.2;
+        const ry = 1.6 + Math.random() * 3.4;
+        dx = Math.cos(theta) * rx + gauss() * 0.75;
+        dy = Math.sin(theta) * ry + gauss() * 0.55;
+        dz = clamp(gauss() * 1.2, -2.2, 2.2);
+      } else {
+        const spread = 0.65 + Math.random() * 2.2;
+        dx = gauss() * spread * 1.4;
+        dy = gauss() * spread * 0.95;
+        dz = clamp(gauss() * 1.0, -2.0, 2.0);
+      }
+      pos[j] = (target.pos[j] ?? 0) + dx;
+      pos[j + 1] = (target.pos[j + 1] ?? 0) + dy;
+      pos[j + 2] = (target.pos[j + 2] ?? 0) + dz;
+
+      const dist = Math.hypot(dx, dy) + 0.001;
+      const swirlDir = Math.random() < 0.65 ? 1 : -1;
+      const swirlSpeed = 0.45 + Math.random() * 1.15;
+      vel[j] = (-dy / dist) * swirlSpeed * swirlDir + gauss() * 0.35;
+      vel[j + 1] = (dx / dist) * swirlSpeed * swirlDir + gauss() * 0.25;
+      vel[j + 2] = gauss() * 0.38;
+
+      const distNorm = Math.min(1, Math.hypot(dx / 5.5, dy / 3.5));
+      introDelay[i] = Math.random() * 0.42 + distNorm * (0.22 + Math.random() * 0.52);
     }
   }
 
@@ -1028,6 +1064,7 @@ function createFigure(
   const uDpr = uniform("uDpr");
   const uDensity = uniform("uDensity");
   const uLightTheme = uniform("uLightTheme");
+  const uIntro = uniform("uIntro");
   const patternNames = Object.keys(PATTERNS) as PatternState[];
   const patternUniforms = patternNames.map((name) => uniform(PATTERNS[name]));
   const weights = patternNames.map(() => 0);
@@ -1039,6 +1076,7 @@ function createFigure(
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.clearColor(0, 0, 0, 0);
   gl.uniform1f(uLightTheme, theme === "light" ? 1 : 0);
+  gl.uniform1f(uIntro, introWeight);
 
   let state: FigureState = "idle";
   let frame = { width: 0, height: 0, cx: 0, cy: 0, unit: 100 };
@@ -1059,10 +1097,32 @@ function createFigure(
   let loud = 0;
 
   const step = (dt: number) => {
-    const damp = Math.exp(-dt * 7);
+    const inIntro = introTime < 3.8;
+    if (inIntro) {
+      introTime += dt;
+      const p = clamp((introTime - 0.5) / 2.5, 0, 1);
+      introWeight = 1 - p * p * (3 - 2 * p);
+    } else {
+      introWeight = 0;
+    }
+
+    const settleDamp = Math.exp(-dt * 7);
+    const introDamp = Math.exp(-dt * 4.6);
+    const driftDamp = Math.exp(-dt * 1.35);
     const tp = target.pos;
     for (let i = 0; i < count; i++) {
-      const k = (stiff[i] ?? 0) * dt;
+      let k: number;
+      let damp: number;
+      if (!inIntro) {
+        k = (stiff[i] ?? 0) * dt;
+        damp = settleDamp;
+      } else if (introTime < (introDelay[i] ?? 0)) {
+        k = (introStiff[i] ?? 0) * 0.08 * dt;
+        damp = driftDamp;
+      } else {
+        k = (introStiff[i] ?? 0) * dt;
+        damp = introDamp;
+      }
       for (let j = i * 3, end = j + 3; j < end; j++) {
         const curPos = pos[j] ?? 0;
         const v = ((vel[j] ?? 0) + ((tp[j] ?? 0) - curPos) * k) * damp;
@@ -1155,6 +1215,7 @@ function createFigure(
     gl!.clear(gl!.COLOR_BUFFER_BIT);
     place();
     gl!.uniform1f(uTime, time);
+    gl!.uniform1f(uIntro, introWeight);
     const r = rig?.current;
     gl!.uniform2f(
       uHead,
