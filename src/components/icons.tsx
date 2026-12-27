@@ -184,3 +184,22 @@ export function UserIcon({ className = "w-4 h-4", ...props }: IconProps) {
     </svg>
   );
 }
+
+export function EyeIcon({ className = "w-4 h-4", ...props }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className={className} {...props}>
+      <path d="M2.25 10s2.8-5.25 7.75-5.25S17.75 10 17.75 10s-2.8 5.25-7.75 5.25S2.25 10 2.25 10z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+      <circle cx="10" cy="10" r="2.25" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
+export function EyeOffIcon({ className = "w-4 h-4", ...props }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className={className} {...props}>
+      <path d="M3.5 3.5l13 13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M8.3 4.95A8 8 0 0110 4.75c4.95 0 7.75 5.25 7.75 5.25a13.6 13.6 0 01-2.7 3.45M6.1 6.75A13.5 13.5 0 002.25 10s2.8 5.25 7.75 5.25a8.1 8.1 0 002.9-.53" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M8.6 8.6a2.25 2.25 0 003 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
