@@ -70,13 +70,16 @@ export function LandingSections({
         aria-labelledby="collection-heading"
         className="w-full md:w-[86%] lg:w-[78%] max-w-[1440px] mx-auto px-5 md:px-0 py-10 md:py-12 landing-rule border-t border-hero-border scroll-mt-6"
       >
-        <RevealOnScroll variant="slide-left" className="mb-9 md:mb-12">
+        <RevealOnScroll variant="slide-left" className="mb-9 md:mb-12 flex flex-col gap-3">
           <h2
             id="collection-heading"
             className="font-display max-w-[18ch] text-[clamp(1.875rem,10vw,2.5rem)] sm:text-[48px] md:text-[56px] lg:text-[64px] leading-[1.1] tracking-[-0.025em] font-medium text-hero-ink text-balance"
           >
             Imagination has no default setting.
           </h2>
+          <p className="font-body text-[15px] md:text-[16px] leading-6 text-hero-ink/75 max-w-[54ch]">
+            Illustrative prompt references — select any direction to prefill the composer without starting a generation.
+          </p>
         </RevealOnScroll>
 
         {/* Top asymmetric split: 1 large feature + 2 stacked companion frames */}
@@ -244,13 +247,16 @@ export function LandingSections({
         className="w-full max-w-[1920px] mx-auto px-5 sm:px-8 md:px-10 lg:px-12 xl:px-16 2xl:px-20 pt-16 pb-12 md:pt-24 md:pb-16 scroll-mt-6"
       >
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-9 md:mb-12">
-          <RevealOnScroll variant="slide-left" className="flex flex-col gap-2 max-w-4xl">
+          <RevealOnScroll variant="slide-left" className="flex flex-col gap-3 max-w-4xl">
             <h2
               id="takes-heading"
               className="font-display text-[40px] sm:text-[48px] md:text-[56px] lg:text-[64px] text-balance leading-[1.1] tracking-[-0.025em] font-medium text-hero-ink"
             >
               One idea. Multiple takes.
             </h2>
+            <p className="font-body text-[15px] md:text-[16px] leading-6 text-hero-ink/75 max-w-[58ch]">
+              Verified two-turn live output from Phase 4D testing · Static showcase (no API calls).
+            </p>
           </RevealOnScroll>
         </div>
 

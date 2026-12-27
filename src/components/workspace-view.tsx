@@ -268,6 +268,7 @@ export function WorkspaceView({
                   request={req}
                   mode={mode}
                   resolvedOperation={resolveApprovalOperation(activeResponse, req)}
+                  usageCost={activeResponse?.usageCost ?? null}
                   isSubmitting={isSubmittingAnswer}
                   onSubmitAnswer={onSubmitAnswer}
                 />

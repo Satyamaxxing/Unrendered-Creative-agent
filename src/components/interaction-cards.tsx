@@ -3,7 +3,11 @@
 import { useState } from "react";
 import type { AgentAnswer } from "@fal-ai/client";
 import type { AgentMode } from "@/lib/agent/config";
-import type { InputRequestDto, PendingSubmissionDto } from "@/lib/agent/dto";
+import type {
+  AgentResponseDto,
+  InputRequestDto,
+  PendingSubmissionDto,
+} from "@/lib/agent/dto";
 import {
   createInitialClarificationDraft,
   toggleClarificationOption,
@@ -163,20 +167,34 @@ interface ApprovalCardProps {
   request: Extract<InputRequestDto, { kind: "approval" }>;
   mode: AgentMode | null;
   resolvedOperation: ResolvedApprovalOperation | null;
+  usageCost?: AgentResponseDto["usageCost"];
   isSubmitting: boolean;
   onSubmitAnswer: (inputRequestId: string, answer: AgentAnswer) => void;
+}
+
+function formatEstimatedUsd(amount: number): string {
+  return `$${Number(amount.toFixed(4))}`;
 }
 
 export function ApprovalCard({
   request,
   mode,
   resolvedOperation,
+  usageCost = null,
   isSubmitting,
   onSubmitAnswer,
 }: ApprovalCardProps) {
   const canApprove = request.acceptedAnswers.includes("approve");
   const canReject = request.acceptedAnswers.includes("reject");
   const isLive = mode === "live";
+  const costEstimate =
+    isLive && usageCost
+      ? usageCost.estimated !== null
+        ? { label: "Estimated cost", value: `${formatEstimatedUsd(usageCost.estimated)} USD` }
+        : usageCost.reserved !== null
+          ? { label: "Reserved cost", value: `${formatEstimatedUsd(usageCost.reserved)} USD` }
+          : null
+      : null;
 
   const hasVerifiedLiveModel =
     resolvedOperation !== null &&
@@ -243,6 +261,16 @@ export function ApprovalCard({
                 {resolvedOperation.operation.kind} · {resolvedOperation.operation.status}
               </dd>
             </div>
+            {costEstimate ? (
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <dt className="font-label text-hero-ink/85">
+                  {costEstimate.label}
+                </dt>
+                <dd className="font-mono text-hero-ink">
+                  {costEstimate.value}
+                </dd>
+              </div>
+            ) : null}
           </dl>
         ) : (
           <p className="font-mono text-[11px] leading-4 text-hero-ink/85 pt-1 border-t border-hero-border/40">
