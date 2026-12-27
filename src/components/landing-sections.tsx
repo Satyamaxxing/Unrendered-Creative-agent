@@ -42,11 +42,6 @@ export function LandingSections({
               Imagination has no default setting.
             </h2>
           </RevealOnScroll>
-          <RevealOnScroll variant="slide-right" delayMs={80}>
-            <p className="font-body text-[13.5px] leading-5 text-hero-ink/80 max-w-[34ch] md:text-right">
-              Illustrative prompt references — select any direction to prefill the composer without starting a generation.
-            </p>
-          </RevealOnScroll>
         </div>
 
         {/* Top asymmetric split: 1 large feature + 2 stacked companion frames */}
@@ -68,9 +63,6 @@ export function LandingSections({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-label text-[12px] font-medium text-hero-accent">
                         {featured.eyebrow}
-                      </span>
-                      <span className="font-mono text-[10.5px] text-hero-ink/75">
-                        {featured.sourceLabel}
                       </span>
                     </div>
                     <h3 className="font-display text-[24px] leading-[1.2] tracking-[-0.02em] font-medium text-hero-ink">
@@ -125,9 +117,6 @@ export function LandingSections({
                       <p className="font-body text-[13px] leading-[18px] text-hero-ink/80 text-pretty">
                         {item!.summary}
                       </p>
-                      <span className="font-mono text-[10.5px] text-hero-ink/75 pt-0.5">
-                        {item!.sourceLabel}
-                      </span>
                     </div>
                     <div>
                       <button
@@ -165,9 +154,6 @@ export function LandingSections({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-label text-[12px] font-medium text-hero-accent">
                         {item.eyebrow}
-                      </span>
-                      <span className="font-mono text-[10.5px] text-hero-ink/75">
-                        {item.sourceLabel}
                       </span>
                     </div>
                     <h3 className="font-display text-[21px] leading-[1.2] tracking-[-0.015em] font-medium text-hero-ink">
