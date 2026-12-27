@@ -30,14 +30,14 @@ export function LandingSections({
 
   return (
     <div className="relative z-20 w-full bg-hero-bg">
-      {/* 2. The Creative Collection — Asymmetric Editorial Gallery */}
+      {/* 2. The Creative Collection — Asymmetric Editorial Gallery (proportional framing across laptop & monitor) */}
       <section
         id="collection"
         aria-labelledby="collection-heading"
-        className="w-full max-w-[1160px] mx-auto px-5 sm:px-8 md:px-10 py-12 md:py-16 border-t border-hero-border scroll-mt-6"
+        className="w-full md:w-[86%] lg:w-[78%] max-w-[1440px] mx-auto px-5 md:px-0 py-10 md:py-12 border-t border-hero-border scroll-mt-6"
       >
-        <RevealOnScroll className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 md:mb-10">
-          <div className="flex flex-col gap-2 max-w-xl">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 md:mb-8">
+          <RevealOnScroll variant="slide-left" className="flex flex-col gap-2 max-w-xl">
             <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-hero-accent">
               The Creative Collection
             </span>
@@ -47,19 +47,21 @@ export function LandingSections({
             >
               Imagination has no default setting.
             </h2>
-          </div>
-          <p className="font-body text-[13.5px] leading-5 text-hero-ink/80 max-w-[34ch] md:text-right">
-            Illustrative prompt references — select any direction to prefill the composer without starting a generation.
-          </p>
-        </RevealOnScroll>
+          </RevealOnScroll>
+          <RevealOnScroll variant="slide-right" delayMs={80}>
+            <p className="font-body text-[13.5px] leading-5 text-hero-ink/80 max-w-[34ch] md:text-right">
+              Illustrative prompt references — select any direction to prefill the composer without starting a generation.
+            </p>
+          </RevealOnScroll>
+        </div>
 
         {/* Top asymmetric split: 1 large feature + 2 stacked companion frames */}
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-6 mb-6">
           {featured ? (
-            <RevealOnScroll className="h-full">
+            <RevealOnScroll variant="image-unveil" className="h-full">
               <article className="group h-full flex flex-col justify-between gap-4 rounded-[24px] bg-hero-surface border border-hero-border p-4 sm:p-5 shadow-[0_14px_38px_-26px_rgba(53,61,106,0.2)]">
                 <div className="flex flex-col gap-4">
-                  <div className="overflow-hidden rounded-[16px] bg-hero-surface-secondary aspect-[4/3] lg:aspect-auto lg:h-[300px]">
+                  <div className="overflow-hidden rounded-[16px] bg-hero-surface-secondary aspect-[4/3] lg:aspect-auto lg:h-[clamp(240px,30vh,380px)]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={featured.imageSrc}
@@ -102,7 +104,12 @@ export function LandingSections({
 
           <div className="flex flex-col gap-6">
             {[sideA, sideB].filter(Boolean).map((item, idx) => (
-              <RevealOnScroll key={item!.id} delayMs={idx * 70} className="flex-1">
+              <RevealOnScroll
+                key={item!.id}
+                variant="image-unveil"
+                delayMs={100 + idx * 95}
+                className="flex-1"
+              >
                 <article className="group h-full flex flex-col sm:flex-row lg:flex-row gap-4 rounded-[22px] bg-hero-surface border border-hero-border p-4 shadow-[0_12px_30px_-24px_rgba(53,61,106,0.18)]">
                   <div className="overflow-hidden rounded-[14px] bg-hero-surface-secondary aspect-[4/3] sm:w-[44%] shrink-0">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -148,10 +155,10 @@ export function LandingSections({
         {/* Bottom row: 2 wide editorial studies */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {wideRow.map((item, idx) => (
-            <RevealOnScroll key={item.id} delayMs={idx * 70}>
+            <RevealOnScroll key={item.id} variant="image-unveil" delayMs={idx * 100}>
               <article className="group h-full flex flex-col justify-between gap-4 rounded-[22px] bg-hero-surface border border-hero-border p-4 shadow-[0_12px_30px_-24px_rgba(53,61,106,0.18)]">
                 <div className="flex flex-col gap-3.5">
-                  <div className="overflow-hidden rounded-[14px] bg-hero-surface-secondary aspect-[4/3] max-h-[240px]">
+                  <div className="overflow-hidden rounded-[14px] bg-hero-surface-secondary aspect-[4/3] max-h-[clamp(190px,26vh,320px)]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={item.imageSrc}
@@ -199,7 +206,7 @@ export function LandingSections({
         aria-labelledby="workflow-heading"
         className="w-full bg-hero-surface/65 border-y border-hero-border scroll-mt-6"
       >
-        <div className="w-full max-w-[1160px] mx-auto px-5 sm:px-8 md:px-10 py-12 md:py-16">
+        <div className="w-full max-w-[1920px] mx-auto px-5 sm:px-8 md:px-10 lg:px-12 xl:px-16 2xl:px-20 py-12 md:py-16">
           <RevealOnScroll className="flex flex-col gap-2 max-w-xl mb-9">
             <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-hero-accent">
               How it works
@@ -216,14 +223,15 @@ export function LandingSections({
           </RevealOnScroll>
 
           <ol className="relative grid grid-cols-1 md:grid-cols-5 gap-8 md:gap-5">
-            {/* Subtle connecting rule on desktop */}
-            <div
-              aria-hidden="true"
-              className="hidden md:block absolute top-[15px] left-[24px] right-[24px] h-px bg-hero-ink/20"
+            {/* Drawing connecting rule on desktop */}
+            <RevealOnScroll
+              variant="line-grow"
+              delayMs={120}
+              className="hidden md:block absolute top-[15px] left-[24px] right-[24px] h-px bg-hero-ink/25 pointer-events-none"
             />
 
             {WORKFLOW_STEPS.map((step, idx) => (
-              <RevealOnScroll key={step.number} delayMs={idx * 55}>
+              <RevealOnScroll key={step.number} delayMs={80 + idx * 85}>
                 <li className="relative flex flex-row md:flex-col gap-4 md:gap-3.5 items-start">
                   <span className="relative z-10 inline-flex items-center justify-center w-8 h-8 rounded-full bg-hero-bg border border-hero-ink/35 font-mono text-[11.5px] font-medium text-hero-ink shrink-0">
                     {step.number}
@@ -247,10 +255,10 @@ export function LandingSections({
       <section
         id="takes"
         aria-labelledby="takes-heading"
-        className="w-full max-w-[1160px] mx-auto px-5 sm:px-8 md:px-10 py-12 md:py-16 scroll-mt-6"
+        className="w-full max-w-[1920px] mx-auto px-5 sm:px-8 md:px-10 lg:px-12 xl:px-16 2xl:px-20 py-12 md:py-16 scroll-mt-6"
       >
-        <RevealOnScroll className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
-          <div className="flex flex-col gap-2 max-w-xl">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
+          <RevealOnScroll variant="slide-left" className="flex flex-col gap-2 max-w-xl">
             <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-hero-accent">
               Verified conversation session
             </span>
@@ -260,13 +268,15 @@ export function LandingSections({
             >
               One idea. Multiple takes.
             </h2>
-          </div>
-          <p className="font-body text-[14px] leading-5 text-hero-ink/80 max-w-[38ch] md:text-right">
-            Actual two-turn output created through unrendered. on the fal Agent SDK — first generating the mug, then adding linen and eucalyptus in the same thread.
-          </p>
-        </RevealOnScroll>
+          </RevealOnScroll>
+          <RevealOnScroll variant="slide-right" delayMs={80}>
+            <p className="font-body text-[14px] leading-5 text-hero-ink/80 max-w-[38ch] md:text-right">
+              Actual two-turn output created through unrendered. on the fal Agent SDK — first generating the mug, then adding linen and eucalyptus in the same thread.
+            </p>
+          </RevealOnScroll>
+        </div>
 
-        <RevealOnScroll delayMs={60}>
+        <RevealOnScroll variant="fade-up" delayMs={100}>
           <TakeComparison />
         </RevealOnScroll>
       </section>
@@ -275,7 +285,7 @@ export function LandingSections({
       <section
         id="use-cases"
         aria-labelledby="use-cases-heading"
-        className="w-full max-w-[1160px] mx-auto px-5 sm:px-8 md:px-10 py-12 md:py-14 border-t border-hero-border scroll-mt-6"
+        className="w-full max-w-[1920px] mx-auto px-5 sm:px-8 md:px-10 lg:px-12 xl:px-16 2xl:px-20 py-12 md:py-14 border-t border-hero-border scroll-mt-6"
       >
         <RevealOnScroll className="flex flex-col gap-2 max-w-xl mb-7">
           <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-hero-accent">
@@ -328,7 +338,7 @@ export function LandingSections({
       <section
         id="models"
         aria-labelledby="models-heading"
-        className="w-full max-w-[1160px] mx-auto px-5 sm:px-8 md:px-10 py-10 md:py-14 scroll-mt-6"
+        className="w-full max-w-[1920px] mx-auto px-5 sm:px-8 md:px-10 lg:px-12 xl:px-16 2xl:px-20 py-10 md:py-14 scroll-mt-6"
       >
         <RevealOnScroll className="rounded-[28px] bg-hero-surface border border-hero-border p-6 sm:p-8 md:p-10 shadow-[0_14px_40px_-28px_rgba(53,61,106,0.2)]">
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] gap-10 lg:gap-12">
@@ -363,25 +373,27 @@ export function LandingSections({
                   </div>
 
                   <ul className="divide-y divide-hero-border">
-                    {group.models.map((model) => (
-                      <li
-                        key={model.id}
-                        className="py-3 flex flex-wrap items-center justify-between gap-2"
-                      >
-                        <code className="font-mono text-[13px] font-medium text-hero-ink">
-                          {model.id}
-                        </code>
-                        <span
-                          className={
-                            model.liveVerified
-                              ? "inline-flex items-center px-2.5 py-0.5 rounded-full bg-hero-ink text-hero-bg font-mono text-[10.5px] leading-4"
-                              : "inline-flex items-center px-2.5 py-0.5 rounded-full bg-hero-surface-secondary text-hero-ink/85 font-mono text-[10.5px] leading-4"
-                          }
+                    {group.models.map((model, mIdx) => (
+                      <li key={model.id} className="py-3">
+                        <RevealOnScroll
+                          delayMs={60 + mIdx * 65}
+                          className="flex flex-wrap items-center justify-between gap-2"
                         >
-                          {model.liveVerified
-                            ? "Live-verified"
-                            : "Permitted · untested live"}
-                        </span>
+                          <code className="font-mono text-[13px] font-medium text-hero-ink">
+                            {model.id}
+                          </code>
+                          <span
+                            className={
+                              model.liveVerified
+                                ? "inline-flex items-center px-2.5 py-0.5 rounded-full bg-hero-ink text-hero-bg font-mono text-[10.5px] leading-4"
+                                : "inline-flex items-center px-2.5 py-0.5 rounded-full bg-hero-surface-secondary text-hero-ink/85 font-mono text-[10.5px] leading-4"
+                            }
+                          >
+                            {model.liveVerified
+                              ? "Live-verified"
+                              : "Permitted · untested live"}
+                          </span>
+                        </RevealOnScroll>
                       </li>
                     ))}
                   </ul>
@@ -396,7 +408,7 @@ export function LandingSections({
       <section
         id="control"
         aria-labelledby="control-heading"
-        className="w-full max-w-[1160px] mx-auto px-5 sm:px-8 md:px-10 py-10 md:py-14 border-t border-hero-border scroll-mt-6"
+        className="w-full max-w-[1920px] mx-auto px-5 sm:px-8 md:px-10 lg:px-12 xl:px-16 2xl:px-20 py-10 md:py-14 border-t border-hero-border scroll-mt-6"
       >
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-10 lg:gap-16 items-start">
           <RevealOnScroll className="lg:sticky lg:top-10 flex flex-col gap-3">
@@ -431,46 +443,51 @@ export function LandingSections({
         </div>
       </section>
 
-      {/* 8. FAQ — Native accessible <details> disclosures */}
+      {/* 8. FAQ — Native accessible <details> disclosures in widescreen 2-col layout */}
       <section
         id="faq"
         aria-labelledby="faq-heading"
-        className="w-full max-w-[820px] mx-auto px-5 sm:px-8 md:px-10 py-10 md:py-14 border-t border-hero-border scroll-mt-6"
+        className="w-full max-w-[1920px] mx-auto px-5 sm:px-8 md:px-10 lg:px-12 xl:px-16 2xl:px-20 py-10 md:py-14 border-t border-hero-border scroll-mt-6"
       >
-        <RevealOnScroll className="flex flex-col gap-2 mb-7 text-center items-center">
-          <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-hero-accent">
-            FAQ
-          </span>
-          <h2
-            id="faq-heading"
-            className="font-display text-[30px] sm:text-[36px] leading-[1.15] tracking-[-0.025em] font-medium text-hero-ink"
-          >
-            Frequently asked questions.
-          </h2>
-        </RevealOnScroll>
-
-        <div className="divide-y divide-hero-border border-y border-hero-border">
-          {FAQ_ITEMS.map((item) => (
-            <details
-              key={item.id}
-              className="group"
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] gap-8 lg:gap-16 items-start">
+          <RevealOnScroll className="lg:sticky lg:top-10 flex flex-col gap-2.5">
+            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-hero-accent">
+              FAQ
+            </span>
+            <h2
+              id="faq-heading"
+              className="font-display text-[30px] sm:text-[36px] leading-[1.15] tracking-[-0.025em] font-medium text-hero-ink"
             >
-              <summary className="list-none [&::-webkit-details-marker]:hidden py-5 flex items-center justify-between gap-4 cursor-pointer rounded-sm focus-visible:outline-hero-active">
-                <span className="font-title text-[15.5px] font-medium leading-6 text-hero-ink">
-                  {item.question}
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-hero-surface-secondary text-hero-ink shrink-0 transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none"
-                >
-                  <PlusIcon className="w-3.5 h-3.5" />
-                </span>
-              </summary>
-              <p className="pb-5 pr-10 font-body text-[14px] leading-6 text-hero-ink/80 text-pretty">
-                {item.answer}
-              </p>
-            </details>
-          ))}
+              Frequently asked questions.
+            </h2>
+            <p className="font-body text-[14px] leading-6 text-hero-ink/80 max-w-[32ch]">
+              Honest answers on what unrendered. supports today and what comes later.
+            </p>
+          </RevealOnScroll>
+
+          <div className="divide-y divide-hero-border border-y border-hero-border">
+            {FAQ_ITEMS.map((item) => (
+              <details
+                key={item.id}
+                className="group"
+              >
+                <summary className="list-none [&::-webkit-details-marker]:hidden py-5 flex items-center justify-between gap-4 cursor-pointer rounded-sm focus-visible:outline-hero-active">
+                  <span className="font-title text-[15.5px] font-medium leading-6 text-hero-ink">
+                    {item.question}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-hero-surface-secondary text-hero-ink shrink-0 transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none"
+                  >
+                    <PlusIcon className="w-3.5 h-3.5" />
+                  </span>
+                </summary>
+                <p className="unrendered-faq-body pb-5 pr-10 font-body text-[14px] leading-6 text-hero-ink/80 text-pretty">
+                  {item.answer}
+                </p>
+              </details>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -480,7 +497,7 @@ export function LandingSections({
         aria-labelledby="closing-cta-heading"
         className="w-full bg-hero-surface/70 border-t border-hero-border"
       >
-        <div className="w-full max-w-[1160px] mx-auto px-5 sm:px-8 md:px-10 py-12 md:py-16 flex flex-col items-center text-center gap-6">
+        <div className="w-full max-w-[1920px] mx-auto px-5 sm:px-8 md:px-10 lg:px-12 xl:px-16 2xl:px-20 py-12 md:py-16 flex flex-col items-center text-center gap-6">
           <RevealOnScroll className="flex flex-col items-center gap-5">
             <h2
               id="closing-cta-heading"
@@ -499,7 +516,7 @@ export function LandingSections({
         </div>
 
         <footer className="w-full border-t border-hero-border">
-          <div className="w-full max-w-[1160px] mx-auto px-5 sm:px-8 md:px-10 py-8 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="w-full max-w-[1920px] mx-auto px-5 sm:px-8 md:px-10 lg:px-12 xl:px-16 2xl:px-20 py-8 flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex flex-col sm:flex-row items-center gap-2.5 sm:gap-4 text-center sm:text-left">
               <div className="flex items-center gap-2">
                 <UnrenderedMark className="h-[18px] w-auto shrink-0" />
