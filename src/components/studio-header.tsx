@@ -44,14 +44,14 @@ export function StudioHeader({
     <header
       className={
         isHero
-          ? "relative z-20 w-full bg-transparent"
+          ? "relative z-20 w-full bg-transparent border-b border-hero-ink/15"
           : "w-full border-b border-outline-variant/50 bg-surface"
       }
     >
       <div
         className={
           isHero
-            ? "w-full max-w-[1920px] mx-auto px-4 sm:px-8 md:px-10 lg:px-12 xl:px-16 2xl:px-20 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-2 md:gap-4"
+            ? "w-full max-w-[1920px] mx-auto px-4 sm:px-8 md:px-10 lg:px-10 xl:px-12 2xl:px-20 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-2 md:gap-3"
             : "max-w-6xl mx-auto px-4 md:px-8 py-3 md:py-4 flex flex-wrap items-center justify-between gap-2.5 md:gap-3"
         }
       >
@@ -61,16 +61,16 @@ export function StudioHeader({
           disabled={disableNewSession}
           className={
             isHero
-              ? "flex items-center gap-1.5 sm:gap-2 text-hero-ink rounded-sm transition-opacity duration-150 hover:opacity-80 focus-visible:outline-hero-active disabled:opacity-60 cursor-pointer shrink-0"
+              ? "flex items-center gap-2 sm:gap-2.5 text-hero-ink rounded-sm transition-opacity duration-150 hover:opacity-80 focus-visible:outline-hero-active disabled:opacity-60 cursor-pointer shrink-0"
               : "flex items-center gap-2 text-on-surface rounded-sm transition-opacity duration-150 hover:opacity-85 disabled:opacity-60 cursor-pointer"
           }
         >
-          <UnrenderedMark className={isHero ? "h-[19px] sm:h-[20px] w-auto shrink-0" : "h-[22px] w-auto shrink-0"} />
+          <UnrenderedMark className={isHero ? "h-[26px] sm:h-[38px] w-auto shrink-0" : "h-[28px] w-auto shrink-0"} />
           <span
             className={
               isHero
-                ? "font-headline text-[18px] sm:text-[19px] leading-6 font-medium tracking-[-0.025em] text-hero-ink"
-                : "font-headline text-[19px] leading-6 font-medium tracking-[-0.02em] text-on-surface"
+                ? "font-headline text-[19px] sm:text-[26px] leading-7 font-medium tracking-[-0.025em] text-hero-ink"
+                : "font-headline text-[20px] leading-6 font-medium tracking-[-0.02em] text-on-surface"
             }
           >
             {BRAND_NAME.replace(/\.$/, "")}
@@ -81,13 +81,13 @@ export function StudioHeader({
         {isHero ? (
           <nav
             aria-label="Page sections"
-            className="hidden lg:flex items-center gap-6 ml-6"
+            className="hidden lg:flex items-center gap-5 xl:gap-7 ml-4 xl:ml-8"
           >
             {HERO_NAV_ANCHORS.map((link) => (
               <a
                 key={link.id}
                 href={link.href}
-                className="font-label text-[12.5px] font-medium leading-4 text-hero-ink/80 transition-colors duration-150 hover:text-hero-ink focus-visible:outline-hero-active rounded-sm whitespace-nowrap"
+                className="font-label text-[14px] xl:text-[15px] font-medium leading-5 text-hero-ink/85 transition-colors duration-150 hover:text-hero-ink focus-visible:outline-hero-active rounded-sm whitespace-nowrap"
               >
                 {link.label}
               </a>
@@ -95,24 +95,24 @@ export function StudioHeader({
           </nav>
         ) : null}
 
-        <span
-          role="status"
-          data-testid="mode-indicator"
-          title={bannerTitle}
-          className={
-            isHero
-              ? isMock
-                ? "order-3 sm:order-2 sm:ml-auto inline-flex items-center justify-center w-full sm:w-auto px-2.5 py-0.5 sm:py-1 rounded-full bg-hero-surface-secondary/85 border border-hero-border font-mono text-[10.5px] sm:text-[11px] leading-4 text-hero-ink/90"
-                : "order-3 sm:order-2 sm:ml-auto inline-flex items-center justify-center w-full sm:w-auto px-2.5 py-0.5 sm:py-1 rounded-full bg-hero-surface-secondary border border-hero-ink/20 font-mono text-[10.5px] sm:text-[11px] leading-4 text-hero-ink"
-              : isMock
-                ? "order-3 sm:order-2 sm:ml-auto inline-flex items-center justify-center w-full sm:w-auto px-3 py-1 rounded-full bg-surface-container-low border border-outline-variant/70 font-mono text-[11px] leading-4 text-on-surface-variant"
-                : "order-3 sm:order-2 sm:ml-auto inline-flex items-center justify-center w-full sm:w-auto px-3 py-1 rounded-full bg-success-container/70 border border-success/25 font-mono text-[11px] leading-4 text-on-success-container"
-          }
-        >
-          {bannerText}
-        </span>
+        {isHero && !isMock ? null : (
+          <span
+            role="status"
+            data-testid="mode-indicator"
+            title={bannerTitle}
+            className={
+              isHero
+                ? "order-3 sm:order-2 sm:ml-auto inline-flex items-center justify-center w-full sm:w-auto px-2.5 py-0.5 sm:py-1 rounded-full bg-hero-surface-secondary/85 border border-hero-border font-mono text-[10px] sm:text-[10.5px] leading-4 text-hero-ink/90 whitespace-nowrap"
+                : isMock
+                  ? "order-3 sm:order-2 sm:ml-auto inline-flex items-center justify-center w-full sm:w-auto px-3 py-1 rounded-full bg-surface-container-low border border-outline-variant/70 font-mono text-[11px] leading-4 text-on-surface-variant"
+                  : "order-3 sm:order-2 sm:ml-auto inline-flex items-center justify-center w-full sm:w-auto px-3 py-1 rounded-full bg-success-container/70 border border-success/25 font-mono text-[11px] leading-4 text-on-success-container"
+            }
+          >
+            {bannerText}
+          </span>
+        )}
 
-        <div className={isHero ? "order-2 sm:order-3 flex items-center gap-1.5 sm:gap-2 shrink-0" : "order-2 sm:order-3 flex items-center gap-2"}>
+        <div className={isHero ? `order-2 sm:order-3 flex items-center gap-1.5 sm:gap-2 shrink-0${!isMock ? " sm:ml-auto" : ""}` : "order-2 sm:order-3 flex items-center gap-2"}>
           <button
             type="button"
             onClick={onNewSession}
