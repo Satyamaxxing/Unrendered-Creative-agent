@@ -70,19 +70,14 @@ export function LandingSections({
         aria-labelledby="collection-heading"
         className="w-full md:w-[86%] lg:w-[78%] max-w-[1440px] mx-auto px-5 md:px-0 py-10 md:py-12 landing-rule border-t border-hero-border scroll-mt-6"
       >
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 md:mb-8">
-          <RevealOnScroll variant="slide-left" className="flex flex-col gap-2 max-w-xl">
-            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-hero-accent">
-              The Creative Collection
-            </span>
-            <h2
-              id="collection-heading"
-              className="font-display text-[30px] sm:text-[36px] md:text-[42px] leading-[1.12] tracking-[-0.025em] font-medium text-hero-ink text-balance"
-            >
-              Imagination has no default setting.
-            </h2>
-          </RevealOnScroll>
-        </div>
+        <RevealOnScroll variant="slide-left" className="mb-9 md:mb-12">
+          <h2
+            id="collection-heading"
+            className="font-display max-w-[18ch] text-[clamp(1.875rem,10vw,2.5rem)] sm:text-[48px] md:text-[56px] lg:text-[64px] leading-[1.1] tracking-[-0.025em] font-medium text-hero-ink text-balance"
+          >
+            Imagination has no default setting.
+          </h2>
+        </RevealOnScroll>
 
         {/* Top asymmetric split: 1 large feature + 2 stacked companion frames */}
         <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-6 mb-6">
