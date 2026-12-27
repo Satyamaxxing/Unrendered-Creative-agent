@@ -72,7 +72,7 @@ export function TakeComparison() {
             .map(take => (
               <figure key={take.id} className="unrendered-panel-in">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={take.imageSrc} alt={take.imageAlt} width={1024} height={1024} />
+                <img src={take.imageSrc} alt={take.imageAlt} width={1024} height={1024} loading="lazy" decoding="async" />
                 <figcaption className="font-body">
                   <span className="font-label">{take.label}</span>
                   <h3 className="font-display">
