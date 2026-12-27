@@ -397,18 +397,16 @@ export function StudioHeader({
           </>
         ) : (
           <>
-            <span
-              role="status"
-              data-testid="mode-indicator"
-              title={bannerTitle}
-              className={
-                isMock
-                  ? "order-3 sm:order-2 sm:ml-auto inline-flex items-center justify-center w-full sm:w-auto px-3 py-1 rounded-full bg-hero-surface border border-hero-border/70 font-mono text-[11px] leading-4 text-hero-ink/85"
-                  : "order-3 sm:order-2 sm:ml-auto inline-flex items-center justify-center w-full sm:w-auto px-3 py-1 rounded-full bg-success-container/70 border border-success/25 font-mono text-[11px] leading-4 text-on-success-container"
-              }
-            >
-              {bannerText}
-            </span>
+            {isMock ? (
+              <span
+                role="status"
+                data-testid="mode-indicator"
+                title={bannerTitle}
+                className="order-3 sm:order-2 sm:ml-auto inline-flex items-center justify-center w-full sm:w-auto px-3 py-1 rounded-full bg-hero-surface border border-hero-border/70 font-mono text-[11px] leading-4 text-hero-ink/85"
+              >
+                {bannerText}
+              </span>
+            ) : null}
 
             <div className="order-2 sm:order-3 flex items-center gap-2">
               <button
