@@ -126,9 +126,9 @@ export function MotionStudies() {
       aria-labelledby="motion-heading"
       className={`${styles.section} w-full md:w-[86%] lg:w-[78%] max-w-[1440px] mx-auto px-5 md:px-0 landing-rule border-t border-hero-border text-hero-ink`}
     >
-      <RevealOnScroll className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-6">
+      <RevealOnScroll className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-9 md:mb-12">
         <div>
-          <h2 id="motion-heading" className="font-display text-[30px] sm:text-4xl md:text-[42px] leading-[1.12] tracking-[-0.025em] font-medium">
+          <h2 id="motion-heading" className="font-display text-[40px] sm:text-[48px] md:text-[56px] lg:text-[64px] text-balance leading-[1.1] tracking-[-0.025em] font-medium">
             Imagination in motion.
           </h2>
         </div>
