@@ -28,7 +28,7 @@ export function LandingSections({
       <section
         id="collection"
         aria-labelledby="collection-heading"
-        className="w-full md:w-[86%] lg:w-[78%] max-w-[1440px] mx-auto px-5 md:px-0 py-10 md:py-12 border-t border-hero-border scroll-mt-6"
+        className="w-full md:w-[86%] lg:w-[78%] max-w-[1440px] mx-auto px-5 md:px-0 py-10 md:py-12 landing-rule border-t border-hero-border scroll-mt-6"
       >
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 md:mb-8">
           <RevealOnScroll variant="slide-left" className="flex flex-col gap-2 max-w-xl">
@@ -281,7 +281,7 @@ export function LandingSections({
       <section
         id="use-cases"
         aria-labelledby="use-cases-heading"
-        className="w-full max-w-[1920px] mx-auto px-5 sm:px-8 md:px-10 lg:px-12 xl:px-16 2xl:px-20 py-12 md:py-14 border-t border-hero-border scroll-mt-6"
+        className="w-full max-w-[1920px] mx-auto px-5 sm:px-8 md:px-10 lg:px-12 xl:px-16 2xl:px-20 py-12 md:py-14 landing-rule border-t border-hero-border scroll-mt-6"
       >
         <RevealOnScroll className="flex flex-col gap-2 max-w-xl mb-7">
           <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-hero-accent">
@@ -404,7 +404,7 @@ export function LandingSections({
       <section
         id="control"
         aria-labelledby="control-heading"
-        className="w-full max-w-[1920px] mx-auto px-5 sm:px-8 md:px-10 lg:px-12 xl:px-16 2xl:px-20 py-10 md:py-14 border-t border-hero-border scroll-mt-6"
+        className="w-full max-w-[1920px] mx-auto px-5 sm:px-8 md:px-10 lg:px-12 xl:px-16 2xl:px-20 py-10 md:py-14 landing-rule border-t border-hero-border scroll-mt-6"
       >
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-10 lg:gap-16 items-start">
           <RevealOnScroll className="lg:sticky lg:top-10 flex flex-col gap-3">
@@ -443,7 +443,7 @@ export function LandingSections({
       <section
         id="faq"
         aria-labelledby="faq-heading"
-        className="w-full max-w-[1920px] mx-auto px-5 sm:px-8 md:px-10 lg:px-12 xl:px-16 2xl:px-20 py-10 md:py-14 border-t border-hero-border scroll-mt-6"
+        className="w-full max-w-[1920px] mx-auto px-5 sm:px-8 md:px-10 lg:px-12 xl:px-16 2xl:px-20 py-10 md:py-14 landing-rule border-t border-hero-border scroll-mt-6"
       >
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] gap-8 lg:gap-16 items-start">
           <RevealOnScroll className="lg:sticky lg:top-10 flex flex-col gap-2.5">

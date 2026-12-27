@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { RevealOnScroll } from "./ui/reveal-on-scroll";
 import styles from "./motion-studies.module.css";
 
 const references = [
@@ -141,9 +142,9 @@ export function MotionStudies() {
     <section
       id="motion"
       aria-labelledby="motion-heading"
-      className="w-full md:w-[86%] lg:w-[78%] max-w-[1440px] mx-auto px-5 md:px-0 py-10 md:py-12 border-t border-hero-border text-hero-ink"
+      className="w-full md:w-[86%] lg:w-[78%] max-w-[1440px] mx-auto px-5 md:px-0 py-10 md:py-12 landing-rule border-t border-hero-border text-hero-ink"
     >
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-6">
+      <RevealOnScroll className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-6">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-hero-accent mb-2">
             Illustrative motion references
@@ -155,7 +156,7 @@ export function MotionStudies() {
         <p className="font-body text-sm leading-5 max-w-[42ch] md:text-right">
           These silent clips come from Pexels. Video generation in unrendered. is planned for V2.
         </p>
-      </div>
+      </RevealOnScroll>
       <div
         className="grid grid-cols-1 min-[320px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5"
         onPlay={(event) => {
@@ -165,7 +166,11 @@ export function MotionStudies() {
           current.current = player;
         }}
       >
-        {references.map(clip => <MotionCard key={clip.id} clip={clip} />)}
+        {references.map((clip, index) => (
+          <RevealOnScroll key={clip.id} delayMs={index * 65} durationMs={780}>
+            <MotionCard clip={clip} />
+          </RevealOnScroll>
+        ))}
       </div>
     </section>
   );

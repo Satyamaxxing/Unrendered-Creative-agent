@@ -60,7 +60,7 @@ export function RevealOnScroll({
   }, []);
 
   const defaultDuration =
-    variant === "line-grow" ? 950 : variant === "image-unveil" ? 820 : 680;
+    variant === "line-grow" ? 950 : variant === "image-unveil" ? 920 : 760;
   const ms = durationMs ?? defaultDuration;
 
   const hiddenStyle = (): React.CSSProperties => {
@@ -68,8 +68,8 @@ export function RevealOnScroll({
       case "image-unveil":
         return {
           opacity: 0.2,
-          clipPath: "inset(9% 0% 0% 0% round 16px)",
-          transform: "scale(1.045)",
+          clipPath: "inset(0% 0% 14% 0% round 16px)",
+          transform: "translateY(18px) scale(0.985)",
         };
       case "slide-left":
         return {
@@ -101,7 +101,7 @@ export function RevealOnScroll({
       case "image-unveil":
         return {
           opacity: 1,
-          clipPath: "inset(0% 0% 0% 0% round 16px)",
+          clipPath: "inset(0% 0% 0% 0% round 0px)",
           transform: "scale(1)",
         };
       case "line-grow":
@@ -126,6 +126,8 @@ export function RevealOnScroll({
   return (
     <div
       ref={ref}
+      data-revealed={visible}
+      onFocusCapture={() => setVisible(true)}
       style={{
         ...(visible ? shownStyle() : hiddenStyle()),
         transitionProperty,
@@ -133,7 +135,7 @@ export function RevealOnScroll({
         transitionTimingFunction: EASE_EDITORIAL,
         transitionDelay: delayMs > 0 ? `${delayMs}ms` : undefined,
       }}
-      className={`motion-reduce:!opacity-100 motion-reduce:!transform-none motion-reduce:![clip-path:none] motion-reduce:!transition-none will-change-[transform,opacity] ${className}`}
+      className={`motion-reduce:!opacity-100 motion-reduce:!transform-none motion-reduce:![clip-path:none] motion-reduce:!transition-none focus-within:!opacity-100 focus-within:!transform-none focus-within:![clip-path:none] focus-within:!transition-none ${className}`}
     >
       {children}
     </div>
