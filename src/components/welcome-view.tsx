@@ -291,7 +291,7 @@ export function WelcomeView({
               <div
                 ref={figureAnchorRef}
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-[73%] lg:h-[78%] w-full max-w-[580px]"
+                className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-[77%] lg:h-[82%] w-full max-w-[580px]"
               />
 
               {/* Desktop flanking editorial typography */}
