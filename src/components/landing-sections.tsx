@@ -519,8 +519,8 @@ export function LandingSections({
           <div className="w-full max-w-[1920px] mx-auto px-5 sm:px-8 md:px-10 lg:px-12 xl:px-16 2xl:px-20 py-8 flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex flex-col sm:flex-row items-center gap-2.5 sm:gap-4 text-center sm:text-left">
               <div className="flex items-center gap-2">
-                <UnrenderedMark className="h-[18px] w-auto shrink-0" />
-                <span className="font-headline text-[17px] font-medium tracking-[-0.025em] text-hero-ink">
+                <UnrenderedMark className="h-[26px] w-auto shrink-0" />
+                <span className="font-headline text-[18px] font-medium tracking-[-0.025em] text-hero-ink">
                   {BRAND_NAME.replace(/\.$/, "")}
                   <span className="text-hero-active">.</span>
                 </span>
