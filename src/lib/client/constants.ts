@@ -23,7 +23,7 @@ export const STARTER_DIRECTIONS: readonly StarterDirection[] = [
     eyebrow: "Product editorial",
     title: "Architectural brass lamp",
     summary: "Warm travertine plinth with soft morning window shadows.",
-    imageSrc: "/starters/brass-lamp.png",
+    imageSrc: "/starters/brass-lamp.webp",
     imageAlt: "Brushed brass desk lamp resting on a warm travertine plinth",
     prompt:
       "Editorial product photograph of a minimalist brushed brass desk lamp on a warm travertine plinth, soft morning sunlight casting crisp shadows on an alabaster wall.",
@@ -33,7 +33,7 @@ export const STARTER_DIRECTIONS: readonly StarterDirection[] = [
     eyebrow: "Brand campaign",
     title: "Botanical serum launch",
     summary: "Amber glass on raw linen with soft diffused daylight.",
-    imageSrc: "/starters/botanical-serum.png",
+    imageSrc: "/starters/botanical-serum.webp",
     imageAlt: "Amber glass skincare dropper bottle on unbleached linen",
     prompt:
       "Clean campaign photo of an amber glass botanical skincare dropper bottle resting on natural unbleached linen beside a single eucalyptus sprig in diffused daylight.",
@@ -43,7 +43,7 @@ export const STARTER_DIRECTIONS: readonly StarterDirection[] = [
     eyebrow: "Lookbook story",
     title: "Artisan pour-over set",
     summary: "Speckled stoneware on warm walnut in morning light.",
-    imageSrc: "/starters/pourover-set.png",
+    imageSrc: "/starters/pourover-set.webp",
     imageAlt: "Hand-thrown stoneware coffee pour-over carafe on dark walnut",
     prompt:
       "Minimalist lifestyle photograph of a hand-thrown matte stoneware coffee pour-over carafe on a dark walnut counter with gentle morning sunlight.",
