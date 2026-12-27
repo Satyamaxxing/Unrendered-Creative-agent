@@ -19,6 +19,7 @@ import {
 } from "@/lib/client/constants";
 import { LandingSections } from "./landing-sections";
 import { ParticleAgent, type ParticleAgentState } from "./ui/particle-agent";
+import { ScrollProgressRail } from "./ui/scroll-progress-rail";
 
 interface WelcomeViewProps {
   mode: AgentMode | null;
@@ -59,6 +60,10 @@ export function WelcomeView({
   const figureAnchorRef = useRef<HTMLDivElement>(null);
   const composerFormRef = useRef<HTMLFormElement>(null);
   const keepDraftBtnRef = useRef<HTMLButtonElement>(null);
+  const parallaxStageRef = useRef<HTMLDivElement>(null);
+  const parallaxLeftRef = useRef<HTMLParagraphElement>(null);
+  const parallaxRightRef = useRef<HTMLParagraphElement>(null);
+  const parallaxComposerRef = useRef<HTMLElement>(null);
 
   // Strictly reflect real interaction/request state — never fabricate AI activity.
   const agentState: ParticleAgentState = isSubmitting
@@ -66,6 +71,50 @@ export function WelcomeView({
     : promptFocused || prompt.trim().length > 0
       ? "listening"
       : "idle";
+
+  // Subtle GPU-only hero scroll parallax (zero React re-renders, disabled for reduced motion).
+  useEffect(() => {
+    if (
+      typeof window === "undefined" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    let rafId = 0;
+    const update = () => {
+      rafId = 0;
+      const y = Math.min(820, Math.max(0, window.scrollY));
+      const t = y / 820;
+
+      if (parallaxStageRef.current) {
+        parallaxStageRef.current.style.transform = `translate3d(0, ${(-y * 0.14).toFixed(1)}px, 0)`;
+        parallaxStageRef.current.style.opacity = `${Math.max(0.25, 1 - t * 0.85).toFixed(3)}`;
+      }
+      if (parallaxLeftRef.current) {
+        parallaxLeftRef.current.style.transform = `translate3d(${(-y * 0.065).toFixed(1)}px, ${(-y * 0.04).toFixed(1)}px, 0)`;
+        parallaxLeftRef.current.style.opacity = `${Math.max(0.15, 1 - t * 1.1).toFixed(3)}`;
+      }
+      if (parallaxRightRef.current) {
+        parallaxRightRef.current.style.transform = `translate3d(${(y * 0.065).toFixed(1)}px, ${(-y * 0.04).toFixed(1)}px, 0)`;
+        parallaxRightRef.current.style.opacity = `${Math.max(0.15, 1 - t * 1.1).toFixed(3)}`;
+      }
+      if (parallaxComposerRef.current) {
+        parallaxComposerRef.current.style.transform = `translate3d(0, ${(-y * 0.035).toFixed(1)}px, 0)`;
+      }
+    };
+
+    const schedule = () => {
+      if (!rafId) rafId = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", schedule);
+    };
+  }, []);
 
   // Watch original composer and closing CTA/footer so the return shortcut stays out of their way.
   useEffect(() => {
@@ -165,6 +214,8 @@ export function WelcomeView({
 
   return (
     <main className="relative flex-1 w-full flex flex-col overflow-x-clip">
+      <ScrollProgressRail />
+
       <h1 className="sr-only">
         unrendered. — What are we creating today?
       </h1>
@@ -172,20 +223,25 @@ export function WelcomeView({
       {/* 1. Existing interactive hero — users can create immediately without scrolling */}
       <div className="relative w-full min-h-[calc(100svh-120px)] md:min-h-[calc(100svh-68px)] flex flex-col justify-center pb-8 md:pb-10 pt-2 md:pt-0">
         {/* Full-viewport particle canvas (behind header & hero) so arrival dust never reveals a box edge */}
-        <ParticleAgent
-          state={agentState}
-          followCursor={true}
-          anchorRef={figureAnchorRef}
-          className="absolute inset-x-0 -top-[104px] bottom-0 z-0"
-          slotClassName="h-[235px] sm:h-[285px] md:h-[345px] lg:h-[385px] w-full max-w-[520px] -mt-4"
-        />
+        <div
+          ref={parallaxStageRef}
+          className="absolute inset-x-0 -top-[104px] bottom-0 z-0 pointer-events-none will-change-[transform,opacity]"
+        >
+          <ParticleAgent
+            state={agentState}
+            followCursor={true}
+            anchorRef={figureAnchorRef}
+            className="absolute inset-0"
+            slotClassName="h-[235px] sm:h-[285px] md:h-[345px] lg:h-[385px] w-full max-w-[520px] -mt-4"
+          />
+        </div>
 
         {/* Upper immersive stage: anchored bust slot + flanking editorial lines */}
         <section
           aria-label="Creative studio hero"
           className="relative z-10 w-full flex flex-col justify-center"
         >
-          <div className="relative w-full max-w-[1440px] mx-auto px-5 md:px-10">
+          <div className="relative w-full max-w-[1920px] mx-auto px-5 sm:px-8 md:px-10 lg:px-12 xl:px-16 2xl:px-20">
             <div className="relative w-full h-[235px] sm:h-[285px] md:h-[345px] lg:h-[385px] flex items-center justify-center">
               {/* Invisible anchor measuring exact bust position & scale inside the full-viewport canvas */}
               <div
@@ -196,14 +252,20 @@ export function WelcomeView({
 
               {/* Desktop flanking editorial typography */}
               <div className="relative z-10 hidden md:grid w-full grid-cols-[minmax(0,1fr)_minmax(280px,420px)_minmax(0,1fr)] items-center gap-6 lg:gap-10 pointer-events-none">
-                <p className="font-display text-[22px] lg:text-[26px] leading-[1.18] tracking-[-0.025em] font-medium text-hero-ink justify-self-end text-right lg:text-left lg:justify-self-start lg:pl-8 xl:pl-14">
+                <p
+                  ref={parallaxLeftRef}
+                  className="font-display text-[22px] lg:text-[26px] leading-[1.18] tracking-[-0.025em] font-medium text-hero-ink justify-self-end text-right lg:text-left lg:justify-self-start lg:pl-8 xl:pl-14 will-change-[transform,opacity]"
+                >
                   <span className="block whitespace-nowrap">Imagined by you.</span>
                   <span className="block whitespace-nowrap text-hero-ink/75">Rendered by AI.</span>
                 </p>
 
                 <div aria-hidden="true" />
 
-                <p className="font-display text-[22px] lg:text-[26px] leading-[1.18] tracking-[-0.025em] font-medium text-hero-ink max-w-[13ch] justify-self-start lg:justify-self-end text-left lg:text-right lg:pr-8 xl:pr-14">
+                <p
+                  ref={parallaxRightRef}
+                  className="font-display text-[22px] lg:text-[26px] leading-[1.18] tracking-[-0.025em] font-medium text-hero-ink max-w-[13ch] justify-self-start lg:justify-self-end text-left lg:text-right lg:pr-8 xl:pr-14 will-change-[transform,opacity]"
+                >
                   {BRAND_STATEMENT}
                 </p>
               </div>
@@ -222,7 +284,10 @@ export function WelcomeView({
         </section>
 
         {/* Composer anchored right beneath the dissolving figure so the agent reads as the figure itself */}
-        <section className="relative z-20 w-full max-w-[720px] mx-auto px-4 sm:px-6 md:-mt-[24px] lg:-mt-[26px] flex flex-col gap-3.5">
+        <section
+          ref={parallaxComposerRef}
+          className="relative z-20 w-full max-w-[720px] mx-auto px-4 sm:px-6 md:-mt-[24px] lg:-mt-[26px] flex flex-col gap-3.5 will-change-transform"
+        >
           {noticeBanner ? (
             <div className="w-full">{noticeBanner}</div>
           ) : null}
@@ -346,7 +411,7 @@ export function WelcomeView({
               className="inline-flex items-center gap-1.5 min-h-[32px] px-3 py-1 rounded-full font-mono text-[11px] tracking-[0.04em] text-hero-ink/75 transition-colors duration-150 hover:text-hero-ink focus-visible:outline-hero-active"
             >
               <span>Explore directions</span>
-              <span aria-hidden="true">↓</span>
+              <span aria-hidden="true" className="unrendered-scroll-cue">↓</span>
             </a>
           </div>
         </section>
@@ -358,17 +423,21 @@ export function WelcomeView({
         onReturnToComposer={returnToComposer}
       />
 
-      {/* Compact floating shortcut — appears ONLY when original composer leaves viewport */}
-      {showFloatingShortcut ? (
-        <button
-          type="button"
-          onClick={returnToComposer}
-          data-testid="floating-create-shortcut"
-          className="fixed bottom-5 right-5 z-30 inline-flex items-center justify-center min-h-[42px] px-5 py-2.5 rounded-full bg-hero-accent text-white font-label text-[13px] font-medium leading-4 shadow-[0_12px_28px_-10px_rgba(53,61,106,0.45)] transition-colors duration-150 hover:bg-hero-accent-hover focus-visible:outline-hero-active cursor-pointer whitespace-nowrap"
-        >
-          Create a visual
-        </button>
-      ) : null}
+      {/* Compact floating shortcut — appears ONLY when original composer & closing CTA are out of view */}
+      <button
+        type="button"
+        onClick={returnToComposer}
+        data-testid="floating-create-shortcut"
+        tabIndex={showFloatingShortcut ? 0 : -1}
+        aria-hidden={!showFloatingShortcut}
+        className={`fixed bottom-5 right-5 z-30 inline-flex items-center justify-center min-h-[42px] px-5 py-2.5 rounded-full bg-hero-accent text-white font-label text-[13px] font-medium leading-4 shadow-[0_12px_28px_-10px_rgba(53,61,106,0.45)] transition-[opacity,transform,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-hero-accent-hover focus-visible:outline-hero-active whitespace-nowrap ${
+          showFloatingShortcut
+            ? "opacity-100 translate-y-0 pointer-events-auto cursor-pointer"
+            : "opacity-0 translate-y-3 pointer-events-none"
+        }`}
+      >
+        Create a visual
+      </button>
 
       {/* Accessible draft-overwrite confirmation dialog */}
       {pendingOverwrite !== null ? (
