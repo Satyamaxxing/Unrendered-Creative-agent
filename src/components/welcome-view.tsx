@@ -118,7 +118,11 @@ export function WelcomeView({
       const t = y / 820;
 
       if (parallaxStageRef.current) {
-        parallaxStageRef.current.style.transform = `translate3d(0, ${(-y * 0.14).toFixed(1)}px, 0)`;
+        const shift = `translate3d(0, ${(-y * 0.14).toFixed(1)}px, 0)`;
+        parallaxStageRef.current.style.transform = shift;
+        // Keep the invisible anchor in the canvas coordinate space when
+        // ResizeObserver measures the figure while the hero is offscreen.
+        if (figureAnchorRef.current) figureAnchorRef.current.style.transform = shift;
         parallaxStageRef.current.style.opacity = `${Math.max(0.25, 1 - t * 0.85).toFixed(3)}`;
       }
       if (parallaxLeftRef.current) {
